@@ -43,7 +43,7 @@ export default function LandingPage() {
           transition={{ delay: 0.2 }}
           className="text-lg text-on-surface-variant mb-8 max-w-lg leading-relaxed"
         >
-          The official conversational AI assistant for the Gujarat State School Board. 
+          An AI study assistant for Gujarat Board students. 
           Search, study, and verify answers directly from Std 9 to 12 textbooks.
         </motion.p>
         
@@ -58,9 +58,6 @@ export default function LandingPage() {
             className="bg-primary text-on-primary px-8 py-3 rounded-full font-medium hover:bg-primary-container hover:text-on-primary-container transition-colors shadow-md hover:shadow-lg"
           >
             Enter Study
-          </button>
-          <button className="bg-surface-container-high text-on-surface px-8 py-3 rounded-full font-medium hover:bg-surface-container-highest transition-colors">
-            Watch Demo
           </button>
         </motion.div>
 
