@@ -1,0 +1,34 @@
+services:
+  - type: web
+    name: adaptive-ai-study-tutor
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    envVars:
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GROQ_MODEL
+        value: openai/gpt-oss-120b
+      - key: GROQ_FAST_MODEL
+        value: openai/gpt-oss-20b
+      - key: FIREBASE_PROJECT_ID
+        sync: false
+      # Comma-separated explicit origins (the Render URL); never *
+      - key: CORS_ORIGINS
+        sync: false
+      - key: PORT
+        value: 8000
+      # Firebase web config: Render passes env vars to the Docker build as build args (see Dockerfile ARGs)
+      - key: VITE_FIREBASE_API_KEY
+        sync: false
+      - key: VITE_FIREBASE_AUTH_DOMAIN
+        sync: false
+      - key: VITE_FIREBASE_PROJECT_ID
+        sync: false
+      - key: VITE_FIREBASE_STORAGE_BUCKET
+        sync: false
+      - key: VITE_FIREBASE_MESSAGING_SENDER_ID
+        sync: false
+      - key: VITE_FIREBASE_APP_ID
+        sync: false

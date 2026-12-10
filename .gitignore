@@ -1,0 +1,67 @@
+# Environment
+.env
+.env.*
+!.env.example
+backend/.env
+frontend/.env
+
+# Credentials & Service Accounts
+gsstb-scholar-*.json
+*-firebase-adminsdk-*.json
+service-account*.json
+
+# Python
+__pycache__/
+*/__pycache__/
+*/*/__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+*.egg
+.pytest_cache/
+.mypy_cache/
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# Runtime Data directory (ephemeral working data)
+data/
+backend/data/
+backend/chroma_db/
+
+# Textbook PDFs and built indexes: copyrighted and ~5 GB, never commit
+backend/seed_data/
+*.pdf
+
+# Node
+node_modules/
+frontend/node_modules/
+
+# Build outputs
+frontend/dist/
+dist/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+backend/*.log
+
+# Stitch export & temp assets
+stitch_gsstb_scholar_assistant/
+stitch_gsstb_scholar_assistant.zip
+Page-*.png
+backend/reingest_maths.py
