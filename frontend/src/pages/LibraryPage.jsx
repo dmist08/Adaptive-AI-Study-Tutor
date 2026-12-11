@@ -54,8 +54,7 @@ export default function LibraryPage() {
           <p className="meta library-count" role="status">{filtered.length} {filtered.length === 1 ? 'textbook' : 'textbooks'}</p>
           {filtered.length > 0 ? (
             <ul className="library-list">
-              {filtered.map((document) => <DocumentCard key={document.id} document={document}
-                onDelete={(id) => setDocuments((list) => list.filter((book) => book.id !== id))} />)}
+              {filtered.map((document) => <DocumentCard key={document.id} document={document} />)}
             </ul>
           ) : <p className="muted">{error ? 'The textbook list is unavailable.' : 'No textbooks found.'}</p>}
         </>
