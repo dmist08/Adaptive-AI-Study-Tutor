@@ -1,80 +1,174 @@
-import React, { useState, useRef } from 'react';
-import Icon from '../common/Icon';
+import React, { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { ArrowUp, Plus, X } from 'lucide-react';
 import { sanitizePaste } from '../../utils/pasteSanitizer';
 
-export default function ChatInput({ onSend, disabled }) {
+const tools = [
+  { mode: 'hint', label: 'Get a hint', description: 'Get a clue to try the problem yourself.', placeholder: 'Ask for a hint' },
+  { mode: 'quiz', label: 'Quiz me', description: 'Practice the topic with a short quiz.', placeholder: 'Choose a topic for a quiz' },
+  { mode: 'check_answer', label: 'Check my answer', description: 'Compare your answer with the textbook.', placeholder: 'Enter the question and your answer' },
+];
+
+const menuPositions = {
+  ArrowDown: (index, length) => (index + 1) % length,
+  ArrowUp: (index, length) => (index - 1 + length) % length,
+  Home: () => 0,
+  End: (_index, length) => length - 1,
+};
+
+export default function ChatInput({ onSend, disabled, mode, onModeChange }) {
   const [content, setContent] = useState('');
-  const textareaRef = useRef(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const textarea = useRef(null);
+  const form = useRef(null);
+  const toolsArea = useRef(null);
+  const menuButton = useRef(null);
+  const menu = useRef(null);
+  const initialItem = useRef(0);
+  const menuId = useId();
+  const tool = tools.find((item) => item.mode === mode);
+  const placeholder = tool?.placeholder || 'Ask a textbook question';
 
-  const handleInput = (e) => {
-    setContent(e.target.value);
-    if (textareaRef.current) {
-      textareaRef.current.style.height = 'auto';
-      textareaRef.current.style.height = `${Math.min(textareaRef.current.scrollHeight, 200)}px`;
+  useLayoutEffect(() => {
+    if (menuOpen) menu.current.children[initialItem.current].focus();
+  }, [menuOpen]);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    function closeOnOutsideClick(event) {
+      if (!toolsArea.current?.contains(event.target)) setMenuOpen(false);
     }
-  };
+    document.addEventListener('pointerdown', closeOnOutsideClick);
+    return () => document.removeEventListener('pointerdown', closeOnOutsideClick);
+  }, [menuOpen]);
 
-  const handlePaste = (e) => {
-    e.preventDefault();
-    const pastedText = e.clipboardData.getData('text/plain');
-    const sanitized = sanitizePaste(pastedText);
-    
-    // Insert sanitized text at cursor position
-    const textarea = textareaRef.current;
-    const start = textarea.selectionStart;
-    const end = textarea.selectionEnd;
-    const newContent = content.slice(0, start) + sanitized + content.slice(end);
-    setContent(newContent);
-    
-    // Auto-resize after paste
-    requestAnimationFrame(() => {
-      if (textareaRef.current) {
-        textareaRef.current.style.height = 'auto';
-        textareaRef.current.style.height = `${Math.min(textareaRef.current.scrollHeight, 200)}px`;
-      }
-    });
-  };
+  function openMenu(index = 0) {
+    initialItem.current = index;
+    setMenuOpen(true);
+  }
 
-  const handleKeyDown = (e) => {
-    if (e.key === 'Enter' && !e.shiftKey) {
-      e.preventDefault();
-      handleSubmit();
+  function handleMenuKey(event) {
+    if (event.key === 'Escape' || event.key === 'Tab') {
+      if (event.key === 'Escape') event.preventDefault();
+      setMenuOpen(false);
+      menuButton.current.focus();
+      return;
     }
-  };
 
-  const handleSubmit = () => {
-    if (content.trim() && !disabled) {
-      onSend(content);
-      setContent('');
-      if (textareaRef.current) {
-        textareaRef.current.style.height = 'auto';
-      }
+    const nextPosition = menuPositions[event.key];
+    if (!nextPosition) return;
+    const items = [...menu.current.children];
+    const index = items.indexOf(document.activeElement);
+    event.preventDefault();
+    items[nextPosition(index, items.length)].focus();
+  }
+
+  function chooseTool(nextMode) {
+    onModeChange(nextMode);
+    setMenuOpen(false);
+    textarea.current.focus();
+  }
+
+  function resize() {
+    const input = textarea.current;
+    if (!input) return;
+    input.style.height = 'auto';
+    input.style.height = Math.min(input.scrollHeight, 160) + 'px';
+  }
+
+  function handlePaste(event) {
+    const pasted = event.clipboardData.getData('text/plain');
+    const cleaned = sanitizePaste(pasted);
+    if (cleaned === pasted.trim()) return;
+    event.preventDefault();
+    const input = event.currentTarget;
+    input.setRangeText(cleaned, input.selectionStart, input.selectionEnd, 'end');
+    setContent(input.value);
+    resize();
+  }
+
+  async function submit(event) {
+    event.preventDefault();
+    if (disabled || !content.trim()) return;
+    const draft = content;
+    if (await onSend(draft.trim())) {
+      setContent((current) => current === draft ? '' : current);
+      requestAnimationFrame(resize);
     }
-  };
+  }
 
   return (
-    <div className="w-full">
-      <div className="relative flex items-end bg-surface-container-lowest rounded-3xl border border-outline-variant shadow-[0_4px_12px_rgba(0,0,0,0.04)] p-2 transition-shadow focus-within:shadow-[0_8px_24px_rgba(0,0,0,0.08)] focus-within:border-primary/30">
-        <textarea
-          ref={textareaRef}
-          value={content}
-          onChange={handleInput}
-          onKeyDown={handleKeyDown}
-          onPaste={handlePaste}
-          placeholder="Ask a question about your textbooks..."
-          className="flex-1 max-h-[200px] bg-transparent border-none focus:outline-none resize-none py-3 px-4 text-base text-on-surface placeholder:text-on-surface-variant/60"
-          rows={1}
-          disabled={disabled}
-        />
-        
-        <button 
-          onClick={handleSubmit}
-          disabled={disabled || !content.trim()}
-          className="p-3 bg-primary text-on-primary rounded-full flex-shrink-0 disabled:opacity-50 disabled:bg-surface-container disabled:text-on-surface-variant transition-all ml-2 hover:scale-105 active:scale-95"
-        >
-          <Icon name="arrow_upward" />
+    <form ref={form} className="chat-composer" onSubmit={submit}>
+      <label htmlFor="chat-message" className="sr-only">{placeholder}</label>
+      <textarea
+        ref={textarea}
+        id="chat-message"
+        rows={1}
+        value={content}
+        placeholder={placeholder}
+        onChange={(event) => { setContent(event.target.value); resize(); }}
+        onPaste={handlePaste}
+        onKeyDown={(event) => {
+          if (event.nativeEvent.isComposing || event.keyCode === 229) return;
+          if (event.key === 'Backspace' && !content && tool) {
+            event.preventDefault();
+            chooseTool('answer');
+          }
+          if (event.key === 'Enter' && !event.shiftKey) {
+            event.preventDefault();
+            form.current.requestSubmit();
+          }
+        }}
+      />
+      <div className="composer-actions">
+        <div className="study-actions">
+          <div className="study-tools" ref={toolsArea} onBlur={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget)) setMenuOpen(false);
+          }}>
+            <button
+              ref={menuButton}
+              type="button"
+              className="icon-button study-tools-button"
+              id={menuId + '-button'}
+              aria-label="Study tools"
+              aria-haspopup="menu"
+              aria-expanded={menuOpen}
+              aria-controls={menuOpen ? menuId : undefined}
+              onClick={() => menuOpen ? setMenuOpen(false) : openMenu()}
+              onKeyDown={(event) => {
+                if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+                event.preventDefault();
+                const index = event.key === 'ArrowUp' ? tools.length - 1 : 0;
+                if (menuOpen) menu.current.children[index].focus();
+                else openMenu(index);
+              }}
+            >
+              <Plus size={18} aria-hidden="true" />
+            </button>
+            {menuOpen && (
+              <div ref={menu} id={menuId} className="study-tools-menu" role="menu" aria-labelledby={menuId + '-button'} onKeyDown={handleMenuKey}>
+                {tools.map(({ mode: nextMode, label, description }) => {
+                  const id = menuId + '-' + nextMode;
+                  return (
+                    <button key={nextMode} type="button" role="menuitem" tabIndex={-1}
+                      aria-labelledby={id} aria-describedby={id + '-description'} onClick={() => chooseTool(nextMode)}>
+                      <span id={id}>{label}</span>
+                      <span id={id + '-description'} className="meta">{description}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+          {tool && (
+            <button className="tool-chip" type="button" aria-label={'Clear ' + tool.label} onClick={() => chooseTool('answer')}>
+              {tool.label} <X size={14} aria-hidden="true" />
+            </button>
+          )}
+        </div>
+        <button type="submit" className="button button-primary send-button" disabled={disabled || !content.trim()}>
+          Send <ArrowUp size={17} aria-hidden="true" />
         </button>
       </div>
-    </div>
+    </form>
   );
 }

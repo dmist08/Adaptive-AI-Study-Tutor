@@ -1,90 +1,67 @@
 import { auth } from '../firebase';
 
-/**
- * Stream a chat message to the backend via SSE.
- * Gets a fresh Firebase ID token for authentication.
- * 
- * @param {string} sessionId
- * @param {string} message
- * @param {function} onToken - Called with each text token
- * @param {function} onDone - Called with {citations, refused, sessionTitle} when done
- * @param {function} onError - Called with error object
- */
-export const streamChat = async (sessionId, message, onToken, onDone, onError) => {
+function readEvent(block) {
+  let type = 'message';
+  const data = [];
+  for (const line of block.split(/\r?\n/)) {
+    if (line.startsWith('event:')) type = line.slice(6).trim();
+    if (line.startsWith('data:')) data.push(line.slice(5).replace(/^ /, ''));
+  }
+  if (!data.length) return null;
+  const value = data.join('\n');
+  if (value === '[DONE]') return { type: 'done', data: {} };
+
+  // Existing chat responses wrap type and data inside the JSON payload.
+  const payload = JSON.parse(value);
+  return payload.event
+    ? { type: payload.event, data: payload.data, detail: payload.detail }
+    : { type, data: payload };
+}
+
+export async function streamChat(request, { onToken, signal }) {
+  if (import.meta.env.DEV && import.meta.env.VITE_MOCK_TUTOR === '1' && request.mode !== 'answer') {
+    const { mockStreamChat } = await import('./tutorMock');
+    return mockStreamChat(request, onToken);
+  }
+
+  const currentUser = auth.currentUser;
+  if (!currentUser) throw new Error('Sign in to continue.');
+
+  const response = await fetch('/api/chat/stream', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: 'Bearer ' + await currentUser.getIdToken(),
+    },
+    body: JSON.stringify(request),
+    signal,
+  });
+  if (!response.ok || !response.body) {
+    const error = await response.json().catch(() => ({}));
+    throw new Error(typeof error.detail === 'string' ? error.detail : 'Could not get a reply.');
+  }
+
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = '';
+
   try {
-    const currentUser = auth.currentUser;
-    if (!currentUser) {
-      onError(new Error('Not authenticated'));
-      return;
-    }
-
-    const token = await currentUser.getIdToken();
-
-    const response = await fetch(`/api/chat/stream`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${token}`,
-      },
-      body: JSON.stringify({ session_id: sessionId, content: message }),
-    });
-
-    if (!response.ok) {
-      const errorData = await response.json().catch(() => ({}));
-      onError(new Error(errorData.detail || `HTTP ${response.status}`));
-      return;
-    }
-
-    const reader = response.body.getReader();
-    const decoder = new TextDecoder();
-    let buffer = '';
-
     while (true) {
       const { done, value } = await reader.read();
-      if (done) break;
+      buffer += decoder.decode(value, { stream: !done });
+      const blocks = buffer.split(/\r?\n\r?\n/);
+      buffer = done ? '' : blocks.pop();
 
-      buffer += decoder.decode(value, { stream: true });
-      const lines = buffer.split('\n');
-      buffer = lines.pop() || '';
-
-      for (const line of lines) {
-        const trimmed = line.trim();
-        if (!trimmed || trimmed.startsWith('event:') || trimmed.startsWith(':')) continue;
-
-        if (trimmed.startsWith('data: ')) {
-          const jsonStr = trimmed.slice(6);
-          if (jsonStr === '[DONE]') {
-            onDone({ citations: [], refused: false, sessionTitle: null });
-            return;
-          }
-          try {
-            const parsed = JSON.parse(jsonStr);
-
-            if (parsed.event === 'token') {
-              const text = parsed.data?.text || parsed.data || '';
-              onToken(text);
-            } else if (parsed.event === 'done') {
-              onDone({
-                citations: parsed.data?.citations || [],
-                refused: parsed.data?.refused || false,
-                sessionTitle: parsed.data?.session_title || null,
-              });
-              return;
-            } else if (parsed.event === 'error') {
-              onError(new Error(parsed.detail || 'Stream error'));
-              return;
-            }
-          } catch {
-            // Not JSON, treat as raw token text
-            onToken(jsonStr);
-          }
-        }
+      for (const block of blocks) {
+        const event = readEvent(block);
+        if (event?.type === 'token') onToken(event.data?.text ?? event.data ?? '');
+        if (event?.type === 'done') return event.data || {};
+        if (event?.type === 'error') throw new Error(event.data?.detail || event.detail || 'The reply was interrupted.');
       }
+      if (done) throw new Error('The reply was interrupted.');
     }
-
-    // If we got here without an explicit done event, signal done
-    onDone({ citations: [], refused: false, sessionTitle: null });
-  } catch (error) {
-    onError(error);
+  } finally {
+    await reader.cancel().catch(() => {});
+    reader.releaseLock();
   }
-};
+}

@@ -1,138 +1,111 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { BookOpen, MessageSquare, Plus, Settings, Trash2, X } from 'lucide-react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
-import Icon from '../common/Icon';
 import { useChat } from '../../contexts/ChatContext';
-import { clsx } from 'clsx';
 
-export default function Sidebar({ isOpen = true, onClose }) {
+const groups = ['Today', 'This week', 'Older'];
+
+function groupSessions(sessions) {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const week = new Date(today);
+  week.setDate(today.getDate() - ((today.getDay() + 6) % 7));
+  const grouped = Object.fromEntries(groups.map((group) => [group, []]));
+
+  for (const session of sessions) {
+    const stamp = session.updated_at || session.created_at;
+    // SQLite history timestamps were stored in UTC without an offset.
+    const date = new Date(stamp?.match(/^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d$/) ? stamp.replace(' ', 'T') + 'Z' : stamp);
+    grouped[date >= today ? 'Today' : date >= week ? 'This week' : 'Older'].push(session);
+  }
+  return grouped;
+}
+
+const navItems = [
+  { label: 'Chat', to: '/app/chat', Icon: MessageSquare },
+  { label: 'Library', to: '/app/library', Icon: BookOpen },
+  { label: 'Settings', to: '/app/settings', Icon: Settings },
+];
+
+export default function Sidebar({ onClose }) {
   const navigate = useNavigate();
-  const chatContext = useChat();
-  const sessions = chatContext?.sessions || [];
-  const activeSession = chatContext?.activeSession;
-  const setActiveSession = chatContext?.setActiveSession;
-  const newSession = chatContext?.newSession;
-  const removeSession = chatContext?.removeSession;
+  const { sessions, activeSession, setActiveSession, newSession, removeSession, weakTopics = [], loading, historyError } = useChat();
+  const [creating, setCreating] = useState(false);
+  const [error, setError] = useState('');
+  const grouped = groupSessions(sessions);
 
-  const handleNewChat = async () => {
-    if (newSession) {
-      await newSession();
-    }
+  function openChat() {
     navigate('/app/chat');
-  };
+    onClose?.();
+  }
 
-  const handleSelectSession = (session) => {
-    if (setActiveSession) {
-      setActiveSession(session);
+  async function startChat() {
+    setCreating(true);
+    setError('');
+    try {
+      if (await newSession()) openChat();
+      else setError('Could not start a chat. Try again.');
+    } finally {
+      setCreating(false);
     }
-    navigate('/app/chat');
-  };
-
-  const handleDeleteSession = async (e, sessionId) => {
-    e.stopPropagation();
-    if (removeSession) {
-      await removeSession(sessionId);
-    }
-  };
-
-  const navItems = [
-    { name: 'Chat', path: '/app/chat', icon: 'chat' },
-    { name: 'Library', path: '/app/library', icon: 'local_library' },
-    { name: 'Settings', path: '/app/settings', icon: 'settings' },
-  ];
-
-  if (!isOpen) {
-    return null;
   }
 
   return (
-    <aside className="w-[270px] flex flex-col bg-surface border-r border-outline-variant h-screen sticky top-0 flex-shrink-0 z-30 shadow-sm transition-all duration-200">
-      <div className="p-5 pb-3">
-        <Link 
-          to="/app/chat" 
-          className="flex items-center gap-2 group cursor-pointer focus:outline-none"
-          title="Go to Research Chat Dashboard"
-        >
-          <h1 className="text-base text-primary flex items-center gap-2 font-display font-bold group-hover:opacity-90 transition-opacity">
-            <Icon name="school" /> Adaptive AI Study Tutor
-          </h1>
+    <aside className="sidebar" aria-label="Study workspace">
+      <div className="sidebar-top">
+        <Link to="/app/chat" className="brand" onClick={onClose}>
+          <BookOpen size={20} aria-hidden="true" /> Study Tutor
         </Link>
-        <p className="text-xs text-on-surface-variant mt-0.5">Gujarat State Board RAG</p>
+        {onClose && <button type="button" className="icon-button" aria-label="Close sidebar" onClick={onClose}><X size={19} aria-hidden="true" /></button>}
       </div>
-      
-      <div className="px-4 mb-3">
-        <button 
-          onClick={handleNewChat}
-          className="w-full bg-primary text-on-primary py-2.5 rounded-lg flex items-center justify-center gap-2 hover:bg-primary-container hover:text-on-primary-container transition-colors shadow-sm font-medium text-xs"
-        >
-          <Icon name="add" style={{ fontSize: '18px' }} /> New Research
-        </button>
-      </div>
-
-      <nav className="px-4 space-y-1 mb-3">
-        {navItems.map((item) => (
-          <NavLink
-            key={item.name}
-            to={item.path}
-            className={({ isActive }) => 
-              `flex items-center gap-3 px-3 py-2 rounded-lg transition-colors text-xs ${
-                isActive 
-                  ? 'bg-surface-container-low text-primary border-r-4 border-primary font-semibold' 
-                  : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface'
-              }`
-            }
-          >
-            <Icon name={item.icon} style={{ fontSize: '18px' }} />
-            <span>{item.name}</span>
-          </NavLink>
+      <button type="button" className="button button-primary" disabled={creating || loading} onClick={startChat}>
+        <Plus size={18} aria-hidden="true" /> New chat
+      </button>
+      <nav className="sidebar-nav" aria-label="Workspace">
+        {navItems.map(({ label, to, Icon }) => (
+          <NavLink key={to} to={to} onClick={onClose}><Icon size={17} aria-hidden="true" /> {label}</NavLink>
         ))}
       </nav>
-
-      {/* Chat History Section */}
-      <div className="flex-1 overflow-y-auto px-4 border-t border-outline-variant/40 pt-3">
-        <div className="text-[11px] font-bold text-on-surface-variant uppercase tracking-wider mb-2 px-2 flex items-center justify-between">
-          <span>Recent Research</span>
-          <span className="text-[10px] opacity-70 font-mono">{sessions.length}</span>
-        </div>
-        
-        {sessions.length === 0 ? (
-          <p className="text-xs text-on-surface-variant/60 italic px-2">No history yet</p>
-        ) : (
-          <div className="space-y-1">
-            {sessions.map((session) => {
-              const isActive = activeSession?.id === session.id;
-              return (
-                <div
-                  key={session.id}
-                  onClick={() => handleSelectSession(session)}
-                  className={clsx(
-                    "group flex items-center justify-between px-3 py-2 rounded-lg text-xs transition-colors cursor-pointer",
-                    isActive
-                      ? 'bg-primary/10 text-primary font-medium shadow-xs'
-                      : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface'
-                  )}
-                >
-                  <div className="flex items-center gap-2 truncate flex-1 min-w-0">
-                    <Icon name="chat_bubble_outline" style={{ fontSize: '14px' }} className="flex-shrink-0" />
-                    <span className="truncate">{session.title || 'Research Session'}</span>
-                  </div>
-
-                  <button
-                    onClick={(e) => handleDeleteSession(e, session.id)}
-                    className="opacity-0 group-hover:opacity-100 p-1 hover:text-error transition-opacity flex-shrink-0 ml-1 rounded hover:bg-surface-container-high"
-                    title="Delete research chat"
-                  >
-                    <Icon name="delete" style={{ fontSize: '14px' }} />
-                  </button>
-                </div>
-              );
-            })}
-          </div>
-        )}
+      <div className="sidebar-history" aria-label="Chat history">
+        {error && <p className="meta" role="alert">{error}</p>}
+        {historyError && <p className="meta px-2" role="alert">Could not load chat history.</p>}
+        {!loading && !historyError && !sessions.length && <p className="meta px-2">No previous chats.</p>}
+        {groups.filter((group) => grouped[group].length).map((group) => (
+          <section key={group} className="history-group">
+            <h2 className="sidebar-label">{group}</h2>
+            <ul className="history-list">
+              {grouped[group].map((session) => {
+                const title = !session.title || ['New Research', 'Research Session', 'New Session'].includes(session.title) ? 'New chat' : session.title;
+                return (
+                  <li key={session.id} className="history-row">
+                    <button type="button" title={title} className="history-link" aria-current={activeSession?.id === session.id ? 'true' : undefined}
+                      onClick={() => { setActiveSession(session); openChat(); }}>{title}</button>
+                    <button
+                      type="button" className="icon-button" aria-label={`Delete chat: ${title}`}
+                      onClick={() => {
+                        if (window.confirm(`Delete “${title}”?`)) removeSession(session.id).catch(() => setError('Could not delete the chat.'));
+                      }}
+                    ><Trash2 size={14} aria-hidden="true" /></button>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        ))}
       </div>
-
-      <div className="p-3 border-t border-outline-variant mt-auto text-[11px] text-on-surface-variant text-center opacity-70">
-        Adaptive AI Study Tutor v1.0
-      </div>
+      <section className="weak-topics" aria-labelledby="weak-topics-title">
+        <h2 id="weak-topics-title" className="sidebar-label">Weak topics</h2>
+        {weakTopics.length ? (
+          <ul className="weak-list">
+            {weakTopics.map(({ standard, subject, topic, avg_score }) => (
+              <li key={`${standard}-${subject}-${topic}`} className="meta">
+                <span>{topic}<br />Std {standard} · {subject.replaceAll('_', ' ')}</span>
+                <strong aria-label={`Average score ${Math.round(avg_score * 100)} percent`}>{Math.round(avg_score * 100)}%</strong>
+              </li>
+            ))}
+          </ul>
+        ) : <p className="meta px-2">Complete a quiz to see what to review.</p>}
+      </section>
     </aside>
   );
 }
