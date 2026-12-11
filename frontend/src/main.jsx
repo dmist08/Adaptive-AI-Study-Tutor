@@ -5,7 +5,6 @@ import '@fontsource-variable/inter/wght.css';
 import '@fontsource-variable/source-serif-4/wght.css';
 import '@fontsource-variable/source-serif-4/wght-italic.css';
 import '@fontsource-variable/noto-sans-gujarati/wght.css';
-import 'material-symbols/outlined.css';
 import 'katex/dist/katex.min.css';
 import './index.css';
 
