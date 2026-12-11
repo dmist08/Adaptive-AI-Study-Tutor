@@ -19,25 +19,34 @@ const previews = {
   quiz: { text: 'Try these questions about reflection of light.', quiz },
   check_answer: { text: 'You identified the two equal angles. Measure them from the normal, which is perpendicular to the mirror. [1]', verdict: 'partially_correct' },
 };
-const attempts = [];
+const attempts = new Map();
 
-export function mockStreamChat({ mode }, onToken) {
+export function mockStreamChat({ mode, scope }, onToken) {
   const { text, ...result } = previews[mode];
+  const standard = scope?.standard ?? quiz.standard;
   onToken(text);
   return {
-    mode, citations: [citation], refused: false, session_title: quiz.topic, quiz: null, verdict: null, ...result,
+    mode,
+    refused: false,
+    session_title: quiz.topic,
+    citations: [{ ...citation, document_id: 'std' + standard + '-en-science', standard }],
+    quiz: result.quiz ? { ...result.quiz, standard } : null,
+    verdict: result.verdict ?? null,
   };
 }
 
-export function mockQuizAttempt(attempt) {
-  attempts.push(attempt.score / attempt.total);
+export function mockQuizAttempt({ standard, subject, topic, score, total }) {
+  const key = JSON.stringify([standard, subject, topic]);
+  const aggregate = attempts.get(key) || { standard, subject, topic, attempts: 0, sum: 0 };
+  aggregate.attempts++;
+  aggregate.sum += score / total;
+  attempts.set(key, aggregate);
   return { id: 'dev-quiz-attempt' };
 }
 
 export function mockWeakTopics() {
-  if (!attempts.length) return [];
-  return [{
-    standard: quiz.standard, subject: quiz.subject, topic: quiz.topic, attempts: attempts.length,
-    avg_score: attempts.reduce((sum, score) => sum + score, 0) / attempts.length,
-  }];
+  return [...attempts.values()]
+    .map(({ sum, ...topic }) => ({ ...topic, avg_score: sum / topic.attempts }))
+    .sort((left, right) => left.avg_score - right.avg_score)
+    .slice(0, 5);
 }

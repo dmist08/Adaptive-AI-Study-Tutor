@@ -3,7 +3,7 @@ import { BookOpen } from 'lucide-react';
 import { getDocumentPdfUrl, deleteDocument } from '../../api/documents';
 import { useAuth } from '../../contexts/AuthContext';
 import { externalBookUrl, standardLabel } from '../../utils/citations';
-import { subjects } from '../chat/ScopeSelector';
+import { subjects } from '../../utils/textbooks';
 
 const mediums = { en: 'English', gu: 'Gujarati' };
 

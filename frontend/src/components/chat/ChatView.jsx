@@ -5,7 +5,7 @@ import { streamChat } from '../../api/chat';
 import { getSessionHistory } from '../../api/sessions';
 import ChatMessage from './ChatMessage';
 import ChatInput from './ChatInput';
-import ScopeSelector from './ScopeSelector';
+import { getStudyStandard } from '../../utils/textbooks';
 import './chat.css';
 
 const PDFInspectorDrawer = lazy(() => import('../pdf/PDFInspectorDrawer'));
@@ -18,7 +18,6 @@ export default function ChatView() {
   const [error, setError] = useState(null);
   const [pending, setPending] = useState(false);
   const [streaming, setStreaming] = useState(null);
-  const [scope, setScope] = useState({});
   const [mode, setMode] = useState('answer');
   const [selection, setSelection] = useState(null);
   const scrollArea = useRef(null);
@@ -80,10 +79,11 @@ export default function ChatView() {
       append(id, { role: 'user', content });
       setStreaming({ sessionId: id, text: '' });
 
+      const standard = getStudyStandard();
       let text = '';
       try {
         const result = await streamChat({
-          session_id: id, content, mode, ...(Object.keys(scope).length ? { scope } : {}),
+          session_id: id, content, mode, ...(standard ? { scope: { standard } } : {}),
         }, {
           signal: controller.signal,
           onToken(fragment) {
@@ -120,9 +120,6 @@ export default function ChatView() {
 
   return (
     <section className="chat-page" aria-label="Chat">
-      <div className="chat-scope-bar">
-        <div className="reading-column"><ScopeSelector scope={scope} onChange={setScope} /></div>
-      </div>
       <div className="chat-scroll" ref={scrollArea} onScroll={(event) => {
         const area = event.currentTarget;
         follow.current = area.scrollHeight - area.scrollTop - area.clientHeight < 100;

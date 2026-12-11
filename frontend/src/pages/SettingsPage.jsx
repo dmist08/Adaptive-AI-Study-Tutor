@@ -2,22 +2,27 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTheme } from '../contexts/ThemeContext';
 import { useAuth } from '../contexts/AuthContext';
+import { getStudyStandard, saveStudyStandard, textbookStandards } from '../utils/textbooks';
 import './workspace-pages.css';
-
-const standards = ['Std 9', 'Std 10', 'Std 11', 'Std 12', 'Teacher / Faculty', 'Other'];
 
 export default function SettingsPage() {
   const { theme, setTheme } = useTheme();
   const { user, updateUserProfile, logout } = useAuth();
   const navigate = useNavigate();
+  const [standard, setStandard] = useState(() => getStudyStandard() ?? '');
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const details = [
-    ['Name', user.name], ['Username', user.username], ['Email', user.email],
-    ['Standard', user.standard], ['School', user.school],
+    ['Name', user.name], ['Username', user.username], ['Email', user.email], ['School', user.school],
   ];
+
+  function changeStandard(event) {
+    const value = event.target.value;
+    saveStudyStandard(value);
+    setStandard(value);
+  }
 
   async function save(event) {
     event.preventDefault();
@@ -63,13 +68,6 @@ export default function SettingsPage() {
           <form className="profile-form" onSubmit={save}>
             <label className="field">Name<input name="name" className="field-control" defaultValue={user.name} autoComplete="name" /></label>
             <label className="field">Username<input name="username" className="field-control" defaultValue={user.username} autoComplete="username" required /></label>
-            <label className="field">Standard
-              <select name="standard" className="field-control" defaultValue={user.standard || ''}>
-                <option value="">Choose a standard</option>
-                {user.standard && !standards.includes(user.standard) && <option>{user.standard}</option>}
-                {standards.map((standard) => <option key={standard}>{standard}</option>)}
-              </select>
-            </label>
             <label className="field">School<input name="school" className="field-control" defaultValue={user.school} /></label>
             <div className="settings-actions">
               <button className="button" type="button" disabled={saving} onClick={() => { setEditing(false); setError(''); }}>Cancel</button>
@@ -81,6 +79,17 @@ export default function SettingsPage() {
             {details.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value || 'Not set'}</dd></div>)}
           </dl>
         )}
+      </section>
+      <section className="settings-section" aria-labelledby="standard-heading">
+        <div className="settings-heading">
+          <h2 id="standard-heading"><label htmlFor="study-standard">Your standard</label></h2>
+          <div className="field">
+            <select className="field-control" id="study-standard" value={standard} onChange={changeStandard}>
+              <option value="">Not set</option>
+              {textbookStandards.map((level) => <option key={level} value={level}>Std {level}</option>)}
+            </select>
+          </div>
+        </div>
       </section>
       <section className="settings-section" aria-labelledby="appearance-heading">
         <div className="settings-heading">

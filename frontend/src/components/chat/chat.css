@@ -1,9 +1,5 @@
 .chat-page { height: 100%; display: flex; flex-direction: column; }
-.chat-scope-bar, .chat-input-bar { flex-shrink: 0; }
-.chat-scope-bar { border-bottom: 1px solid var(--line); padding-block: .65rem .75rem; }
-.chat-scope { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .65rem; }
-.chat-scope .field { font-size: .75rem; color: var(--muted); min-width: 0; }
-.chat-scope .field-control { color: var(--ink); min-height: 2.25rem; padding-block: .35rem; font-size: .8125rem; }
+.chat-input-bar { flex-shrink: 0; }
 .chat-scroll { overflow-y: auto; flex: 1; min-height: 0; }
 .chat-transcript { display: grid; gap: 1.7rem; padding-block: 1.8rem 2rem; }
 .chat-empty { padding-block: clamp(1.5rem, 10vh, 6.5rem); }

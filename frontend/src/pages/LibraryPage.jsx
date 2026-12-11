@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { RotateCw } from 'lucide-react';
 import DocumentCard from '../components/library/DocumentCard';
 import { getDocuments } from '../api/documents';
-import { subjects } from '../components/chat/ScopeSelector';
+import { subjects } from '../utils/textbooks';
 import './workspace-pages.css';
 
 export default function LibraryPage() {
