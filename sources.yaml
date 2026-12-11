@@ -1,0 +1,308 @@
+# Core GSEB textbooks indexed by the tutor. Paths are relative to backend/seed_data/pdfs/ (git-ignored).
+# subject vocabulary: maths, science, social_science, physics, chemistry, biology; medium: en | gu
+# official_url: the book's PDF on the official textbook portal (fill in by hand); enables "Open page N" links.
+books:
+  - id: std9-en-maths
+    file: "STD_09/English/Std-9_Maths_English Medium.pdf"
+    standard: 9
+    subject: maths
+    medium: en
+    part: null
+    sha256: 71541aaca2538ece17ef4e681256cea336ccedbe73e897b4b8a470ccdd1f79f6
+    official_url: ""
+  - id: std9-en-science
+    file: "STD_09/English/Std-9_Science_English Medium.pdf"
+    standard: 9
+    subject: science
+    medium: en
+    part: null
+    sha256: cfa8e25f9bdb66014742312a7816ce9cfd9eb302f884ade4d4287fbc16cb461b
+    official_url: ""
+  - id: std9-en-social_science
+    file: "STD_09/English/Std-9 Social_Science_EnglishMedium.pdf"
+    standard: 9
+    subject: social_science
+    medium: en
+    part: null
+    sha256: cc901b64aa11cbbb52b6a26c4e30b356cd6d30b3b491d3bc11730050ec8fb551
+    official_url: ""
+  - id: std9-gu-maths
+    file: "STD_09/Gujarati/Std-9 Maths_GujaratiMrdium.pdf"
+    standard: 9
+    subject: maths
+    medium: gu
+    part: null
+    sha256: daa52bd36bc7e65cce6963aa1d265349a81565deb599133fa68d776beeea4e4d
+    official_url: ""
+  - id: std9-gu-science
+    file: "STD_09/Gujarati/Std-9 Science_GujaratiMedium.pdf"
+    standard: 9
+    subject: science
+    medium: gu
+    part: null
+    sha256: a06562c788c4e28608a6c900bdd3f2ef33cfc6b3fb391879dd00434efac7ca8a
+    official_url: ""
+  - id: std9-gu-social_science
+    file: "STD_09/Gujarati/Std-9_Social Science_GujratiMedium.pdf"
+    standard: 9
+    subject: social_science
+    medium: gu
+    part: null
+    sha256: 7d71765c90a4e21d733b0970dea4766048e691365aec9c2e2b5a75bfdd801bda
+    official_url: ""
+  - id: std10-en-maths
+    file: "STD_10/English/Std-10_Maths_EnglishMedium.pdf"
+    standard: 10
+    subject: maths
+    medium: en
+    part: null
+    sha256: fe1c7a93b2c8b5923f484fe132862ddba3160be3efff7bfadbfa2f84e3c559e8
+    official_url: ""
+  - id: std10-en-science
+    file: "STD_10/English/Std-10_Science_English Medium.pdf"
+    standard: 10
+    subject: science
+    medium: en
+    part: null
+    sha256: 4b5871162794ea78a39cc866eb9287a911710bcacf5372c7c32db50d3d781b75
+    official_url: ""
+  - id: std10-en-social_science
+    file: "STD_10/English/Std-10_Social_Science_EnglishMedium.pdf"
+    standard: 10
+    subject: social_science
+    medium: en
+    part: null
+    sha256: 412175fb2c6d70399181845dda8ed0964384774edd358d6cae3d8e8416776d33
+    official_url: ""
+  - id: std10-gu-maths
+    file: "STD_10/Gujarati/Std-10_Maths_GujaratiMedium.pdf"
+    standard: 10
+    subject: maths
+    medium: gu
+    part: null
+    sha256: a48cafa90ec436c00ef8787de86586ed7c992d76ec6303c234d2a135df6a7462
+    official_url: ""
+  - id: std10-gu-science
+    file: "STD_10/Gujarati/Std-10_Science_Gujarati Medium.pdf"
+    standard: 10
+    subject: science
+    medium: gu
+    part: null
+    sha256: ec8bed5fd7498761a3bdf43426ac2eaf206f7c42b1121aefce58fef084a28c26
+    official_url: ""
+  - id: std10-gu-social_science
+    file: "STD_10/Gujarati/Std-10_Social Science GujaratiMedium.pdf"
+    standard: 10
+    subject: social_science
+    medium: gu
+    part: null
+    sha256: f428a18803dcb9c98428392a9ee7b0cec278a153464a6791fdbd1c0529d0b673
+    official_url: ""
+  - id: std11-en-physics-p1
+    file: "STD_11/English/Std-11_Physics Part 1_English Medium.pdf"
+    standard: 11
+    subject: physics
+    medium: en
+    part: 1
+    sha256: 366982e98b4a78828c8d30b4c724846c77a7a010d819330b634c2c0ef29ec001
+    official_url: ""
+  - id: std11-en-physics-p2
+    file: "STD_11/English/Std-11_Physics Part 2_English Medium.pdf"
+    standard: 11
+    subject: physics
+    medium: en
+    part: 2
+    sha256: 45ec92c450936aaf0829143689e679c358f488d528dd71956c145e3d354811d4
+    official_url: ""
+  - id: std11-en-chemistry-p1
+    file: "STD_11/English/Std-11_Chemistry Part-1_English Medium.pdf"
+    standard: 11
+    subject: chemistry
+    medium: en
+    part: 1
+    sha256: 44cdb0f4a5bcd54546064e40bcc489b3326930691426b191b547f50744a021dd
+    official_url: ""
+  - id: std11-en-chemistry-p2
+    file: "STD_11/English/Std-11_Chemistry Part-2_English Medium.pdf"
+    standard: 11
+    subject: chemistry
+    medium: en
+    part: 2
+    sha256: 10469f4ec5f32be57b677f234e2393d989c2a46d23d1b962d07053cf679a36d8
+    official_url: ""
+  - id: std11-en-biology
+    file: "STD_11/English/Std-11_Bilology_EnglishMedium.pdf"
+    standard: 11
+    subject: biology
+    medium: en
+    part: null
+    sha256: fc1a1a70e4168ce0fde5b0dee97b6ee0d140478d9b123851e4c3383b9ef417bc
+    official_url: ""
+  - id: std11-en-maths
+    file: "STD_11/English/Std-11_Maths_EnglishMedium.pdf"
+    standard: 11
+    subject: maths
+    medium: en
+    part: null
+    sha256: 7a6e43c4632fb53fab510f4a3adb2931161788bf2567d90d287eb891b985f3b6
+    official_url: ""
+  - id: std11-gu-physics-p1
+    file: "STD_11/Gujarati/Std-11_Physics Part-1_Gujaratiedium.pdf"
+    standard: 11
+    subject: physics
+    medium: gu
+    part: 1
+    sha256: 06c0a204d3575ccb436c3381edee8c8048a94b873501262659f6f71790a6df34
+    official_url: ""
+  - id: std11-gu-physics-p2
+    file: "STD_11/Gujarati/Std-11_Physics Part-2_Gujaratiedium.pdf"
+    standard: 11
+    subject: physics
+    medium: gu
+    part: 2
+    sha256: 8dc56f3f6b043a969f7ba6688be2c1017bd9ff4361d74786ac5c09bfa1af745a
+    official_url: ""
+  - id: std11-gu-chemistry-p1
+    file: "STD_11/Gujarati/Std-11_Chemistry Part-1_GujaratiMedium.pdf"
+    standard: 11
+    subject: chemistry
+    medium: gu
+    part: 1
+    sha256: 4e50bae0b3015af582e86bce760c88e2ffa5abebc6bb8b8fd0e55f86c9c5acec
+    official_url: ""
+  - id: std11-gu-chemistry-p2
+    file: "STD_11/Gujarati/Std-11_Chemistry Part-2_GujaratiMedium.pdf"
+    standard: 11
+    subject: chemistry
+    medium: gu
+    part: 2
+    sha256: cd101da9949c9119461a96f21c8073caea72c4724967eb22a7c0009815bd159c
+    official_url: ""
+  - id: std11-gu-biology
+    file: "STD_11/Gujarati/Std-11-Bilology_GujaratiMedium.pdf"
+    standard: 11
+    subject: biology
+    medium: gu
+    part: null
+    sha256: da215a314177be55179dfdfbe73085b1a5e315cee07ceca491dc6d82115ef453
+    official_url: ""
+  - id: std11-gu-maths
+    file: "STD_11/Gujarati/Std-11-Maths_Gujarati Medium.pdf"
+    standard: 11
+    subject: maths
+    medium: gu
+    part: null
+    sha256: aad67951844555fb8ed6ca45798dcebb71ada168df4d515e3bf35b383235591b
+    official_url: ""
+  - id: std12-en-physics-p1
+    file: "STD_12/English/Std-12_Physics Part-1_English Medium.pdf"
+    standard: 12
+    subject: physics
+    medium: en
+    part: 1
+    sha256: 12a7c373c1d116bf161bc4743ae8252fc5c6976cb2d2d504cd1293513d68d5da
+    official_url: ""
+  - id: std12-en-physics-p2
+    file: "STD_12/English/Std-12_Physics Part-2_English Medium.pdf"
+    standard: 12
+    subject: physics
+    medium: en
+    part: 2
+    sha256: fcf006583855ca5007a4652c6ec461284bf57f28e219e8d16bcbd132537f96f3
+    official_url: ""
+  - id: std12-en-chemistry-p1
+    file: "STD_12/English/Std-12_Chemistry Part-1_EnglishMedium.pdf"
+    standard: 12
+    subject: chemistry
+    medium: en
+    part: 1
+    sha256: c8950026b77f7820286004404d767434e5788b47ed589e51d05f69a182c56390
+    official_url: ""
+  - id: std12-en-chemistry-p2
+    file: "STD_12/English/Std-12 Chemistry Part-2_EnglishMedium.pdf"
+    standard: 12
+    subject: chemistry
+    medium: en
+    part: 2
+    sha256: dc0b11eab5f76b1d1fc59b84f98f8fcbfba225ed0f9902c31af5090d3b5a3b40
+    official_url: ""
+  - id: std12-en-biology
+    file: "STD_12/English/Std-12_Biology_EnglishMedium.pdf"
+    standard: 12
+    subject: biology
+    medium: en
+    part: null
+    sha256: 9d292433d320dcda2c2553872d086963f3f1366d96446f14f98838a3245dc569
+    official_url: ""
+  - id: std12-en-maths-p1
+    file: "STD_12/English/Std-12_Maths-Part1_EnglishMedium.pdf"
+    standard: 12
+    subject: maths
+    medium: en
+    part: 1
+    sha256: 4e99f9a4bae4b6c3b0a3aaf4d4c9defb79e828ebc842d89592158d3f91c05a13
+    official_url: ""
+  - id: std12-en-maths-p2
+    file: "STD_12/English/Std-12_Maths-Part2_EnglishMedium.pdf"
+    standard: 12
+    subject: maths
+    medium: en
+    part: 2
+    sha256: 401e5477ec7e0693875fc9b2b35eb0fe2db63d00e8742e1f3550672f405959c5
+    official_url: ""
+  - id: std12-gu-physics-p1
+    file: "STD_12/Gujarati/Std-12_Physics Part-1_GujaratiMedium.pdf"
+    standard: 12
+    subject: physics
+    medium: gu
+    part: 1
+    sha256: 2136acde6b2052c401ff139dc4c140b68c76a1933bdc8cfe401252828635eb5f
+    official_url: ""
+  - id: std12-gu-physics-p2
+    file: "STD_12/Gujarati/Std-12_Physics Part-2_GujaratiMedium.pdf"
+    standard: 12
+    subject: physics
+    medium: gu
+    part: 2
+    sha256: 37bfe4036210b3d7239cc9eff7109f17859a72775a8f0e3d8a5e0d3ca6c78afe
+    official_url: ""
+  - id: std12-gu-chemistry-p1
+    file: "STD_12/Gujarati/Std-12_Chemistry Part-1_Gujarati Medium.pdf"
+    standard: 12
+    subject: chemistry
+    medium: gu
+    part: 1
+    sha256: 3c3ab20308545d2b08451f201fdedf625ab9b99695ef16b0ec2279f988b3ee0d
+    official_url: ""
+  - id: std12-gu-chemistry-p2
+    file: "STD_12/Gujarati/Std-12_Chemistry Part-2_Gujarati Medium.pdf"
+    standard: 12
+    subject: chemistry
+    medium: gu
+    part: 2
+    sha256: 142de83c06b3660a3e06d46b03fdebce7e61e972fe172477a399ad9de62d92dc
+    official_url: ""
+  - id: std12-gu-biology
+    file: "STD_12/Gujarati/Std-12-Bilology_GujaratiMedium.pdf"
+    standard: 12
+    subject: biology
+    medium: gu
+    part: null
+    sha256: 7e83e30a86e18abf59d721e464ae05845b9c283f436ecd8cdc1083cc230f2aea
+    official_url: ""
+  - id: std12-gu-maths-p1
+    file: "STD_12/Gujarati/Std-12_Maths-Part1_GujaratiMedium.pdf"
+    standard: 12
+    subject: maths
+    medium: gu
+    part: 1
+    sha256: f9ec0b9f1de221d0152f489fd081f22a74701311fdaf0cbcce3808fe096cd403
+    official_url: ""
+  - id: std12-gu-maths-p2
+    file: "STD_12/Gujarati/Std-12_Maths-Part2_GujaratiMedium.pdf"
+    standard: 12
+    subject: maths
+    medium: gu
+    part: 2
+    sha256: 13fa1181b5376fc2db43fcbbdfb2c2b28043d450fd23d65d6ef94c25568a1a47
+    official_url: ""

@@ -71,12 +71,14 @@ ROUTER_SYSTEM_PROMPT = """You are a metadata filter router for a Gujarat State B
 Given a search query, extract any mentioned or strongly implied standard and subject filters.
 Return ONLY a valid JSON object matching this schema:
 {{
-  "standards": ["Std_09"],
-  "subjects": ["Science"]
+  "standards": [10],
+  "subjects": ["science"]
 }}
 If no standard or subject is mentioned or implied, return empty arrays.
-Valid standards: Std_09, Std_10, Std_11, Std_12
-Valid subjects: Science, Maths, Mathematics, Social Science, English, Gujarati, Computer Studies, Arabic, Farsi"""
+Valid standards (integers): 9, 10, 11, 12
+Valid subjects: maths, science, social_science, physics, chemistry, biology
+Std 9 and 10 use maths, science and social_science. Std 11 and 12 use physics, chemistry, biology and maths.
+Only include a standard if the query names it (e.g. "Std 10", "class 12"); never guess the standard from the topic."""
 
 router_prompt = ChatPromptTemplate.from_messages([
     ("system", ROUTER_SYSTEM_PROMPT),

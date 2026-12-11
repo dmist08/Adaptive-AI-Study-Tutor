@@ -21,19 +21,17 @@ RUN npm run build
 FROM python:3.11-slim AS runner
 WORKDIR /app
 
-# System libraries for OpenCV (EasyOCR) and curl
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    libgl1 \
-    libglib2.0-0 \
-    curl \
+RUN apt-get update && apt-get install -y --no-install-recommends curl \
     && rm -rf /var/lib/apt/lists/*
 
-# Install PyTorch CPU-only
-RUN pip install --no-cache-dir torch==2.15.0 torchvision==0.29.2 --index-url https://download.pytorch.org/whl/cpu
-
-# Install remaining Python dependencies with ONNX Runtime
 COPY backend/requirements.txt ./
 RUN pip install --no-cache-dir -r requirements.txt
+
+# Embedding model (multilingual-e5-small, int8 ONNX), fetched at build time, pinned to a commit
+ARG E5_URL=https://huggingface.co/Xenova/multilingual-e5-small/resolve/761b726dd34fb83930e26aab4e9ac3899aa1fa78
+RUN mkdir -p /app/backend/models/multilingual-e5-small \
+    && curl -fsSL -o /app/backend/models/multilingual-e5-small/model_quantized.onnx $E5_URL/onnx/model_quantized.onnx \
+    && curl -fsSL -o /app/backend/models/multilingual-e5-small/sentencepiece.bpe.model $E5_URL/sentencepiece.bpe.model
 
 # Copy backend code
 COPY backend/ /app/backend/
@@ -44,15 +42,11 @@ COPY --from=frontend-builder /app/frontend/dist /app/frontend/dist
 # Set working directory to backend
 WORKDIR /app/backend
 
-# Create persistent data directories
-RUN mkdir -p /app/backend/data/pdfs /app/backend/data/chroma /app/backend/data/bm25
-
 # Low-memory environment optimizations
 ENV PORT=8000
 ENV PYTHONUNBUFFERED=1
 ENV OMP_NUM_THREADS=1
 ENV MKL_NUM_THREADS=1
-ENV TORCH_NUM_THREADS=1
 
 EXPOSE 8000
 

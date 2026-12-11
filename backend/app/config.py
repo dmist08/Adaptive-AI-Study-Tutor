@@ -13,20 +13,19 @@ class Settings(BaseSettings):
     # Firebase
     FIREBASE_PROJECT_ID: str = ""
 
+    # Database: Neon Postgres + pgvector
+    DATABASE_URL: str = ""
+
+    # Embeddings: multilingual-e5-small int8 ONNX (downloaded by the Dockerfile)
+    EMBED_MODEL_DIR: str = "./models/multilingual-e5-small"
+
     # Retrieval tuning
-    DISTANCE_THRESHOLD: float = 1.30
     TOP_K_VECTOR: int = 10
-    TOP_K_BM25: int = 10
+    TOP_K_TEXT: int = 10
 
-    # Chunking
-    CHUNK_SIZE: int = 500
+    # Chunking, in e5 tokens (e5 reads at most 512)
+    CHUNK_SIZE: int = 400
     CHUNK_OVERLAP: int = 50
-
-    # Storage paths
-    CHROMA_PERSIST_DIR: str = "./data/chroma"
-    SQLITE_DB_PATH: str = "./data/scholar.db"
-    BM25_PERSIST_PATH: str = "./data/bm25_index.pkl"
-    PDF_STORAGE_DIR: str = "./data/pdfs"
 
     # Server
     CORS_ORIGINS: str = "http://localhost:5173,http://localhost:3000"

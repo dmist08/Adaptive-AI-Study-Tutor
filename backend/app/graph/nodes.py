@@ -15,6 +15,10 @@ from ..chains.prompts import (
 
 logger = logging.getLogger(__name__)
 
+# Filter vocabulary, same as sources.yaml
+STANDARDS = {9, 10, 11, 12}
+SUBJECTS = {"maths", "science", "social_science", "physics", "chemistry", "biology"}
+
 REFUSAL_MESSAGE = (
     "The requested information is unavailable in the provided "
     "Gujarat State Board textbooks."
@@ -53,10 +57,12 @@ def extract_filters(state: dict) -> dict:
         data = json.loads(raw_json)
 
         filters = {}
-        if data.get("standards"):
-            filters["standard"] = data["standards"]
-        if data.get("subjects"):
-            filters["subject"] = data["subjects"]
+        standards = [int(s) for s in data.get("standards", []) if str(s).isdigit() and int(s) in STANDARDS]
+        subjects = [s for s in data.get("subjects", []) if s in SUBJECTS]
+        if standards:
+            filters["standard"] = standards
+        if subjects:
+            filters["subject"] = subjects
 
         logger.info(f"Extracted filters: {filters}")
         return {"filters": filters}
@@ -66,7 +72,7 @@ def extract_filters(state: dict) -> dict:
 
 
 def retrieve(state: dict) -> dict:
-    """Retrieve relevant documents using hybrid search (vector + BM25 + RRF)."""
+    """Retrieve relevant documents using hybrid search (vector + full-text + RRF)."""
     query = state.get("rewritten_query", state["question"])
     filters = state.get("filters", {})
 
@@ -183,11 +189,14 @@ def generate(state: dict) -> dict:
         if page_key not in seen_pages:
             seen_pages.add(page_key)
             citations.append({
+                "document_id": meta.get("document_id", ""),
                 "textbook_name": meta.get("textbook_name", ""),
                 "standard": meta.get("standard", ""),
                 "subject": meta.get("subject", ""),
+                "medium": meta.get("medium", ""),
                 "page_number": meta.get("page_number", 0),
                 "snippet": doc.page_content[:300],
+                "official_url": meta.get("official_url"),
             })
 
     logger.info(f"Generated response ({len(generation)} chars) with {len(citations)} citations")

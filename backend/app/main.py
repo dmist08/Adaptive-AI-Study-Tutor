@@ -6,7 +6,7 @@ from contextlib import asynccontextmanager
 import logging
 import os
 import asyncio
-from .database import init_db
+from .database import init_db, pool
 from .config import settings
 
 # Import routers
@@ -23,12 +23,12 @@ logger = logging.getLogger(__name__)
 
 
 async def warmup_retrieval_models():
-    """Pre-warm ChromaDB and SentenceTransformer in background so first query has zero latency."""
+    """Load the embedding model in the background so the first question doesn't wait for it."""
     try:
         await asyncio.sleep(2)
-        from .retrieval.vector_store import get_collection
-        get_collection()
-        logger.info("ChromaDB vector store and embedding models pre-warmed successfully.")
+        from .retrieval.embeddings import embed
+        await asyncio.to_thread(embed, ["warmup"], "query: ")
+        logger.info("Embedding model loaded.")
     except Exception as e:
         logger.warning(f"Retrieval warmup notice: {e}")
 
@@ -38,20 +38,14 @@ async def lifespan(app: FastAPI):
     """Application startup and shutdown lifecycle."""
     logger.info("Starting up Adaptive AI Study Tutor backend")
 
-    # Ensure base data directory exists
-    data_dir = os.path.dirname(settings.SQLITE_DB_PATH)
-    os.makedirs(data_dir, exist_ok=True)
-    os.makedirs(settings.CHROMA_PERSIST_DIR, exist_ok=True)
-    os.makedirs(settings.PDF_STORAGE_DIR, exist_ok=True)
-    os.makedirs(os.path.dirname(settings.BM25_PERSIST_PATH), exist_ok=True)
-
     init_db()
-    logger.info("Database initialized successfully.")
+    await pool.open()
 
     # Warm up retrieval models so first query executes in milliseconds
     asyncio.create_task(warmup_retrieval_models())
 
     yield
+    await pool.close()
     logger.info("Shutting down Adaptive AI Study Tutor backend")
 
 

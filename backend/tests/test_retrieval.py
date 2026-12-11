@@ -1,29 +1,29 @@
 from app.retrieval.hybrid import hybrid_search
 
-# Mocking the dependencies to test threshold filtering and hybrid logic
-def test_hybrid_search_distance_threshold(monkeypatch):
-    def mock_query_vector(query, filters, top_k):
-        return [
-            {"chunk_id": "1", "text": "Good match", "metadata": {}, "distance": 1.0},
-            {"chunk_id": "2", "text": "Bad match", "metadata": {}, "distance": 1.5}
-        ]
-        
-    def mock_bm25_query(query, filters, top_k):
-        return []
-        
-    monkeypatch.setattr("app.retrieval.hybrid.query_vector_store", mock_query_vector)
-    # Use an object with a query method instead of just a function
-    class MockBM25:
-        def query(self, query, filters, top_k):
-            return mock_bm25_query(query, filters, top_k)
-            
-    monkeypatch.setattr("app.retrieval.hybrid.bm25_index", MockBM25())
-    monkeypatch.setenv("DISTANCE_THRESHOLD", "1.30")
-    
-    # Reload settings if needed, or directly mock it
-    import app.config
-    monkeypatch.setattr(app.config.settings, "DISTANCE_THRESHOLD", 1.30)
-    
-    results = hybrid_search("test query", {})
-    assert len(results) == 1
-    assert results[0]["chunk_id"] == "1"
+
+def _hit(cid):
+    return {"chunk_id": cid, "text": cid, "metadata": {}}
+
+
+def test_rrf_fuses_both_rankings(monkeypatch):
+    # "b" is 2nd in both lists, so it beats "a" (1st in only one); "c" and "d" appear once each.
+    monkeypatch.setattr("app.retrieval.hybrid.vector_search", lambda q, f, k: [_hit("a"), _hit("b"), _hit("c")])
+    monkeypatch.setattr("app.retrieval.hybrid.text_search", lambda q, f, k: [_hit("d"), _hit("b")])
+    results = hybrid_search("q", {})
+    assert [r["chunk_id"] for r in results][:1] == ["b"]
+    assert {r["chunk_id"] for r in results} == {"a", "b", "c", "d"}
+    assert results[0]["rrf_score"] == 2 / 62
+
+
+def test_filtered_search_falls_back_to_unfiltered(monkeypatch):
+    calls = []
+
+    def fake_vector(q, filters, k):
+        calls.append(filters)
+        return [_hit("x")] if not filters else []
+
+    monkeypatch.setattr("app.retrieval.hybrid.vector_search", fake_vector)
+    monkeypatch.setattr("app.retrieval.hybrid.text_search", lambda q, f, k: [])
+    results = hybrid_search("q", {"standard": [10]})
+    assert calls == [{"standard": [10]}, {}]
+    assert [r["chunk_id"] for r in results] == ["x"]

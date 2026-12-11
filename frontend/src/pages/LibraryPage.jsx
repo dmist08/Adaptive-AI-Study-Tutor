@@ -25,22 +25,6 @@ export default function LibraryPage() {
     loadDocuments(true);
   }, [loadDocuments]);
 
-  // Poll background ingestion if any document is processing
-  useEffect(() => {
-    const hasPending = documents.some(d => d.status === 'Uploaded' || d.status === 'Processing');
-    if (!hasPending) return;
-
-    const interval = setInterval(() => {
-      loadDocuments(false);
-    }, 3000);
-
-    return () => clearInterval(interval);
-  }, [documents, loadDocuments]);
-
-  const handleDeleteDocument = (docId) => {
-    setDocuments(prev => prev.filter(d => d.id !== docId));
-  };
-
   // Get unique subjects for filter tabs
   const subjects = ['All', ...new Set(documents.map(d => d.subject).filter(Boolean))];
 
@@ -105,11 +89,7 @@ export default function LibraryPage() {
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {filteredDocs.map(doc => (
-            <DocumentCard
-              key={doc.id}
-              document={doc}
-              onDelete={handleDeleteDocument}
-            />
+            <DocumentCard key={doc.id} document={doc} />
           ))}
         </div>
       )}

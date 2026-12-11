@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Depends, Request
-import aiosqlite
+from psycopg import AsyncConnection
 from sse_starlette.sse import EventSourceResponse
 from ..database import get_db
 from ..auth.service import get_current_user
@@ -14,7 +14,7 @@ router = APIRouter()
 async def chat_endpoint(
     req: MessageCreate,
     request: Request,
-    db: aiosqlite.Connection = Depends(get_db),
+    db: AsyncConnection = Depends(get_db),
 ):
     """
     Chat endpoint that streams the RAG response via SSE.

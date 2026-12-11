@@ -4,13 +4,18 @@ uvicorn[standard]==0.56.0
 sse-starlette==3.7.1
 pydantic-settings==2.16.4
 
-# PDF processing & OCR (torch/torchvision come with easyocr; the Dockerfile pre-installs the CPU build)
+# PDF text extraction (OCR engines live in requirements-ingest.txt, not in the web image)
 PyMuPDF==2.2
-easyocr==1.7.2
+PyYAML==6.0.4
 
-# Vector & search (chromadb's built-in ONNX MiniLM embeddings)
-chromadb==1.5.9
-rank-bm25==0.2.2
+# Embeddings: multilingual-e5-small int8 ONNX, no torch
+onnxruntime==1.32.0
+sentencepiece==0.2.3
+numpy==2.4.6
+
+# Database: Neon Postgres + pgvector
+psycopg[binary]==3.3.10
+psycopg-pool==3.3.4
 
 # LangChain & LangGraph
 langchain-core==1.9.4
@@ -20,9 +25,6 @@ langgraph==1.3.2
 
 # Auth (Firebase token verification via PyJWT + Google public certs)
 PyJWT[crypto]==2.15.1
-
-# Storage
-aiosqlite==0.22.1
 
 # Testing
 pytest==9.2.0

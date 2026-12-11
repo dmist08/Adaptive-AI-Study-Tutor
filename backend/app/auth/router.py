@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, Request, HTTPException, status
 from pydantic import BaseModel, EmailStr
-import aiosqlite
+from psycopg import AsyncConnection
 import socket
 import re
 from ..database import get_db
@@ -60,7 +60,7 @@ async def validate_email_endpoint(payload: EmailValidationRequest):
 
 
 @router.post("/sync", response_model=UserResponse)
-async def sync(request: Request, db: aiosqlite.Connection = Depends(get_db)):
+async def sync(request: Request, db: AsyncConnection = Depends(get_db)):
     """
     Sync the currently authenticated Firebase user to the local database.
     Called by the frontend after Firebase login/register.
@@ -81,7 +81,7 @@ async def sync(request: Request, db: aiosqlite.Connection = Depends(get_db)):
 
 
 @router.get("/me", response_model=UserResponse)
-async def me(request: Request, db: aiosqlite.Connection = Depends(get_db)):
+async def me(request: Request, db: AsyncConnection = Depends(get_db)):
     """Get current user profile."""
     user = await get_current_user(request, db)
     return UserResponse(
@@ -102,7 +102,7 @@ from ..models import UserProfileUpdate
 async def update_profile(
     payload: UserProfileUpdate,
     request: Request,
-    db: aiosqlite.Connection = Depends(get_db)
+    db: AsyncConnection = Depends(get_db)
 ):
     """Update user profile fields (name, username, standard, school)."""
     user = await get_current_user(request, db)
@@ -112,37 +112,37 @@ async def update_profile(
     params = []
 
     if payload.name is not None:
-        updates.append("name = ?")
+        updates.append("name = %s")
         params.append(payload.name.strip())
     if payload.username is not None:
         new_username = payload.username.strip().lower()
         # Ensure username isn't taken by another user
-        async with db.execute(
-            "SELECT id FROM users WHERE username = ? AND id != ?",
+        cursor = await db.execute(
+            "SELECT id FROM users WHERE username = %s AND id != %s",
             (new_username, user_id)
-        ) as cursor:
-            if await cursor.fetchone():
-                raise HTTPException(
-                    status_code=status.HTTP_400_BAD_REQUEST,
-                    detail="This username is already taken. Please choose another."
-                )
-        updates.append("username = ?")
+        )
+        if await cursor.fetchone():
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="This username is already taken. Please choose another."
+            )
+        updates.append("username = %s")
         params.append(new_username)
     if payload.standard is not None:
-        updates.append("standard = ?")
+        updates.append("standard = %s")
         params.append(payload.standard.strip())
     if payload.school is not None:
-        updates.append("school = ?")
+        updates.append("school = %s")
         params.append(payload.school.strip())
 
     if updates:
         params.append(user_id)
-        await db.execute(f"UPDATE users SET {', '.join(updates)} WHERE id = ?", params)
+        await db.execute(f"UPDATE users SET {', '.join(updates)} WHERE id = %s", params)
         await db.commit()
 
     # Return refreshed user record
-    async with db.execute("SELECT * FROM users WHERE id = ?", (user_id,)) as cursor:
-        updated = await cursor.fetchone()
+    cursor = await db.execute("SELECT * FROM users WHERE id = %s", (user_id,))
+    updated = await cursor.fetchone()
 
     return UserResponse(
         id=updated["id"],

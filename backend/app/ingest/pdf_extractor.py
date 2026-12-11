@@ -1,108 +1,31 @@
+import re
 import pymupdf  # Modern PyMuPDF API
-import logging
-import gc
 
-logger = logging.getLogger(__name__)
+# Common English words: a real text layer has plenty of them; legacy-font mojibake has almost none.
+_EN_STOPWORDS = set(
+    "the of and is to in that for it as with are on by this be we an or from at "
+    "which can its if these has have was not their when also".split()
+)
+_EN_WORD = re.compile(r"(?<!\w)[A-Za-z]{2,}(?!\w)")  # standalone words only (\w is Unicode-aware)
 
 
-EASYOCR_READER = None
-
-
-def get_easyocr_reader():
-    """Lazily load EasyOCR reader with disabled gradients and single thread."""
-    global EASYOCR_READER
-    if EASYOCR_READER is None:
-        try:
-            import torch
-            torch.set_num_threads(1)
-            import easyocr
-            EASYOCR_READER = easyocr.Reader(['en'], gpu=False, verbose=False, quantize=True)
-            logger.info("EasyOCR initialized with memory quantization.")
-        except Exception as e:
-            logger.warning(f"EasyOCR initialization failed: {e}")
-            EASYOCR_READER = False
-    return EASYOCR_READER if EASYOCR_READER is not False else None
+def page_text_ok(text: str, medium: str) -> bool:
+    """True if the page's text layer is real Unicode in the book's script; otherwise it needs OCR."""
+    letters = [c for c in text if c.isalpha()]
+    if len(letters) < 50:
+        return False
+    if medium == "gu":
+        return sum("\u0a80" <= c <= "\u0aff" for c in letters) / len(letters) >= 0.5
+    words = [w.lower() for w in _EN_WORD.findall(text)]
+    hits = sum(w in _EN_STOPWORDS for w in words)
+    return hits >= 5 and hits / len(words) >= 0.08
 
 
 def extract_text_from_pdf(file_path: str):
+    """Extract each page's text layer with PyMuPDF (OCR runs separately, on Modal).
+
+    Tables are not re-extracted as Markdown: their text is already in the page text, and
+    find_tables costs ~8 s per page.
     """
-    Extracts text and structured tables page by page using PyMuPDF and OCR.
-    1. Robustly samples throughout the book to detect digital text.
-    2. Extracts digital text and tables directly with zero memory overhead.
-    3. Uses lightweight native C++ Tesseract OCR for scanned image textbooks.
-    4. Falls back to quantized EasyOCR if Tesseract is not present.
-    """
-    doc = pymupdf.open(file_path)
-    pages_data = []
-    total_pages = len(doc)
-
-    # Sample middle and later pages across the book body (avoids blank cover/copyright pages)
-    sample_ratios = [0.15, 0.30, 0.45, 0.60, 0.75, 0.85]
-    sample_indices = [int(total_pages * r) for r in sample_ratios] if total_pages >= 10 else list(range(total_pages))
-    
-    total_sample_chars = 0
-    for idx in sample_indices:
-        if idx < total_pages:
-            try:
-                total_sample_chars += len(doc[idx].get_text("text").strip())
-            except Exception:
-                pass
-                
-    has_digital_text = total_sample_chars > 150
-    logger.info(f"PDF Extraction: '{file_path}' ({total_pages} pages) - Digital: {has_digital_text} (sample chars: {total_sample_chars})")
-
-    try:
-        for page_num in range(total_pages):
-            page = doc[page_num]
-            
-            # 1. Extract regular digital text
-            text = page.get_text("text").strip()
-
-            # 2. Extract structured tables as Markdown
-            try:
-                tabs = page.find_tables()
-                if tabs.tables:
-                    table_markdowns = []
-                    for tab in tabs:
-                        df_markdown = tab.to_markdown()
-                        if df_markdown and df_markdown.strip():
-                            table_markdowns.append(f"\n[Table Data]\n{df_markdown.strip()}\n")
-                    
-                    if table_markdowns:
-                        text = text + "\n" + "\n".join(table_markdowns)
-            except Exception as tab_err:
-                logger.debug(f"Table extraction skipped for page {page_num + 1}: {tab_err}")
-
-            # 3. Apply lightweight OCR for purely scanned books (0 digital text)
-            if len(text) < 30 and not has_digital_text:
-                reader = get_easyocr_reader()
-                if reader:
-                    try:
-                        import torch
-                        with torch.no_grad():
-                            pix = page.get_pixmap(dpi=80)
-                            ocr_lines = reader.readtext(pix.tobytes(), detail=0)
-                            if ocr_lines:
-                                text = " ".join(ocr_lines).strip()
-                            del pix
-                    except Exception as eocr_err:
-                        logger.debug(f"EasyOCR error on page {page_num + 1}: {eocr_err}")
-
-            # Periodic garbage collection every 20 pages
-            if page_num > 0 and page_num % 20 == 0:
-                gc.collect()
-            
-            pages_data.append({
-                "page_number": page_num + 1,
-                "text": text
-            })
-            
-            # Log progress every 50 pages for large scanned books
-            if (page_num + 1) % 50 == 0 or (page_num + 1) == total_pages:
-                logger.info(f"Ingestion progress for '{file_path}': {page_num + 1}/{total_pages} pages processed.")
-                
-    finally:
-        doc.close()
-        gc.collect()
-        
-    return pages_data
+    with pymupdf.open(file_path) as doc:
+        return [{"page_number": i + 1, "text": page.get_text("text").strip()} for i, page in enumerate(doc)]

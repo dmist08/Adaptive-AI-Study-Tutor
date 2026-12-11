@@ -201,7 +201,7 @@ export default function ChatView() {
       <div className="absolute bottom-0 left-0 w-full p-6 bg-gradient-to-t from-surface via-surface to-transparent pt-12">
         <ChatInput onSend={handleSend} disabled={isLoading} />
         <div className="text-center mt-2 text-xs text-on-surface-variant">
-          Adaptive AI Study Tutor uses AI. Verify critical information with your textbook. {isAdmin ? "Click citations to inspect textbook pages." : "Citations display source textbook and page."}
+          Adaptive AI Study Tutor uses AI. Verify critical information with your textbook. {isAdmin ? "Click a citation to see the textbook excerpt." : "Citations display source textbook and page."}
         </div>
       </div>
 

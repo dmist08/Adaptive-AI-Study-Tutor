@@ -1,14 +1,15 @@
 import hashlib
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from ..config import settings
+from ..retrieval.embeddings import count_tokens
 
 
-# LangChain text splitter with sentence-aware recursive splitting
+# Sentence-aware recursive splitting, measured in e5 tokens (Gujarati needs far more tokens per character)
 text_splitter = RecursiveCharacterTextSplitter(
-    chunk_size=settings.CHUNK_SIZE * 5,  # char-based (approx 5 chars per token)
-    chunk_overlap=settings.CHUNK_OVERLAP * 5,
+    chunk_size=settings.CHUNK_SIZE,
+    chunk_overlap=settings.CHUNK_OVERLAP,
     separators=["\n\n", "\n", ". ", "; ", ", ", " ", ""],
-    length_function=len,
+    length_function=count_tokens,
 )
 
 

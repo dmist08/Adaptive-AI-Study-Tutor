@@ -1,0 +1,11 @@
+# Keep the build context small and secret-free
+.git
+prompts
+**/__pycache__
+**/.env
+backend/.venv
+backend/seed_data
+backend/models
+backend/data
+frontend/node_modules
+frontend/dist

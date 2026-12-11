@@ -71,3 +71,6 @@ prompts/
 
 # Local project brain for AI chats (not published)
 CLAUDE.md
+
+# Downloaded embedding model (fetched by the Dockerfile at build time)
+backend/models/

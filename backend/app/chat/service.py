@@ -64,10 +64,10 @@ async def process_chat(db, session_id: str, user_message: str, user_id: str):
 
     # 3. Auto-update session title if still default
     current_title = "New Research"
-    async with db.execute("SELECT title FROM sessions WHERE id = ?", (session_id,)) as cursor:
-        s_row = await cursor.fetchone()
-        if s_row and s_row["title"]:
-            current_title = s_row["title"]
+    cursor = await db.execute("SELECT title FROM sessions WHERE id = %s", (session_id,))
+    s_row = await cursor.fetchone()
+    if s_row and s_row["title"]:
+        current_title = s_row["title"]
 
     new_session_title = None
     if current_title in ("New Research", "Research Session") or not current_title:
