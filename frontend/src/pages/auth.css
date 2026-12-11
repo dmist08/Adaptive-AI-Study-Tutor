@@ -1,0 +1,20 @@
+.auth-panel {
+  width: min(100%, 26rem);
+  margin-inline: auto;
+  padding: clamp(1.25rem, 5vw, 2.3rem);
+  border: 1px solid var(--line);
+  background: var(--sheet);
+}
+.auth-panel h1 { font-size: clamp(2.2rem, 6vw, 2.75rem); margin-bottom: 1.55rem; }
+.auth-panel .notice { margin-bottom: 1rem; font-size: .875rem; }
+.auth-form { display: grid; gap: 1rem; }
+.auth-form > .button { margin-top: .2rem; }
+.field-label-row { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; }
+.field-label-row button { font-size: .8125rem; }
+.password-field { position: relative; }
+.password-field input { padding-right: 3rem; }
+.password-field button { position: absolute; inset: 0 .16rem 0 auto; min-height: 0; }
+.auth-divider { display: flex; align-items: center; gap: .75rem; margin-block: .9rem; font-size: .8125rem; color: var(--muted); }
+.auth-divider::before, .auth-divider::after { content: ''; flex: 1; border-top: 1px solid var(--line); }
+.google-button { width: 100%; }
+.auth-alternate { display: block; margin: 1.15rem auto 0; font-size: .875rem; }
