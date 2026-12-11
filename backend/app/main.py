@@ -1,4 +1,4 @@
-from fastapi import FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException, Request, Response, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
@@ -6,11 +6,17 @@ from contextlib import asynccontextmanager
 import logging
 import asyncio
 from pathlib import Path
-from .database import init_db, pool
+from time import monotonic
+
+import httpx
+from psycopg import AsyncConnection
+
+from .database import get_db, init_db, pool
 from .config import settings
 
 # Import routers
 from .auth.router import router as auth_router
+from .auth.service import get_current_user
 from .sessions.router import router as sessions_router
 from .documents.router import router as documents_router
 from .chat.router import router as chat_router
@@ -21,6 +27,8 @@ logging.basicConfig(
     format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
 )
 logger = logging.getLogger(__name__)
+_last_modal_warmup: float | None = None
+_modal_warmup_task: asyncio.Task[None] | None = None
 
 
 async def warmup_retrieval_models():
@@ -75,6 +83,37 @@ app.include_router(progress_router, prefix="/api/progress", tags=["Progress"])
 async def health_check():
     """Health check endpoint for monitoring."""
     return {"status": "ok", "service": "adaptive-ai-study-tutor-backend"}
+
+
+async def _request_modal_warmup(base_url: str) -> None:
+    health_url = f"{base_url.rstrip('/').removesuffix('/v1')}/health"
+    try:
+        async with httpx.AsyncClient(timeout=300.0) as client:
+            response = await client.get(health_url)
+            # Modal can redirect a long-running request. The wake has already been requested.
+            if response.is_error:
+                response.raise_for_status()
+    except httpx.HTTPStatusError as exc:
+        logger.warning("Modal warm-up returned HTTP %s", exc.response.status_code)
+    except (httpx.RequestError, httpx.InvalidURL) as exc:
+        logger.warning("Modal warm-up failed: %s", type(exc).__name__)
+
+
+@app.post("/api/warmup", status_code=status.HTTP_202_ACCEPTED, response_class=Response)
+async def warmup_modal(request: Request, db: AsyncConnection = Depends(get_db)) -> None:
+    global _last_modal_warmup, _modal_warmup_task
+
+    await get_current_user(request, db)
+    base_url = settings.MODAL_LLM_URL
+    if not base_url or (_modal_warmup_task is not None and not _modal_warmup_task.done()):
+        return
+
+    now = monotonic()
+    if _last_modal_warmup is not None and now - _last_modal_warmup < 240:
+        return
+
+    _last_modal_warmup = now
+    _modal_warmup_task = asyncio.create_task(_request_modal_warmup(base_url))
 
 
 # Serve frontend SPA static files if dist directory exists (e.g. in Docker / production)

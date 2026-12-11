@@ -1,4 +1,5 @@
 from typing import List, Literal
+from pydantic import AliasChoices, Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -10,7 +11,7 @@ class Settings(BaseSettings):
     GROQ_MODEL: str = "openai/gpt-oss-120b"
     GROQ_FAST_MODEL: str = "openai/gpt-oss-20b"
     HELPER_LLM_PRIMARY: Literal["groq", "modal"] = "modal"
-    MODAL_LLM_URL: str = ""
+    MODAL_LLM_URL: str = Field(default="", validation_alias=AliasChoices("MODAL_LLM_BASE_URL", "MODAL_LLM_URL"))
     MODAL_LLM_API_KEY: str = ""
     MODAL_LLM_MODEL: str = "openai/gpt-oss-20b"
     MODAL_LLM_FOR_ANSWERS: bool = False

@@ -50,6 +50,7 @@ async function fixtures(context, sourceUrl = null) {
     const name = new URL(request.url()).pathname;
     const body = request.postDataJSON();
     requests.push({ name, method: request.method(), body, headers: request.headers() });
+    if (name === '/api/warmup') return route.fulfill({ status: 202 });
     if (name === '/api/auth/sync') return route.fulfill({ json: activeProfile });
     if (name === '/api/auth/profile') {
       activeProfile = { ...activeProfile, ...body };
@@ -314,6 +315,7 @@ async function verifyViewport(browser, theme, profile) {
   await page.getByRole('button', { name: 'Forgot password?' }).click();
   await page.getByRole('heading', { name: 'Reset your password' }).waitFor();
   await page.getByRole('button', { name: 'Back to sign in' }).click();
+  assert.equal(requests.filter(({ name }) => name === '/api/warmup').length, 0);
   await signIn(page);
   const colors = await page.locator('#chat-message').evaluate(node => [getComputedStyle(node, '::placeholder').color, getComputedStyle(node).getPropertyValue('--muted').trim()]);
   assert.equal(colors[0], colors[1].match(/\w\w/g).map(component => parseInt(component, 16)).join(', ').replace(/^/, 'rgb(') + ')');
@@ -340,6 +342,7 @@ async function verifyViewport(browser, theme, profile) {
   assert.deepEqual(answer.body, { session_id: sessions[0].id, content: 'What does the law of reflection say?', mode: 'answer' });
   assert.match(answer.headers.authorization, /^Bearer /);
   assert.equal(requests.filter(({ name }) => name === '/api/auth/sync').length, 1);
+  assert.equal(requests.filter(({ name }) => name === '/api/warmup').length, 1);
   await navigate(page, 'Settings');
   const setting = page.getByRole('combobox', { name: 'Your standard', exact: true });
   await setting.waitFor();
@@ -412,6 +415,9 @@ async function verifyViewport(browser, theme, profile) {
   assert.equal(await page.evaluate(() => document.documentElement.classList.contains('dark')), theme !== 'dark');
   await page.getByRole('button', { name: 'Sign out' }).click();
   await page.waitForURL('**/login');
+  const warmups = requests.filter(({ name }) => name === '/api/warmup');
+  assert.deepEqual(warmups.map(({ method }) => method), ['POST', 'POST']);
+  for (const { headers } of warmups) assert.match(headers.authorization, /^Bearer /);
   assert.deepEqual(errors, []);
   await context.close();
   console.log('Verified and captured ' + profile.name + ' ' + theme + ' (' + profile.width + '×' + profile.height + ').');

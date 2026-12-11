@@ -3,6 +3,7 @@ fastapi==0.167.0
 uvicorn[standard]==0.56.0
 sse-starlette==3.7.1
 pydantic-settings==2.16.4
+httpx==0.29.0
 
 # PDF text extraction (OCR engines live in requirements-ingest.txt, not in the web image)
 PyMuPDF==2.2
