@@ -351,6 +351,7 @@ async function verifyViewport(browser, theme, profile) {
   await setting.waitFor();
   assert.equal(await setting.inputValue(), '10');
   await navigate(page, 'Chat');
+  await composer(page).waitFor();
   assert.equal(await page.getByRole('combobox').count(), 0);
   await ask(page, 'Hint', 'How do I measure the angles?');
   await page.getByText('Start by drawing a line perpendicular', { exact: false }).waitFor();

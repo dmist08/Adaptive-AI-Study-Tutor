@@ -8,7 +8,7 @@ import {
   sendEmailVerification,
   sendPasswordResetEmail,
   signOut,
-} from 'firebase/auth';
+} from '@firebase/auth';
 import { auth } from '../firebase';
 import * as authApi from '../api/auth';
 

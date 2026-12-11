@@ -103,7 +103,7 @@ export default function ChatMessage({ message, sessionId, onCitationClick }) {
         {verdicts[message.verdict] && <span className="verdict">{verdicts[message.verdict]}</span>}
       </div>
       <div className="answer-text" lang={language}>
-        <ReactMarkdown remarkPlugins={[remarkMath, [remarkCitationLinks, { links }]]} rehypePlugins={[rehypeKatex]}>
+        <ReactMarkdown remarkPlugins={[remarkMath, [remarkCitationLinks, { links }]]} rehypePlugins={[[rehypeKatex, { trust: false }]]}>
           {content}
         </ReactMarkdown>
       </div>
