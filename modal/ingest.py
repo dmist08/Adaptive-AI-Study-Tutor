@@ -2,7 +2,7 @@
 
     MODAL_PROFILE=ednilfire modal run modal/ingest.py --setup-cache
     MODAL_PROFILE=ednilfire modal run modal/ingest.py --book std9-gu-maths --max-pages 100 --compare-pages 13,14,16
-    MODAL_PROFILE=ednilfire modal run --detach modal/ingest.py --stds 9,10
+    MODAL_PROFILE=ednilfire modal run --detach modal/ingest.py --stds 9,10 --background --stop-key phase-1b-9-10
 
 Per book: `plan` lists the pages that fail the script check and have no chunks yet (so a rerun resumes
 where it stopped), `ocr` reads them in batches on a GPU, and `store` chunks, embeds and writes each batch
@@ -19,7 +19,7 @@ import modal
 REPO = Path(__file__).resolve().parents[1]
 BATCH = 50
 DPI = 200
-WORKERS = 2
+WORKERS = 6
 DB_LIMIT = 450 * 1024 * 1024
 MODEL_VOLUME_PATH = "/models"
 
@@ -27,6 +27,7 @@ app = modal.App("tutor-ingest")
 pdfs = modal.Volume.from_name("tutor-pdfs")
 models = modal.Volume.from_name("tutor-surya-models", create_if_missing=True)
 db = modal.Secret.from_name("tutor-db")
+run_control = modal.Dict.from_name("tutor-ocr-control", create_if_missing=True)
 
 base_image = (
     modal.Image.debian_slim(python_version="3.11")
@@ -220,8 +221,8 @@ def compare_prior_chunks(book_id: str, pages: list[dict]):
 
 @app.function(image=image, timeout=24 * 3600)
 def run(books: list[dict], max_pages: int, dpi: int, compare_pages: list[int], max_runtime_seconds: int,
-        workers: int):
-    """Orchestrates on Modal, so a `modal run --detach` keeps going after the local client exits."""
+        workers: int, stop_key: str):
+    """Run OCR on Modal and check for stop requests between waves."""
     jobs = []
     remaining = max_pages
     for b, pending in zip(books, plan.map(books), strict=True):
@@ -234,8 +235,8 @@ def run(books: list[dict], max_pages: int, dpi: int, compare_pages: list[int], m
 
     t0 = time.monotonic()
     size = database_size.remote()
-    worker = SuryaOCR()
     parallel = 1 if max_pages else workers
+    worker = SuryaOCR.with_options(max_containers=parallel)()
     failed = 0
     if size < DB_LIMIT and compare_pages:
         book = books[0]
@@ -244,11 +245,16 @@ def run(books: list[dict], max_pages: int, dpi: int, compare_pages: list[int], m
         if size >= DB_LIMIT:
             print(f"Database size reached the 450 MiB limit ({size} bytes).")
             break
+        if stop_key and run_control.get(stop_key, False):
+            print("Received a stop request; all submitted batches have returned.")
+            break
         if max_runtime_seconds and time.monotonic() - t0 >= max_runtime_seconds:
             print("Reached the runtime budget; all submitted batches have returned.")
             break
         wave = jobs[i:i + parallel]
         calls = [(book, pages, worker.recognize.spawn(book["file"], pages, dpi)) for book, pages in wave]
+        for book, pages, call in calls:
+            print(f"Submitted {book['id']} pages {pages[0]}–{pages[-1]}: {call.object_id}")
         for book, pages, call in calls:
             try:
                 result = call.get()
@@ -267,7 +273,7 @@ def run(books: list[dict], max_pages: int, dpi: int, compare_pages: list[int], m
 @app.local_entrypoint()
 def main(stds: str = "9,10", book: str = "", max_pages: int = 0, dpi: int = DPI,
          setup_cache: bool = False, compare_pages: str = "", max_runtime_seconds: int = 0,
-         workers: int = WORKERS):
+         workers: int = WORKERS, stop_key: str = "", background: bool = False):
     import yaml
 
     if setup_cache:
@@ -291,4 +297,9 @@ def main(stds: str = "9,10", book: str = "", max_pages: int = 0, dpi: int = DPI,
                    key=lambda b: b["standard"])
     if not books:
         raise ValueError("No books match the requested book ID or standards.")
-    run.remote(books, max_pages, dpi, comparisons, max_runtime_seconds, workers)
+    args = (books, max_pages, dpi, comparisons, max_runtime_seconds, workers, stop_key)
+    if background:
+        call = run.spawn(*args)
+        print(f"Submitted OCR coordinator {call.object_id}.")
+        return
+    run.remote(*args)
