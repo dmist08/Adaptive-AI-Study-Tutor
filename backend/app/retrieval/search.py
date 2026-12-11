@@ -6,6 +6,43 @@ from .embeddings import embed
 
 _pool_lock = asyncio.Lock()
 
+_PUNCT_STRIP = ".,?!:;()[]{}\"'“”‘’—–-/\\|<>`~@#$%^&*+_="
+
+_EN_STOPWORDS = frozenset({
+    "a", "an", "and", "are", "as", "at", "be", "been", "being", "between", "by",
+    "can", "could", "did", "do", "does", "for", "from", "had", "has", "have",
+    "how", "i", "if", "in", "into", "is", "it", "its", "made", "may", "might",
+    "no", "not", "of", "on", "or", "shall", "should", "so", "such", "than",
+    "that", "the", "their", "them", "then", "there", "these", "they", "this",
+    "those", "through", "to", "under", "was", "we", "were", "what", "what's",
+    "when", "where", "which", "who", "whom", "whose", "why", "will", "with",
+    "would", "you", "your",
+})
+
+_GU_STOPWORDS = frozenset({
+    "છે", "માં", "શું", "ના", "નો", "ની", "નું", "નાં", "ને", "થી", "પર",
+    "અને", "કઈ", "કેવી", "કે", "તે", "આ", "એ", "જ", "હોય", "થાય", "એટલે",
+    "રીતે", "કેમ", "કયા", "કયો", "કયું", "ક્યાં", "ક્યારે", "કેટલા", "કેટલી",
+    "કેટલું", "માટે", "અથવા", "તથા", "વચ્ચે", "મુજબ", "દ્વારા", "જે", "તેમ",
+    "તેની", "તેના", "તેનો", "તેમાં", "તેમજ", "એક", "હોઈ", "શકે", "હતું",
+    "હતી", "હતા", "હતો",
+})
+
+_STOPWORDS = _EN_STOPWORDS | _GU_STOPWORDS
+
+
+def _strip_stopwords(query: str) -> str:
+    """Remove EN/GU stopwords before building a tsquery while keeping formulas/decimals/Gujarati script intact."""
+    kept: list[str] = []
+    for raw in query.split():
+        tok = raw.strip(_PUNCT_STRIP)
+        if not tok or not any(ch.isalnum() for ch in tok):
+            continue
+        if tok.lower() in _STOPWORDS:
+            continue
+        kept.append(tok)
+    return " ".join(kept)
+
 _SELECT = """
     SELECT c.id, c.text, c.page, d.id AS document_id, d.title, d.standard, d.subject, d.medium, d.official_url
     FROM chunks c JOIN documents d ON d.id = c.document_id
@@ -70,9 +107,12 @@ async def vector_search(query: str, filters: dict, top_k: int) -> list[dict]:
 
 
 async def text_search(query: str, filters: dict, top_k: int) -> list[dict]:
+    cleaned = _strip_stopwords(query)
+    if not cleaned:
+        return []
     clauses, params = _filter_sql(filters)
     # websearch_to_tsquery ANDs every word; a full question rarely matches all of them, so OR the terms.
     tsq = "replace(websearch_to_tsquery('simple', %s)::text, ' & ', ' | ')::tsquery"
     clauses.insert(0, f"c.tsv @@ {tsq}")
     sql = f"{_SELECT} WHERE {' AND '.join(clauses)} ORDER BY ts_rank_cd(c.tsv, {tsq}) DESC LIMIT %s"
-    return await _run(sql, [query, *params, query, top_k])
+    return await _run(sql, [cleaned, *params, cleaned, top_k])

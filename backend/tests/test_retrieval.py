@@ -83,3 +83,32 @@ async def test_hard_standard_keeps_standard_across_subject_drop_and_flags_global
     )
     assert std_fb2 is True
     assert [r["chunk_id"] for r in results2] == ["other_std"]
+
+
+@pytest.mark.asyncio
+async def test_text_search_strips_en_gu_stopwords_and_skips_when_empty(monkeypatch):
+    from app.retrieval.search import _strip_stopwords, text_search
+
+    assert _strip_stopwords("What is the role of chlorophyll in photosynthesis?") == "role chlorophyll photosynthesis"
+    assert _strip_stopwords("In Activity 1.1, what is FeSO4?") == "Activity 1.1 FeSO4"
+    assert _strip_stopwords("પ્રકાશસંશ્લેષણ શું છે અને તેમાં ક્લોરોફિલની ભૂમિકા કઈ છે?") == "પ્રકાશસંશ્લેષણ ક્લોરોફિલની ભૂમિકા"
+
+    seen_sql_params = []
+
+    async def fake_run(sql, params):
+        seen_sql_params.append((sql, params))
+        return [_hit("c1")]
+
+    monkeypatch.setattr("app.retrieval.search._run", fake_run)
+
+    # All-stopword (or punctuation-only) query skips Postgres entirely and returns []
+    assert await text_search("What is the of in છે અને શું ના નો ની?", {}, 10) == []
+    assert seen_sql_params == []
+
+    # Content words are forwarded cleanly without stopwords
+    hits = await text_search("What is FeSO4 in Std 10?", {"standard": [10]}, 10)
+    assert len(hits) == 1
+    _, params = seen_sql_params[0]
+    assert params[0] == "FeSO4 Std 10"
+    assert params[2] == "FeSO4 Std 10"
+

@@ -31,6 +31,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 BACKEND_DIR = REPO_ROOT / "backend"
 EVAL_DIR = Path(__file__).resolve().parent
 RESULTS_DIR = EVAL_DIR / "results"
+REWRITE_CACHE_PATH = EVAL_DIR / ".retrieval_rewrite_cache.json"
 
 if str(BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR))
@@ -538,6 +539,50 @@ async def run_pipeline_question(
     }
 
 
+async def run_retrieval_only_question(
+    question: str,
+    scope: Optional[Dict[str, Any]] = None,
+    rewrite_cache: Optional[Dict[str, Dict[str, Any]]] = None,
+    cache_key: Optional[str] = None,
+) -> Dict[str, Any]:
+    """Run rewrite_and_route (skipped for plain EN, cached for GU/Gujlish) + retrieve only."""
+    from app.graph.nodes import _needs_rewrite_and_route, retrieve, rewrite_and_route
+
+    t0 = time.perf_counter()
+    llm_calls = 0
+    needs_rw = _needs_rewrite_and_route(question, [])
+    cache_lookup = cache_key or question
+    t_rw0 = time.perf_counter()
+    if needs_rw and rewrite_cache is not None and cache_lookup in rewrite_cache:
+        route_out = dict(rewrite_cache[cache_lookup])
+    else:
+        route_out = await rewrite_and_route({
+            "question": question,
+            "chat_history": [],
+            "scope": scope or {},
+        })
+        if needs_rw:
+            llm_calls = 1
+            if rewrite_cache is not None:
+                rewrite_cache[cache_lookup] = dict(route_out)
+    rw_ms = round((time.perf_counter() - t_rw0) * 1000.0, 1)
+
+    t_ret0 = time.perf_counter()
+    ret_out = await retrieve({
+        "question": question,
+        "scope": scope or {},
+        **route_out,
+    })
+    ret_ms = round((time.perf_counter() - t_ret0) * 1000.0, 1)
+    latency_ms = round((time.perf_counter() - t0) * 1000.0, 1)
+    return {
+        "retrieved_docs": list(ret_out.get("documents") or []),
+        "node_timings_ms": {"rewrite": rw_ms, "retrieve": ret_ms, "grade": 0.0, "generate": 0.0, "grounding": 0.0},
+        "llm_calls": llm_calls,
+        "latency_ms": latency_ms,
+    }
+
+
 def _collect_cited_chunks_text(
     citations: List[Dict[str, Any]],
     docs_for_gen: List[Any],
@@ -722,14 +767,27 @@ def compute_summary(
 
         recall_hits = [1.0 if r["recall_at_5"] else 0.0 for r in ans]
         recall_book_hits = [1.0 if r["recall_at_5_book"] else 0.0 for r in ans]
+        mrr_scores = [float(r["mrr_at_5"]) for r in ans if r.get("mrr_at_5") is not None]
         faith_scores = [
             r["faithfulness"]["score"]
             for r in non_refused_all
             if r.get("faithfulness") and r["faithfulness"].get("score") is not None
         ]
-        cit_scores = [1.0 if r["citation_accurate"] else 0.0 for r in answered]
-        refusal_correct = [1.0 if (r["refused"] == r["must_refuse"]) else 0.0 for r in sub]
-        must_refuse_correct = [1.0 if r["refused"] else 0.0 for r in ref]
+        cit_scores = [
+            1.0 if r["citation_accurate"] else 0.0
+            for r in answered
+            if r.get("citation_accurate") is not None
+        ]
+        refusal_correct = [
+            1.0 if (r["refused"] == r["must_refuse"]) else 0.0
+            for r in sub
+            if r.get("refused") is not None
+        ]
+        must_refuse_correct = [
+            1.0 if r["refused"] else 0.0
+            for r in ref
+            if r.get("refused") is not None
+        ]
         latencies = [r["latency_ms"] for r in sub]
         llm_calls = [r["llm_calls"] for r in sub]
         timing_rows = [r["node_timings_ms"] for r in sub if isinstance(r.get("node_timings_ms"), dict)]
@@ -752,6 +810,7 @@ def compute_summary(
             "answered_count": len(answered),
             "recall_at_5": round(sum(recall_hits) / len(recall_hits), 4) if recall_hits else None,
             "recall_at_5_book": round(sum(recall_book_hits) / len(recall_book_hits), 4) if recall_book_hits else None,
+            "mrr": round(sum(mrr_scores) / len(mrr_scores), 4) if mrr_scores else None,
             "faithfulness": round(sum(faith_scores) / len(faith_scores), 4) if faith_scores else None,
             "citation_accuracy": round(sum(cit_scores) / len(cit_scores), 4) if cit_scores else None,
             "refusal_accuracy": round(sum(refusal_correct) / len(refusal_correct), 4) if refusal_correct else None,
@@ -814,6 +873,12 @@ def compute_summary(
         summary["gujlish-roman"] = _with_source_gap(roman_rows)
     if script_rows:
         summary["gujlish-script"] = _with_source_gap(script_rows)
+    exact_rows = [
+        r for r in records
+        if r.get("exact_term") or "exact_term" in (r.get("tags") or [])
+    ]
+    if exact_rows:
+        summary["exact_term"] = _agg(exact_rows)
     return summary
 
 
@@ -824,18 +889,19 @@ def _fmt_pct(val: Optional[float]) -> str:
 def print_summary_table(name: str, summary: Dict[str, Any], mode_summary: Optional[Dict[str, Any]] = None) -> None:
     print(f"\n=== Eval Results: {name} ===")
     header = (
-        f"{'Slice':<15} | {'N':>4} | {'Recall@5':>8} | {'Book@5':>7} | "
+        f"{'Slice':<15} | {'N':>4} | {'Recall@5':>8} | {'Book@5':>7} | {'MRR':>6} | "
         f"{'Faithful':>8} | {'CitAcc':>7} | {'RefAcc':>7} | {'p50(ms)':>8} | {'p95(ms)':>8} | {'LLM/q':>5}"
     )
     print(header)
     print("-" * len(header))
-    for label in ("overall", "en", "en_digital", "gu", "gujlish", "gujlish-roman", "gujlish-script"):
+    for label in ("overall", "en", "en_digital", "gu", "gujlish", "gujlish-roman", "gujlish-script", "exact_term"):
         if label not in summary:
             continue
         s = summary[label]
+        mrr_str = f"{s['mrr']:6.3f}" if s.get("mrr") is not None else "   n/a"
         print(
             f"{label:<15} | {s['count']:>4} | {_fmt_pct(s['recall_at_5']):>8} | {_fmt_pct(s['recall_at_5_book']):>7} | "
-            f"{_fmt_pct(s['faithfulness']):>8} | {_fmt_pct(s['citation_accuracy']):>7} | {_fmt_pct(s['refusal_accuracy']):>7} | "
+            f"{mrr_str:>6} | {_fmt_pct(s['faithfulness']):>8} | {_fmt_pct(s['citation_accuracy']):>7} | {_fmt_pct(s['refusal_accuracy']):>7} | "
             f"{str(s['latency_p50_ms'] or 'n/a'):>8} | {str(s['latency_p95_ms'] or 'n/a'):>8} | {str(s['llm_calls_per_question'] or 'n/a'):>5}"
         )
     gujlish_cmp = [lbl for lbl in ("gujlish-roman", "gujlish-script") if lbl in summary]
@@ -942,7 +1008,11 @@ async def evaluate(args: argparse.Namespace) -> None:
     elif partial_path.exists():
         partial_path.unlink()
 
-    judge_llm = get_structured_llm(temperature=0.0)
+    judge_llm = None if args.retrieval_only else get_structured_llm(temperature=0.0)
+    rewrite_cache: Dict[str, Dict[str, Any]] = {}
+    if args.retrieval_only and REWRITE_CACHE_PATH.exists():
+        rewrite_cache = json.loads(REWRITE_CACHE_PATH.read_text(encoding="utf-8"))
+        print(f"Loaded {len(rewrite_cache)} cached rewrites from {REWRITE_CACHE_PATH.name}")
 
     records: List[Dict[str, Any]] = []
     remaining_rows = [r for r in rows if r["id"] not in completed_by_id]
@@ -956,63 +1026,108 @@ async def evaluate(args: argparse.Namespace) -> None:
         flush=True,
     )
 
-    for idx, item in enumerate(remaining_rows, start=1):
-        qid = item["id"]
-        print(f"[{idx}/{len(remaining_rows)}] {qid} ({item['language']}, refuse={item.get('must_refuse', False)})", flush=True)
-        try:
-            out = await _with_retry(
-                lambda: run_pipeline_question(
-                    question=item["question"],
-                    mode=item.get("mode", "answer"),
-                    scope=item.get("scope"),
+    hybrid_mod = None
+    orig_search_fn = None
+    if args.retrieval_only and args.retrieval_mode != "hybrid":
+        from app.retrieval import hybrid as hybrid_mod
+
+        async def _empty_search(*_a, **_kw):
+            return []
+
+        if args.retrieval_mode == "vector":
+            orig_search_fn = hybrid_mod.text_search
+            hybrid_mod.text_search = _empty_search
+        elif args.retrieval_mode == "text":
+            orig_search_fn = hybrid_mod.vector_search
+            hybrid_mod.vector_search = _empty_search
+
+    cache_size_before = len(rewrite_cache)
+    try:
+        for idx, item in enumerate(remaining_rows, start=1):
+            qid = item["id"]
+            print(f"[{idx}/{len(remaining_rows)}] {qid} ({item['language']}, refuse={item.get('must_refuse', False)})", flush=True)
+            if args.retrieval_only:
+                out = await _with_retry(
+                    lambda q=item: run_retrieval_only_question(
+                        question=q["question"],
+                        scope=q.get("scope"),
+                        rewrite_cache=rewrite_cache,
+                        cache_key=f"{q['id']}::{q['question']}",
+                    )
                 )
-            )
-        except DailyRateLimitError as exc:
-            print(f"  [DAILY LIMIT HIT] {exc}")
-            if not subset_mode:
-                subset_ids = {r["id"] for r in stratified_subset(rows, size=30, seed=args.seed)}
-                subset_mode = True
-                subset_reason = f"Groq daily limit hit ({exc}); switched to seeded 30-question subset (seed={args.seed})."
-                records = [rec for rec in records if rec["id"] in subset_ids]
-                # Filter remaining_rows dynamically isn't trivial mid-loop, so evaluate only subset items left
-                for sub_item in rows:
-                    if sub_item["id"] in subset_ids and sub_item["id"] not in {r["id"] for r in records}:
-                        print(f"  [SUBSET RETRY] {sub_item['id']}")
-                        try:
-                            out = await _with_retry(
-                                lambda q=sub_item: run_pipeline_question(
-                                    question=q["question"],
-                                    mode=q.get("mode", "answer"),
-                                    scope=q.get("scope"),
+                rec = _score_retrieval_item(item, out, sources_map, db_docs)
+                records.append(rec)
+                with open(partial_path, "a", encoding="utf-8") as pf:
+                    pf.write(json.dumps(_artifact_record(rec), ensure_ascii=False) + "\n")
+                if len(rewrite_cache) > cache_size_before:
+                    REWRITE_CACHE_PATH.write_text(
+                        json.dumps(rewrite_cache, ensure_ascii=False, indent=2),
+                        encoding="utf-8",
+                    )
+                    cache_size_before = len(rewrite_cache)
+                if args.delay > 0 and idx < len(remaining_rows):
+                    await asyncio.sleep(args.delay)
+                continue
+            try:
+                out = await _with_retry(
+                    lambda: run_pipeline_question(
+                        question=item["question"],
+                        mode=item.get("mode", "answer"),
+                        scope=item.get("scope"),
+                    )
+                )
+            except DailyRateLimitError as exc:
+                print(f"  [DAILY LIMIT HIT] {exc}")
+                if not subset_mode:
+                    subset_ids = {r["id"] for r in stratified_subset(rows, size=30, seed=args.seed)}
+                    subset_mode = True
+                    subset_reason = f"Groq daily limit hit ({exc}); switched to seeded 30-question subset (seed={args.seed})."
+                    records = [rec for rec in records if rec["id"] in subset_ids]
+                    # Filter remaining_rows dynamically isn't trivial mid-loop, so evaluate only subset items left
+                    for sub_item in rows:
+                        if sub_item["id"] in subset_ids and sub_item["id"] not in {r["id"] for r in records}:
+                            print(f"  [SUBSET RETRY] {sub_item['id']}")
+                            try:
+                                out = await _with_retry(
+                                    lambda q=sub_item: run_pipeline_question(
+                                        question=q["question"],
+                                        mode=q.get("mode", "answer"),
+                                        scope=q.get("scope"),
+                                    )
                                 )
-                            )
-                        except DailyRateLimitError:
-                            print("  Daily limit still exhausted during subset run; stopping gracefully.")
-                            break
-                        rec = await _score_qa_item(sub_item, out, judge_llm, sources_map, db_docs)
-                        records.append(rec)
-                        with open(partial_path, "a", encoding="utf-8") as pf:
-                            pf.write(json.dumps(_artifact_record(rec), ensure_ascii=False) + "\n")
+                            except DailyRateLimitError:
+                                print("  Daily limit still exhausted during subset run; stopping gracefully.")
+                                break
+                            rec = await _score_qa_item(sub_item, out, judge_llm, sources_map, db_docs)
+                            records.append(rec)
+                            with open(partial_path, "a", encoding="utf-8") as pf:
+                                pf.write(json.dumps(_artifact_record(rec), ensure_ascii=False) + "\n")
+                    break
+                else:
+                    print("  Daily limit hit while already in subset mode; stopping gracefully.")
+                    subset_reason = f"{subset_reason}; DailyRateLimitError: {exc}" if subset_reason else f"DailyRateLimitError: {exc}"
+                    break
+
+            try:
+                rec = await _score_qa_item(item, out, judge_llm, sources_map, db_docs)
+            except DailyRateLimitError as exc:
+                print(f"  [DAILY LIMIT ON JUDGE] {exc}")
+                subset_mode = True
+                subset_reason = f"Groq daily limit hit during faithfulness judge ({exc})."
                 break
-            else:
-                print("  Daily limit hit while already in subset mode; stopping gracefully.")
-                subset_reason = f"{subset_reason}; DailyRateLimitError: {exc}" if subset_reason else f"DailyRateLimitError: {exc}"
-                break
 
-        try:
-            rec = await _score_qa_item(item, out, judge_llm, sources_map, db_docs)
-        except DailyRateLimitError as exc:
-            print(f"  [DAILY LIMIT ON JUDGE] {exc}")
-            subset_mode = True
-            subset_reason = f"Groq daily limit hit during faithfulness judge ({exc})."
-            break
+            records.append(rec)
+            with open(partial_path, "a", encoding="utf-8") as pf:
+                pf.write(json.dumps(_artifact_record(rec), ensure_ascii=False) + "\n")
 
-        records.append(rec)
-        with open(partial_path, "a", encoding="utf-8") as pf:
-            pf.write(json.dumps(_artifact_record(rec), ensure_ascii=False) + "\n")
-
-        if args.delay > 0 and idx < len(remaining_rows):
-            await asyncio.sleep(args.delay)
+            if args.delay > 0 and idx < len(remaining_rows):
+                await asyncio.sleep(args.delay)
+    finally:
+        if hybrid_mod is not None and orig_search_fn is not None:
+            if args.retrieval_mode == "vector":
+                hybrid_mod.text_search = orig_search_fn
+            elif args.retrieval_mode == "text":
+                hybrid_mod.vector_search = orig_search_fn
 
     # Sort records back to dataset order
     order = {r["id"]: i for i, r in enumerate(rows)}
@@ -1024,7 +1139,7 @@ async def evaluate(args: argparse.Namespace) -> None:
     # Optional Phase 4 modes evaluation
     mode_results = None
     mode_summary = None
-    if args.include_modes and modes_path.exists():
+    if args.include_modes and modes_path.exists() and not args.retrieval_only:
         mode_rows = load_jsonl(modes_path)
         mode_results = []
         try:
@@ -1085,6 +1200,75 @@ async def evaluate(args: argparse.Namespace) -> None:
         pass
 
 
+def _compute_rank_metrics(
+    retrieved: List[Any],
+    expected_book: Optional[str],
+    expected_pages: Optional[List[int]],
+    sources_map: Dict[str, Dict[str, Any]],
+    db_docs: Dict[str, Dict[str, Any]],
+) -> Tuple[bool, bool, float]:
+    recall_book = False
+    recall_full = False
+    mrr_at_5 = 0.0
+    if expected_book:
+        for rank, d in enumerate(retrieved[:5], start=1):
+            meta = getattr(d, "metadata", {}) or {}
+            if _doc_matches_book(meta, expected_book, sources_map, db_docs):
+                recall_book = True
+                page = _extract_page(meta)
+                if expected_pages is None or (page is not None and page in expected_pages):
+                    recall_full = True
+                    mrr_at_5 = round(1.0 / rank, 4)
+                    break
+    return recall_book, recall_full, mrr_at_5
+
+
+def _score_retrieval_item(
+    item: Dict[str, Any],
+    out: Dict[str, Any],
+    sources_map: Dict[str, Dict[str, Any]],
+    db_docs: Dict[str, Dict[str, Any]],
+) -> Dict[str, Any]:
+    expected_book = item.get("expected_book")
+    expected_pages = item.get("expected_pages")
+    retrieved = out["retrieved_docs"][:5]
+    if item.get("must_refuse"):
+        recall_book, recall_full, mrr_at_5 = False, False, 0.0
+    else:
+        recall_book, recall_full, mrr_at_5 = _compute_rank_metrics(
+            retrieved, expected_book, expected_pages, sources_map, db_docs
+        )
+    return {
+        "id": item["id"],
+        "source_id": item.get("source_id"),
+        "style": item.get("style"),
+        "tags": item.get("tags"),
+        "language": item["language"],
+        "standard": item.get("standard"),
+        "subject": item.get("subject"),
+        "must_refuse": bool(item.get("must_refuse", False)),
+        "expected_book": expected_book,
+        "expected_pages": expected_pages,
+        "refused": None,
+        "recall_at_5": recall_full,
+        "recall_at_5_book": recall_book,
+        "mrr_at_5": None if item.get("must_refuse") else mrr_at_5,
+        "citation_accurate": None,
+        "faithfulness": None,
+        "latency_ms": out["latency_ms"],
+        "node_timings_ms": out.get("node_timings_ms"),
+        "llm_calls": out["llm_calls"],
+        "retrieved_sources": [
+            {
+                "document_id": (getattr(d, "metadata", {}) or {}).get("document_id")
+                or (getattr(d, "metadata", {}) or {}).get("textbook_name"),
+                "page": _extract_page(getattr(d, "metadata", {}) or {}),
+            }
+            for d in retrieved
+        ],
+    }
+
+
 async def _score_qa_item(
     item: Dict[str, Any],
     out: Dict[str, Any],
@@ -1096,17 +1280,12 @@ async def _score_qa_item(
     expected_pages = item.get("expected_pages")
     retrieved = out["retrieved_docs"][:5]
 
-    recall_book = False
-    recall_full = False
-    if not item.get("must_refuse") and expected_book:
-        for d in retrieved:
-            meta = getattr(d, "metadata", {}) or {}
-            if _doc_matches_book(meta, expected_book, sources_map, db_docs):
-                recall_book = True
-                page = _extract_page(meta)
-                if expected_pages is None or (page is not None and page in expected_pages):
-                    recall_full = True
-                    break
+    if item.get("must_refuse"):
+        recall_book, recall_full, mrr_at_5 = False, False, 0.0
+    else:
+        recall_book, recall_full, mrr_at_5 = _compute_rank_metrics(
+            retrieved, expected_book, expected_pages, sources_map, db_docs
+        )
 
     citations = out["citations"] or []
     generation = out["generation"] or ""
@@ -1135,6 +1314,7 @@ async def _score_qa_item(
         "id": item["id"],
         "source_id": item.get("source_id"),
         "style": item.get("style"),
+        "tags": item.get("tags"),
         "language": item["language"],
         "standard": item.get("standard"),
         "subject": item.get("subject"),
@@ -1144,6 +1324,7 @@ async def _score_qa_item(
         "refused": refused,
         "recall_at_5": recall_full,
         "recall_at_5_book": recall_book,
+        "mrr_at_5": None if item.get("must_refuse") else mrr_at_5,
         "citation_accurate": cit_accurate,
         "has_inline_markers": bool(inline_markers),
         "markers_valid": markers_valid,
@@ -1254,6 +1435,13 @@ def main() -> None:
     parser.add_argument("--seed", type=int, default=42, help="Random seed for subset sampling")
     parser.add_argument("--delay", type=float, default=1.0, help="Delay in seconds between questions (Groq throttling)")
     parser.add_argument("--resume", action="store_true", help="Resume from eval/results/<name>.partial.jsonl")
+    parser.add_argument("--retrieval-only", action="store_true", help="Run rewrite+retrieve only (no generation/judges)")
+    parser.add_argument(
+        "--retrieval-mode",
+        choices=["hybrid", "vector", "text"],
+        default="hybrid",
+        help="Retrieval ablation mode when --retrieval-only is set",
+    )
     args = parser.parse_args()
     asyncio.run(evaluate(args))
 

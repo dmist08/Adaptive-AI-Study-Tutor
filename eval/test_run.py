@@ -233,3 +233,53 @@ def test_load_gujlish_dataset_and_roman_script_slices():
     assert s["gujlish-script"]["recall_at_5"] == 1.0
     assert s["gujlish-script"]["source_recall_at_5"] == 1.0
     assert s["gujlish-script"]["recall_gap_pp"] == 0.0
+
+
+@pytest.mark.asyncio
+async def test_retrieval_only_mrr_exact_term_slice_and_rewrite_cache(monkeypatch):
+    from pathlib import Path
+    from unittest.mock import AsyncMock
+    from eval.run import compute_summary, load_jsonl, run_retrieval_only_question
+
+    repo_eval = Path(__file__).resolve().parent
+    golden = load_jsonl(repo_eval / "golden.jsonl")
+    exact_items = [r for r in golden if "exact_term" in (r.get("tags") or [])]
+    assert len(exact_items) == 5
+
+    # Mock retrieve + rewrite_and_route to verify EN skips LLM and GU caches rewrites
+    mock_rw = AsyncMock(return_value={
+        "rewritten_query": "isotopes examples",
+        "language": "gu",
+        "query_en": "isotopes examples",
+        "query_gu": "સમસ્થાનિકો ઉદાહરણો",
+        "subject": "science",
+        "filters": {"medium": ["gu"]},
+    })
+    mock_ret = AsyncMock(return_value={"documents": [], "standard_fallback": False})
+    monkeypatch.setattr("app.graph.nodes.rewrite_and_route", mock_rw)
+    monkeypatch.setattr("app.graph.nodes.retrieve", mock_ret)
+
+    cache = {}
+    # 1) Plain EN calls rewrite_and_route directly (0 LLM calls) without polluting cache
+    out_en = await run_retrieval_only_question("What is Ohm's law?", rewrite_cache=cache, cache_key="en-1::What is Ohm's law?")
+    assert out_en["llm_calls"] == 0 and cache == {}
+
+    # 2) GU first call invokes rewrite_and_route and populates cache; second call reuses cache (0 LLM calls)
+    out_gu1 = await run_retrieval_only_question("સમસ્થાનિકો એટલે શું?", rewrite_cache=cache, cache_key="gu-1::સમસ્થાનિકો")
+    assert out_gu1["llm_calls"] == 1 and "gu-1::સમસ્થાનિકો" in cache
+    mock_rw.reset_mock()
+    out_gu2 = await run_retrieval_only_question("સમસ્થાનિકો એટલે શું?", rewrite_cache=cache, cache_key="gu-1::સમસ્થાનિકો")
+    assert out_gu2["llm_calls"] == 0 and mock_rw.await_count == 0
+
+    # 3) compute_summary calculates MRR and exact_term slice
+    recs = [
+        {"id": "a", "language": "en", "must_refuse": False, "refused": None, "recall_at_5": True, "recall_at_5_book": True, "mrr_at_5": 1.0, "tags": ["exact_term"], "latency_ms": 10.0, "llm_calls": 0},
+        {"id": "b", "language": "gu", "must_refuse": False, "refused": None, "recall_at_5": True, "recall_at_5_book": True, "mrr_at_5": 0.5, "tags": ["exact_term"], "latency_ms": 20.0, "llm_calls": 0},
+        {"id": "c", "language": "en", "must_refuse": False, "refused": None, "recall_at_5": False, "recall_at_5_book": False, "mrr_at_5": 0.0, "latency_ms": 30.0, "llm_calls": 0},
+    ]
+    summary = compute_summary(recs)
+    assert summary["overall"]["mrr"] == pytest.approx(0.5, rel=1e-3)
+    assert summary["overall"]["citation_accuracy"] is None
+    assert summary["exact_term"]["count"] == 2
+    assert summary["exact_term"]["mrr"] == pytest.approx(0.75, rel=1e-3)
+
