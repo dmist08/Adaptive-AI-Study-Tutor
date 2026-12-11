@@ -12,9 +12,9 @@ PORT = 8000
 app = modal.App("tutor-llm")
 cache = modal.Volume.from_name("tutor-llm-weights", create_if_missing=True)
 image = (
-    modal.Image.from_registry("nvidia/cuda:12.8.1-devel-ubuntu22.04", add_python="3.12")
+    modal.Image.from_registry("nvidia/cuda:13.0.3-devel-ubuntu22.04", add_python="3.12")
     .entrypoint([])
-    .uv_pip_install("vllm==0.18.1", "huggingface_hub[hf_transfer]==0.36.0")
+    .uv_pip_install("vllm==0.35.0")
     .env({"HF_HOME": "/cache/huggingface", "VLLM_CACHE_ROOT": "/cache/vllm"})
 )
 
@@ -45,7 +45,9 @@ def serve():
             "--host", "0.0.0.0",
             "--port", str(PORT),
             "--max-model-len", "16384",
-            "--gpu-memory-utilization", "0.85",
+            "--max-num-seqs", "16",
+            "--gpu-memory-utilization", "0.90",
+            "--structured-outputs-config.backend", "xgrammar",
             "--reasoning-parser", "openai_gptoss",
         ],
         env={**os.environ, "VLLM_API_KEY": key},

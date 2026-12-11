@@ -5,7 +5,6 @@ from unittest.mock import AsyncMock, MagicMock
 import pytest
 
 from app.graph.nodes import (
-    GraderResult,
     GroundingCheckResult,
     QueryAnalysis,
     has_gujarati_script,
@@ -30,8 +29,23 @@ def _mock_structured_router(monkeypatch, analysis: QueryAnalysis):
 
 
 @pytest.mark.asyncio
-async def test_rewrite_and_route_overrides_standard_and_forces_gujarati_script(monkeypatch):
-    # Router returns wrong standard 12 and physics; explicit scope.standard=10 overrides & maps to science
+async def test_rewrite_and_route_skips_plain_en_and_calls_llm_for_history_gu_or_gujlish(monkeypatch):
+    from langchain_core.messages import HumanMessage
+
+    # 1) Plain English + no history -> skips router LLM and builds filters/subject purely from scope
+    monkeypatch.setattr(
+        "app.graph.nodes.get_structured_llm",
+        MagicMock(side_effect=AssertionError("Router LLM must be skipped for plain English without history")),
+    )
+    skipped = await rewrite_and_route(
+        {"question": "What is the law of reflection?", "chat_history": [], "scope": {"standard": 10, "subject": "science"}}
+    )
+    assert skipped["rewritten_query"] == "What is the law of reflection?"
+    assert skipped["language"] == "en"
+    assert skipped["filters"] == {"standard": [10], "medium": ["en"]}
+    assert skipped["subject"] == "science"
+
+    # 2) With chat history -> calls router LLM, explicit scope.standard=10 overrides router & normalizes subject
     _mock_structured_router(
         monkeypatch,
         QueryAnalysis(
@@ -41,14 +55,16 @@ async def test_rewrite_and_route_overrides_standard_and_forces_gujarati_script(m
             subjects=["physics"],
         ),
     )
-    res = await rewrite_and_route(
-        {"question": "What is the law of reflection?", "chat_history": [], "scope": {"standard": 10}}
-    )
+    res = await rewrite_and_route({
+        "question": "What are its laws?",
+        "chat_history": [HumanMessage(content="Explain reflection of light")],
+        "scope": {"standard": 10},
+    })
     assert res["language"] == "en"
     assert res["filters"] == {"standard": [10], "medium": ["en"]}
     assert res["subject"] == "science"
 
-    # Gujarati script always resolves to language="gu" even if mocked LLM said "en"
+    # 3) Gujarati script -> calls router LLM even without history and resolves language="gu"
     _mock_structured_router(
         monkeypatch,
         QueryAnalysis(
@@ -64,6 +80,24 @@ async def test_rewrite_and_route_overrides_standard_and_forces_gujarati_script(m
     assert res_gu["language"] == "gu"
     assert res_gu["filters"] == {"medium": ["gu"]}
     assert res_gu["subject"] == "science"
+
+    # 4) Gujlish marker word (e.g. "che") -> calls router LLM even without history
+    _mock_structured_router(
+        monkeypatch,
+        QueryAnalysis(
+            rewritten_query="law of reflection shu che",
+            language="gujlish",
+            query_en="what is the law of reflection",
+            query_gu="પરાવર્તનનો નિયમ શું છે",
+            standards=[],
+            subjects=["science"],
+        ),
+    )
+    res_gl = await rewrite_and_route(
+        {"question": "law of reflection shu che?", "chat_history": [], "scope": {"standard": 10}}
+    )
+    assert res_gl["language"] == "gujlish"
+    assert res_gl["query_en"] == "what is the law of reflection"
 
 
 @pytest.mark.asyncio
@@ -119,10 +153,8 @@ async def test_gujlish_dual_query_retrieval(monkeypatch):
 
 
 @pytest.mark.asyncio
-async def test_gujlish_reflection_std10_bilingual_queries_and_grader(monkeypatch):
-    """Std 10 Gujlish reflection must preserve query_en/query_gu and pass both to dual retrieval & grader."""
-    from app.graph.nodes import grade_documents
-
+async def test_gujlish_reflection_std10_bilingual_queries_reach_generate(monkeypatch):
+    """Std 10 Gujlish reflection must preserve query_en/query_gu and pass retrieved chunks straight to generate."""
     _mock_structured_router(
         monkeypatch,
         QueryAnalysis(
@@ -173,28 +205,45 @@ async def test_gujlish_reflection_std10_bilingual_queries_and_grader(monkeypatch
     assert len(seen_retrieval) == 2
     assert {q for q, _, _ in seen_retrieval} == {"laws of reflection of light", "પ્રકાશના પરાવર્તનના નિયમો"}
     assert all(f.get("standard") == [10] and "subject" not in f and hard == 10 for _, f, hard in seen_retrieval)
+    assert [d.metadata["chunk_id"] for d in ret_out["documents"]] == ["gu-refl", "en-refl"]
 
-    grader_prompts = []
-    mock_grader = MagicMock()
+    # Full end-to-end graph skips grade_documents and delivers both chunks directly to generate
+    def make_structured(schema):
+        m = MagicMock()
+        if schema is QueryAnalysis:
+            m.ainvoke = AsyncMock(return_value=QueryAnalysis(
+                rewritten_query="prakash na paravartan na niyamo shu che?",
+                language="gu",
+                query_en="laws of reflection of light",
+                query_gu="પ્રકાશના પરાવર્તનના નિયમો",
+                standards=[],
+                subjects=["physics"],
+            ))
+        elif schema is GroundingCheckResult:
+            m.ainvoke = AsyncMock(return_value=GroundingCheckResult(is_grounded=True, reason=""))
+        else:
+            raise AssertionError(f"Unexpected structured schema {schema} called")
+        return m
 
-    async def fake_grade(prompt_val):
-        grader_prompts.append(str(prompt_val))
-        return GraderResult(relevant_doc_numbers=[1, 2])
-
-    mock_grader.ainvoke = AsyncMock(side_effect=fake_grade)
     mock_fast = MagicMock()
-    mock_fast.with_structured_output.return_value = mock_grader
+    mock_fast.with_structured_output.side_effect = make_structured
     monkeypatch.setattr("app.graph.nodes.get_structured_llm", lambda temperature=0.0: mock_fast)
 
-    grade_out = await grade_documents({
-        "question": "prakash na paravartan na niyamo shu che?",
-        **route_out,
-        "documents": ret_out["documents"],
-    })
-    assert grade_out["is_relevant"] is True
-    assert len(grade_out["documents"]) == 2
-    assert "laws of reflection of light" in grader_prompts[0]
-    assert "પ્રકાશના પરાવર્તનના નિયમો" in grader_prompts[0]
+    gen_prompts = []
+    mock_gen = MagicMock()
+
+    async def fake_gen(prompt_val):
+        gen_prompts.append(str(prompt_val))
+        return SimpleNamespace(content="Aapatkon ane paravartankon saman hoy che [1][2].")
+
+    mock_gen.ainvoke = AsyncMock(side_effect=fake_gen)
+    monkeypatch.setattr("app.graph.nodes.get_llm", lambda **kwargs: mock_gen)
+
+    out = await run_rag_agent("prakash na paravartan na niyamo shu che?", [], scope={"standard": 10})
+    assert out["refused"] is False
+    assert len(out["citations"]) == 2
+    assert "The angle of incidence is equal to the angle of reflection." in gen_prompts[0]
+    assert "આપાતકોણ અને પરાવર્તનકોણ સમાન હોય છે." in gen_prompts[0]
 
 
 @pytest.mark.asyncio
@@ -234,8 +283,6 @@ async def test_regression_law_of_reflection_scope_std10_citations_and_refuse_aft
                 standards=[],
                 subjects=["physics"],
             ))
-        elif schema is GraderResult:
-            m.ainvoke = AsyncMock(return_value=GraderResult(relevant_doc_numbers=[1]))
         elif schema is GroundingCheckResult:
             m.ainvoke = AsyncMock(return_value=GroundingCheckResult(is_grounded=True, reason=""))
         return m
@@ -252,7 +299,6 @@ async def test_regression_law_of_reflection_scope_std10_citations_and_refuse_aft
 
     out = await run_rag_agent("What is the law of reflection?", [], scope={"standard": 10})
     assert out["refused"] is False
-    assert out["subject"] == "science"
     assert all(c["standard"] == 10 and c["subject"] == "science" for c in out["citations"])
     assert [c["n"] for c in out["citations"]] == [1]
     assert "[1]" in out["generation"]
@@ -268,8 +314,6 @@ async def test_regression_law_of_reflection_scope_std10_citations_and_refuse_aft
                 standards=[],
                 subjects=["science"],
             ))
-        elif schema is GraderResult:
-            m.ainvoke = AsyncMock(return_value=GraderResult(relevant_doc_numbers=[1]))
         elif schema is GroundingCheckResult:
             m.ainvoke = AsyncMock(return_value=GroundingCheckResult(is_grounded=False, reason="unsupported claim"))
         return m

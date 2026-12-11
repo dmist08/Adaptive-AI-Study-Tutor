@@ -24,6 +24,7 @@ def _with_modal(
     temperature: float,
     streaming: bool,
     reasoning_effort: Optional[str] = None,
+    max_tokens: Optional[int] = None,
     *,
     modal_first: bool = True,
 ) -> ChatGroq | _ChatWithFallbacks:
@@ -32,7 +33,11 @@ def _with_modal(
     if not settings.MODAL_LLM_API_KEY:
         raise ValueError("MODAL_LLM_API_KEY is required when MODAL_LLM_URL is set.")
 
-    modal_kwargs = {"reasoning_effort": reasoning_effort} if reasoning_effort is not None else {}
+    modal_kwargs: dict = {}
+    if reasoning_effort is not None:
+        modal_kwargs["reasoning_effort"] = reasoning_effort
+    if max_tokens is not None:
+        modal_kwargs["max_tokens"] = max_tokens
     modal = ChatOpenAI(
         base_url=settings.MODAL_LLM_URL,
         api_key=settings.MODAL_LLM_API_KEY,
@@ -47,14 +52,35 @@ def _with_modal(
     return _ChatWithFallbacks(runnable=primary, fallbacks=[fallback])
 
 
-def get_llm(temperature: float = 0.2, streaming: bool = True) -> ChatGroq | _ChatWithFallbacks:
+def get_llm(
+    temperature: float = 0.2,
+    streaming: bool = True,
+    reasoning_effort: Optional[str] = None,
+    max_tokens: Optional[int] = None,
+) -> ChatGroq | _ChatWithFallbacks:
+    groq_kwargs: dict = {}
+    if reasoning_effort is not None:
+        groq_kwargs["reasoning_effort"] = reasoning_effort
+    if max_tokens is not None:
+        groq_kwargs["max_tokens"] = max_tokens
     groq = ChatGroq(
         api_key=settings.GROQ_API_KEY,
         model=settings.GROQ_MODEL,
         temperature=temperature,
         streaming=streaming,
+        **groq_kwargs,
     )
-    return _with_modal(groq, temperature, streaming) if settings.MODAL_LLM_FOR_ANSWERS else groq
+    return (
+        _with_modal(
+            groq,
+            temperature,
+            streaming,
+            reasoning_effort=reasoning_effort,
+            max_tokens=max_tokens,
+        )
+        if settings.MODAL_LLM_FOR_ANSWERS
+        else groq
+    )
 
 
 def get_structured_llm(

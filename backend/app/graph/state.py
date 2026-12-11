@@ -33,7 +33,6 @@ class GraphState(TypedDict):
     verdict: Optional[str]
 
     # Control flow
-    is_relevant: bool
     is_grounded: bool
     refused: bool
     retry_count: int
