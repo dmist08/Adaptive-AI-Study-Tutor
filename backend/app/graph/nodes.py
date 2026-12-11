@@ -131,10 +131,10 @@ class QuizOutput(BaseModel):
         default=True,
         description="True if relevant Context excerpts cover the topic; False only if NONE relate to the request.",
     )
-    intro: str = Field(description="Single-line friendly intro sentence citing [n]")
-    topic: str = Field(description="Concise quiz topic title")
-    standard: int = Field(description="Textbook standard (9-12)")
-    subject: str = Field(description="Subject key from allowed vocabulary")
+    intro: str = Field(default="", description="Single-line friendly intro sentence citing [n]")
+    topic: str = Field(default="", description="Concise quiz topic title")
+    standard: int = Field(default=10, description="Textbook standard (9-12)")
+    subject: str = Field(default="", description="Subject key from allowed vocabulary")
     questions: List[QuizQuestionOutput] = Field(
         default_factory=list,
         description="1 to 5 non-empty practice questions grounded in Context when can_answer is True",
@@ -150,13 +150,15 @@ class QuizOutput(BaseModel):
 class AnswerCheckOutput(BaseModel):
     can_answer: bool = Field(
         default=True,
-        description="True if relevant Context excerpts support checking the answer; False if NONE do.",
+        description="True if relevant Context excerpts relate to the textbook concept; False only if NONE do.",
     )
     verdict: Literal["correct", "partially_correct", "incorrect"] = Field(
-        description="Student answer evaluation verdict"
+        default="incorrect",
+        description="Student answer evaluation verdict",
     )
     explanation: str = Field(
-        description="Textbook-grounded explanation with inline [n] citations"
+        default="",
+        description="Textbook-grounded explanation with mandatory inline [n] citations",
     )
 
 
@@ -184,8 +186,10 @@ GUJLISH_MARKERS = frozenset({
 })
 
 
-def _needs_rewrite_and_route(question: str, chat_history: list) -> bool:
-    """Skip router LLM for plain English single-turn questions without Gujlish markers."""
+def _needs_rewrite_and_route(question: str, chat_history: list, mode: str = "answer") -> bool:
+    """Run router LLM for quiz/check_answer or non-plain-English/multi-turn queries; skip plain EN answer/hint."""
+    if mode in ("quiz", "check_answer"):
+        return True
     if chat_history or has_gujarati_script(question):
         return True
     words = set(re.findall(r"[a-z0-9]+", question.lower()))
@@ -233,8 +237,9 @@ async def rewrite_and_route(state: dict) -> dict:
     question = state["question"]
     chat_history = state.get("chat_history", [])
     scope = state.get("scope") or {}
+    mode = state.get("mode", "answer") or "answer"
 
-    if not _needs_rewrite_and_route(question, chat_history):
+    if not _needs_rewrite_and_route(question, chat_history, mode=mode):
         resolved_subject, filters = _apply_scope_overrides([], [], scope, "en")
         logger.info(
             f"rewrite_and_route: skipped LLM (lang=en, subject={resolved_subject}, filters={filters})"
@@ -264,6 +269,15 @@ async def rewrite_and_route(state: dict) -> dict:
         })
         analysis: QueryAnalysis = await llm.ainvoke(prompt_value)
         rewritten_query = (analysis.rewritten_query or question).strip()
+        if mode == "quiz":
+            stripped = re.sub(
+                r"^(?:please\s+)?(?:quiz\s+me\s+(?:on|about)|(?:generate|create|make|give\s+me)\s+a\s+(?:short\s+|practice\s+)?quiz\s+(?:on|about))(?:\s+the)?\s+",
+                "",
+                rewritten_query,
+                flags=re.IGNORECASE,
+            ).strip()
+            if stripped:
+                rewritten_query = stripped
         if script_is_gu:
             language = "gu"
         elif analysis.language in ("en", "gujlish"):
@@ -523,12 +537,31 @@ async def generate(state: dict) -> dict:
         std_note = tpl.format(std=scope["standard"])
 
     fb = state.get("grounding_feedback")
-    fb_note = (
-        f"- STRICT CORRECTION: A previous draft was rejected ({fb}). "
-        "Include ONLY claims explicitly stated in relevant Context excerpts and cite them inline with [1], [2]; "
-        "if NONE of the Context excerpts contain the answer, respond with ONLY: REFUSE."
-        if fb else ""
-    )
+    if not fb:
+        fb_note = ""
+    elif mode == "hint":
+        fb_note = (
+            f"- STRICT CORRECTION: A previous draft was rejected ({fb}). "
+            "Do NOT reply REFUSE when any Context excerpt mentions the topic: use ONLY facts explicitly printed in Context "
+            "with inline [1], [2] citations and ask one simple Socratic guiding question without revealing the final answer."
+        )
+    elif mode == "check_answer":
+        fb_note = (
+            f"- STRICT CORRECTION: A previous draft was rejected ({fb}). "
+            "Keep can_answer=true when Context relates to the textbook concept, compare the student's answer strictly against Context facts, "
+            "and include inline [1], [2] citations matching Context source numbers."
+        )
+    elif mode == "quiz":
+        fb_note = (
+            f"- STRICT CORRECTION: A previous draft was rejected ({fb}). "
+            "Set can_answer=true when any Context excerpt relates to the topic and generate 3-5 grounded questions with valid citation_n numbers."
+        )
+    else:
+        fb_note = (
+            f"- STRICT CORRECTION: A previous draft was rejected ({fb}). "
+            "Include ONLY claims explicitly stated in relevant Context excerpts and cite them inline with [1], [2]; "
+            "if NONE of the Context excerpts contain the answer, respond with ONLY: REFUSE."
+        )
 
     prompt_vars = {
         "context": context_str,
@@ -618,9 +651,9 @@ async def generate(state: dict) -> dict:
 MODE_GROUNDING_NOTES = {
     "answer": "",
     "hint": (
-        "Mode is HINT: Socratic guiding questions, clues, and deliberately omitting/masking the final answer "
-        "(using phrases like 'that gas' or 'the product' instead of naming it) are expected and allowed, "
-        "provided every stated textbook concept, property, or step is supported by Source documents."
+        "Mode is HINT: Socratic guiding questions, paraphrased reasoning steps, and deliberately omitting/masking "
+        "the final answer (using phrases like 'that gas' or 'that reagent' instead of naming it) are expected and allowed. "
+        "Set is_grounded=false ONLY if the hint states a contradictory or fabricated scientific claim unsupported by Source documents."
     ),
     "quiz": (
         "Mode is QUIZ: Verify every quiz question, option, correct answer, and explanation in the quiz JSON "

@@ -761,3 +761,88 @@ async def test_get_llm_and_generate_forward_reasoning_effort_and_max_tokens(monk
     assert [c["max_tokens"] for c in seen_calls] == [700, 700, 1200, 700]
     assert all(c["reasoning_effort"] == "low" for c in seen_calls)
 
+
+@pytest.mark.asyncio
+async def test_mode_fixes_router_refusal_schemas_and_retry_feedback(monkeypatch):
+    from langchain_core.documents import Document
+    from pydantic import ValidationError
+
+    from app.graph.nodes import generate, rewrite_and_route
+
+    # 1) Refusal outputs with omitted fields validate cleanly when can_answer=False
+    assert QuizOutput(can_answer=False).can_answer is False
+    assert AnswerCheckOutput(can_answer=False).can_answer is False
+    with pytest.raises(ValidationError):
+        QuizOutput(can_answer=True, questions=[])
+
+    # 2) Plain English answer/hint skip router LLM; quiz and check_answer invoke QueryAnalysis
+    monkeypatch.setattr(
+        "app.graph.nodes.get_structured_llm",
+        MagicMock(side_effect=AssertionError("Router LLM must skip plain EN answer/hint")),
+    )
+    assert (await rewrite_and_route({"question": "What is Ohm's law?", "chat_history": [], "scope": {"standard": 10}, "mode": "answer"}))["rewritten_query"] == "What is Ohm's law?"
+    assert (await rewrite_and_route({"question": "What is Ohm's law?", "chat_history": [], "scope": {"standard": 10}, "mode": "hint"}))["rewritten_query"] == "What is Ohm's law?"
+
+    router_calls = []
+    mock_router_struct = MagicMock()
+    mock_router_struct.ainvoke = AsyncMock(side_effect=[
+        QueryAnalysis(rewritten_query="Quiz me on the van't Hoff factor and Kohlrausch's law", language="en", standards=[], subjects=["chemistry"]),
+        QueryAnalysis(rewritten_query="phase relationship purely inductive AC circuit", language="en", standards=[], subjects=["physics"]),
+    ])
+    mock_router = MagicMock()
+    mock_router.with_structured_output.side_effect = lambda schema: (router_calls.append(schema), mock_router_struct)[1]
+    monkeypatch.setattr("app.graph.nodes.get_structured_llm", lambda temperature=0.0: mock_router)
+
+    rw_quiz = await rewrite_and_route({"question": "Quiz me on the van't Hoff factor and Kohlrausch's law", "chat_history": [], "scope": {"standard": 12}, "mode": "quiz"})
+    rw_chk = await rewrite_and_route({
+        "question": "Question: Purely inductive AC circuit?\nStudent's answer: current leads voltage",
+        "chat_history": [],
+        "scope": {"standard": 12},
+        "mode": "check_answer",
+    })
+    assert len(router_calls) == 2 and all(s is QueryAnalysis for s in router_calls)
+    assert rw_quiz["rewritten_query"] == "van't Hoff factor and Kohlrausch's law"
+    assert rw_chk["rewritten_query"] == "phase relationship purely inductive AC circuit"
+
+    # 3) Scoped retry feedback leaves answer mode unchanged while dropping REFUSE trap in hint/check_answer
+    doc = Document(page_content=SAMPLE_DOC["text"], metadata=SAMPLE_DOC["metadata"])
+    captured = {}
+
+    def fake_get_llm(**kwargs):
+        mock_llm = MagicMock()
+
+        async def cap_plain(pv):
+            captured[mode_cur] = str(pv)
+            return SimpleNamespace(content="Grounded [1].")
+
+        def with_schema(schema, **_wkwargs):
+            ms = MagicMock()
+
+            async def cap_chk(pv):
+                captured[mode_cur] = str(pv)
+                return AnswerCheckOutput(verdict="correct", explanation="Correct [1].")
+
+            ms.ainvoke = AsyncMock(side_effect=cap_chk)
+            return ms
+
+        mock_llm.ainvoke = AsyncMock(side_effect=cap_plain)
+        mock_llm.with_structured_output.side_effect = with_schema
+        return mock_llm
+
+    monkeypatch.setattr("app.graph.nodes.get_llm", fake_get_llm)
+    for mode_cur in ("answer", "hint", "check_answer"):
+        await generate({
+            "question": "What is reflection?",
+            "language": "en",
+            "mode": mode_cur,
+            "documents": [doc],
+            "chat_history": [],
+            "scope": {"standard": 10},
+            "grounding_feedback": "Response has zero valid inline [n] citation markers.",
+        })
+
+    assert "if NONE of the Context excerpts contain the answer, respond with ONLY: REFUSE." in captured["answer"]
+    assert "contain the answer, respond with ONLY: REFUSE" not in captured["hint"]
+    assert "respond with ONLY: REFUSE" not in captured["check_answer"]
+
+
