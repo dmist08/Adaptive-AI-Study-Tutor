@@ -3,9 +3,9 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs/promises');
 const path = require('node:path');
 const out = process.env.TUTOR_SCREEN_DIR || path.resolve(__dirname, '../../../RagLanggraph/prompts/screens');
-const origin = 'http://127.0.0.1:5174';
+const origin = process.env.TUTOR_UI_ORIGIN || 'http://127.0.0.1:5174';
 
-// Start Vite on port 5174, then run npm run verify:ui. Set TUTOR_BROWSER_BINARY to use an existing Chromium binary.
+// Start Vite, then run npm run verify:ui. Set TUTOR_UI_ORIGIN for another port and TUTOR_BROWSER_BINARY for an existing Chromium binary.
 const user = { id: 'fixture-student', name: 'Mira Patel', username: 'mira', email: 'mira@example.test', standard: 'Std 10', school: 'Gujarat Secondary School', role: 'customer' };
 const id = sign => '00000000-0000-4000-8000-0000000000' + sign;
 const now = new Date();

@@ -877,6 +877,20 @@ def _configure_backend(backend_dir: Path) -> Path:
     return target
 
 
+def _artifact_record(record: Dict[str, Any]) -> Dict[str, Any]:
+    """Keep scoring metadata and a short answer preview in persisted results."""
+    compact = dict(record)
+    if faithfulness := compact.get("faithfulness"):
+        compact["faithfulness"] = {
+            key: value for key, value in faithfulness.items() if key != "claims"
+        }
+    if details := compact.get("details"):
+        compact["details"] = {key: value for key, value in details.items() if key != "reason"}
+    if preview := compact.get("generation_preview"):
+        compact["generation_preview"] = preview[:200]
+    return compact
+
+
 async def evaluate(args: argparse.Namespace) -> None:
     golden_path = Path(args.dataset).resolve()
     modes_path = Path(args.modes_dataset).resolve()
@@ -974,7 +988,7 @@ async def evaluate(args: argparse.Namespace) -> None:
                         rec = await _score_qa_item(sub_item, out, judge_llm, sources_map, db_docs)
                         records.append(rec)
                         with open(partial_path, "a", encoding="utf-8") as pf:
-                            pf.write(json.dumps(rec, ensure_ascii=False) + "\n")
+                            pf.write(json.dumps(_artifact_record(rec), ensure_ascii=False) + "\n")
                 break
             else:
                 print("  Daily limit hit while already in subset mode; stopping gracefully.")
@@ -991,7 +1005,7 @@ async def evaluate(args: argparse.Namespace) -> None:
 
         records.append(rec)
         with open(partial_path, "a", encoding="utf-8") as pf:
-            pf.write(json.dumps(rec, ensure_ascii=False) + "\n")
+            pf.write(json.dumps(_artifact_record(rec), ensure_ascii=False) + "\n")
 
         if args.delay > 0 and idx < len(remaining_rows):
             await asyncio.sleep(args.delay)
@@ -1037,13 +1051,13 @@ async def evaluate(args: argparse.Namespace) -> None:
         "timestamp_utc": datetime.now(timezone.utc).isoformat(),
         "dataset": str(golden_path.relative_to(REPO_ROOT)),
         "subset_mode": subset_mode,
-        "subset_reason": subset_reason,
+        "subset_reason": subset_reason[:200] if subset_reason else None,
         "seed": args.seed,
         "indexed_mediums": db_info,
         "summary": summary,
         "mode_summary": mode_summary,
-        "results": records,
-        "mode_results": mode_results,
+        "results": [_artifact_record(record) for record in records],
+        "mode_results": [_artifact_record(record) for record in mode_results] if mode_results is not None else None,
     }
     out_path = RESULTS_DIR / f"{args.name}.json"
     with open(out_path, "w", encoding="utf-8") as f:
