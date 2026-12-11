@@ -56,15 +56,18 @@ def test_collect_cited_chunks_and_summary():
     assert "Full chunk A" in text and "Full chunk B" in text
 
     records = [
-        {"id": "1", "language": "en", "must_refuse": False, "refused": False, "recall_at_5": True, "recall_at_5_book": True, "citation_accurate": True, "faithfulness": {"score": 1.0}, "latency_ms": 100.0, "llm_calls": 4},
-        {"id": "2", "language": "gu", "must_refuse": False, "refused": True, "recall_at_5": False, "recall_at_5_book": False, "citation_accurate": False, "faithfulness": None, "latency_ms": 50.0, "llm_calls": 1},
-        {"id": "3", "language": "en", "must_refuse": True, "refused": True, "recall_at_5": False, "recall_at_5_book": False, "citation_accurate": False, "faithfulness": None, "latency_ms": 60.0, "llm_calls": 2},
+        {"id": "1", "language": "en", "must_refuse": False, "refused": False, "expected_book": "std10-en-science", "recall_at_5": True, "recall_at_5_book": True, "citation_accurate": True, "faithfulness": {"score": 1.0}, "latency_ms": 100.0, "llm_calls": 4},
+        {"id": "2", "language": "gu", "must_refuse": False, "refused": True, "expected_book": "std10-gu-science", "recall_at_5": False, "recall_at_5_book": False, "citation_accurate": False, "faithfulness": None, "latency_ms": 50.0, "llm_calls": 1},
+        {"id": "3", "language": "en", "must_refuse": True, "refused": True, "expected_book": None, "recall_at_5": False, "recall_at_5_book": False, "citation_accurate": False, "faithfulness": None, "latency_ms": 60.0, "llm_calls": 2},
+        {"id": "4", "language": "gujlish", "must_refuse": False, "refused": False, "expected_book": "std10-en-science", "recall_at_5": True, "recall_at_5_book": True, "citation_accurate": True, "faithfulness": {"score": 1.0}, "latency_ms": 80.0, "llm_calls": 4},
     ]
-    s = compute_summary(records)
-    assert s["overall"]["refusal_accuracy"] == pytest.approx(2 / 3, rel=1e-3)
+    s = compute_summary(records, indexed_book_ids={"std10-en-science"})
+    assert s["overall"]["refusal_accuracy"] == pytest.approx(3 / 4, rel=1e-3)
     assert s["en"]["recall_at_5"] == 1.0
+    assert s["en_digital"]["recall_at_5"] == 1.0
     assert s["en"]["faithfulness"] == 1.0
     assert s["gu"]["recall_at_5"] == 0.0
+    assert s["gujlish"]["recall_at_5"] == 1.0
 
 
 @pytest.mark.asyncio

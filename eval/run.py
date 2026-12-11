@@ -178,13 +178,14 @@ def load_jsonl(path: Path) -> List[Dict[str, Any]]:
 
 
 def stratified_subset(rows: List[Dict[str, Any]], size: int = 30, seed: int = 42) -> List[Dict[str, Any]]:
-    """Select a fixed, seeded stratified subset across EN/GU and must-refuse."""
+    """Select a fixed, seeded stratified subset across EN/GU/Gujlish and must-refuse."""
     if len(rows) <= size:
         return list(rows)
     rng = random.Random(seed)
     buckets: Dict[str, List[Dict[str, Any]]] = {
         "en_ans": [r for r in rows if not r.get("must_refuse") and r.get("language") == "en"],
         "gu_ans": [r for r in rows if not r.get("must_refuse") and r.get("language") == "gu"],
+        "gujlish_ans": [r for r in rows if not r.get("must_refuse") and r.get("language") == "gujlish"],
         "refuse": [r for r in rows if r.get("must_refuse")],
     }
     total = len(rows)
@@ -242,8 +243,8 @@ def get_indexed_medium_stats() -> Dict[str, Any]:
                     for r in rows
                 }
 
-                # Also map DB document UUIDs/ids -> sources.yaml metadata if needed
-                cur.execute("SELECT id, standard, subject, medium, file, textbook_name FROM documents")
+                # Also map DB document ids -> sources.yaml metadata
+                cur.execute("SELECT id, standard, subject, medium, file, title, chunk_count FROM documents")
                 doc_rows = cur.fetchall()
                 db_docs = {
                     str(r[0]): {
@@ -253,10 +254,12 @@ def get_indexed_medium_stats() -> Dict[str, Any]:
                         "medium": r[3],
                         "file": r[4],
                         "textbook_name": r[5],
+                        "chunk_count": int(r[6] or 0),
                     }
                     for r in doc_rows
                 }
-        return {"status": "ok", "by_medium": by_medium, "db_docs": db_docs}
+        pre_ocr = by_medium.get("gu", {}).get("chunks", 0) == 0
+        return {"status": "ok", "pre_ocr": pre_ocr, "by_medium": by_medium, "db_docs": db_docs}
     except Exception as exc:
         return {"status": "error", "reason": str(exc), "by_medium": {}}
 
@@ -577,8 +580,11 @@ async def judge_quiz(
     return {"valid_structure": True, "grounded": res.grounded, "reason": res.reason}
 
 
-def compute_summary(records: List[Dict[str, Any]]) -> Dict[str, Any]:
-    """Compute headline metrics overall and broken down by language."""
+def compute_summary(
+    records: List[Dict[str, Any]],
+    indexed_book_ids: Optional[set] = None,
+) -> Dict[str, Any]:
+    """Compute headline metrics overall, by language (en/gu/gujlish), and en_digital."""
     def _agg(sub: List[Dict[str, Any]]) -> Dict[str, Any]:
         ans = [r for r in sub if not r["must_refuse"]]
         ref = [r for r in sub if r["must_refuse"]]
@@ -610,11 +616,22 @@ def compute_summary(records: List[Dict[str, Any]]) -> Dict[str, Any]:
             "llm_calls_per_question": round(sum(llm_calls) / len(llm_calls), 2) if llm_calls else None,
         }
 
-    return {
+    en_digital_rows = [
+        r for r in records
+        if r["language"] == "en"
+        and not r["must_refuse"]
+        and (indexed_book_ids is None or r.get("expected_book") in indexed_book_ids)
+    ]
+    summary = {
         "overall": _agg(records),
         "en": _agg([r for r in records if r["language"] == "en"]),
+        "en_digital": _agg(en_digital_rows),
         "gu": _agg([r for r in records if r["language"] == "gu"]),
     }
+    gujlish_rows = [r for r in records if r["language"] == "gujlish"]
+    if gujlish_rows:
+        summary["gujlish"] = _agg(gujlish_rows)
+    return summary
 
 
 def _fmt_pct(val: Optional[float]) -> str:
@@ -624,15 +641,17 @@ def _fmt_pct(val: Optional[float]) -> str:
 def print_summary_table(name: str, summary: Dict[str, Any], mode_summary: Optional[Dict[str, Any]] = None) -> None:
     print(f"\n=== Eval Results: {name} ===")
     header = (
-        f"{'Slice':<10} | {'N':>4} | {'Recall@5':>8} | {'Book@5':>7} | "
+        f"{'Slice':<11} | {'N':>4} | {'Recall@5':>8} | {'Book@5':>7} | "
         f"{'Faithful':>8} | {'CitAcc':>7} | {'RefAcc':>7} | {'p50(ms)':>8} | {'p95(ms)':>8} | {'LLM/q':>5}"
     )
     print(header)
     print("-" * len(header))
-    for label in ("overall", "en", "gu"):
+    for label in ("overall", "en", "en_digital", "gu", "gujlish"):
+        if label not in summary:
+            continue
         s = summary[label]
         print(
-            f"{label:<10} | {s['count']:>4} | {_fmt_pct(s['recall_at_5']):>8} | {_fmt_pct(s['recall_at_5_book']):>7} | "
+            f"{label:<11} | {s['count']:>4} | {_fmt_pct(s['recall_at_5']):>8} | {_fmt_pct(s['recall_at_5_book']):>7} | "
             f"{_fmt_pct(s['faithfulness']):>8} | {_fmt_pct(s['citation_accuracy']):>7} | {_fmt_pct(s['refusal_accuracy']):>7} | "
             f"{str(s['latency_p50_ms'] or 'n/a'):>8} | {str(s['latency_p95_ms'] or 'n/a'):>8} | {str(s['llm_calls_per_question'] or 'n/a'):>5}"
         )
@@ -686,12 +705,13 @@ async def evaluate(args: argparse.Namespace) -> None:
 
     print(
         f"Running eval '{args.name}' on {len(rows)} questions ({len(remaining_rows)} remaining). "
-        f"Indexed mediums: {db_info.get('by_medium', {})}"
+        f"Indexed mediums: {db_info.get('by_medium', {})}",
+        flush=True,
     )
 
     for idx, item in enumerate(remaining_rows, start=1):
         qid = item["id"]
-        print(f"[{idx}/{len(remaining_rows)}] {qid} ({item['language']}, refuse={item.get('must_refuse', False)})")
+        print(f"[{idx}/{len(remaining_rows)}] {qid} ({item['language']}, refuse={item.get('must_refuse', False)})", flush=True)
         try:
             out = await _with_retry(
                 lambda: run_pipeline_question(
@@ -750,7 +770,8 @@ async def evaluate(args: argparse.Namespace) -> None:
     order = {r["id"]: i for i, r in enumerate(rows)}
     records.sort(key=lambda r: order.get(r["id"], 999999))
 
-    summary = compute_summary(records)
+    indexed_book_ids = {k for k, v in db_docs.items() if v.get("chunk_count", 0) > 0} or None
+    summary = compute_summary(records, indexed_book_ids=indexed_book_ids)
 
     # Optional Phase 4 modes evaluation
     mode_results = None
@@ -777,6 +798,7 @@ async def evaluate(args: argparse.Namespace) -> None:
 
     payload = {
         "name": args.name,
+        "phase_stage": "pre-OCR" if db_info.get("pre_ocr") else "full-OCR",
         "timestamp_utc": datetime.now(timezone.utc).isoformat(),
         "dataset": str(golden_path.relative_to(REPO_ROOT)),
         "subset_mode": subset_mode,
