@@ -27,7 +27,7 @@ jobs:
       - name: Run unit tests (mocked, no secrets)
         run: |
           pytest backend/tests -q
-          pytest eval/test_run.py -q
+          python -m pytest eval/test_run.py -q
         working-directory: .
         env:
           PYTHONPATH: backend
