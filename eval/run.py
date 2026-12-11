@@ -943,6 +943,8 @@ def _summarize_modes(mode_results: List[Dict[str, Any]]) -> Dict[str, Any]:
 
 
 def main() -> None:
+    if sys.platform == "win32":
+        asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
     parser = argparse.ArgumentParser(description="Run RAG evaluation suite.")
     parser.add_argument("--name", required=True, help="Output result name (writes eval/results/<name>.json)")
     parser.add_argument("--dataset", default=str(EVAL_DIR / "golden.jsonl"), help="Path to golden JSONL")
