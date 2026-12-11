@@ -1,6 +1,5 @@
 import React, { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useChat } from '../../contexts/ChatContext';
-import { useAuth } from '../../contexts/AuthContext';
 import { streamChat } from '../../api/chat';
 import { getSessionHistory } from '../../api/sessions';
 import ChatMessage from './ChatMessage';
@@ -12,7 +11,6 @@ const PDFInspectorDrawer = lazy(() => import('../pdf/PDFInspectorDrawer'));
 
 export default function ChatView() {
   const { activeSession, loading, newSession, updateSessionTitle } = useChat();
-  const { isAdmin } = useAuth();
   const [threads, setThreads] = useState({});
   const [historyError, setHistoryError] = useState(null);
   const [error, setError] = useState(null);
@@ -137,7 +135,7 @@ export default function ChatView() {
               {messages?.map((message, index) => (
                 <ChatMessage
                   key={message.id || index} message={message} sessionId={sessionId}
-                  onCitationClick={isAdmin ? (source) => setSelection({ sessionId, citation: source }) : undefined}
+                  onCitationClick={(source) => setSelection({ sessionId, citation: source })}
                 />
               ))}
               {currentStream && (currentStream.text

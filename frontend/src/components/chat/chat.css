@@ -26,6 +26,7 @@
 .answer-text blockquote { padding-inline-start: .8em; border-inline-start: 2px solid var(--line); }
 .answer-text :is(a, a:visited) { color: var(--accent); text-decoration: underline; text-underline-offset: .14em; }
 .answer-text a[href^="#source-"] { font: 650 .7em var(--sans); vertical-align: super; white-space: nowrap; }
+.citation-group { white-space: nowrap; }
 .answer-text pre, .answer-text .katex-display { overflow-x: auto; }
 .answer-text pre { padding: .65em; background: var(--wash); font-size: .8em; }
 .answer-sources { margin-top: 1.15rem; padding-top: .65rem; border-top: 1px solid var(--line); }

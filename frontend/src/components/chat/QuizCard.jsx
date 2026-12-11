@@ -89,7 +89,7 @@ export default function QuizCard({ quiz, sessionId, links }) {
             {revealed && (
               <div className="quiz-explanation">
                 <strong>{isCorrect(question) ? 'Correct' : 'Correct answer: ' + correctAnswer(question)}</strong>
-                <p>{question.explanation?.trimEnd()}{link && <>{'\u00a0'}<a className="text-link" href={link}>[{question.citation_n}]</a></>}</p>
+                <p>{question.explanation?.trimEnd()}{link && <>{'\u00a0'}<a className="text-link" href={link} aria-haspopup="dialog">[{question.citation_n}]</a></>}</p>
               </div>
             )}
           </fieldset>

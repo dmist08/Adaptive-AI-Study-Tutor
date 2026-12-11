@@ -5,7 +5,7 @@ const path = require('node:path');
 const out = process.env.TUTOR_SCREEN_DIR || path.resolve(__dirname, '../../../RagLanggraph/prompts/screens');
 const origin = 'http://127.0.0.1:5174';
 
-// Start Vite on port 5174, then run npm run verify:ui. Install Chromium with npx playwright-core install chromium if needed.
+// Start Vite on port 5174, then run npm run verify:ui. Set TUTOR_BROWSER_BINARY to use an existing Chromium binary.
 const user = { id: 'fixture-student', name: 'Mira Patel', username: 'mira', email: 'mira@example.test', standard: 'Std 10', school: 'Gujarat Secondary School', role: 'customer' };
 const id = sign => '00000000-0000-4000-8000-0000000000' + sign;
 const now = new Date();
@@ -16,15 +16,16 @@ const sessions = [
   { id: id('03'), title: 'Chemical reactions', updated_at: daysAgo(3) },
   { id: id('04'), title: 'Electric circuits', updated_at: daysAgo(11) },
 ];
+const officialUrl = 'https://example.test/science.pdf';
 const citation = { n: 1, document_id: 'std10-en-science', textbook_name: 'Science', standard: 10, subject: 'science', medium: 'en', page_number: 112,
-  snippet: 'The angles of incidence and reflection are measured from the normal.', official_url: 'https://example.test/science.pdf' };
+  snippet: 'The angles of incidence and reflection are measured from the normal.', official_url: null };
 const quiz = { topic: 'Reflection of light', standard: 10, subject: 'science', questions: [
   { id: 'q1', type: 'mcq', question: 'What are both angles measured from?', options: ['The mirror surface', 'The normal', 'The reflected ray'], answer: 'B', explanation: 'The normal is perpendicular to the mirror surface.', citation_n: 1 },
   { id: 'q2', type: 'short', question: 'What is the angle of reflection if the angle of incidence is 30°?', answer: '30°', explanation: 'The two angles are equal.', citation_n: 1 },
 ] };
 const exampleAnswer = 'A light ray bounces back when it strikes a mirror. The **angle of incidence equals the angle of reflection**[1]. Both angles are measured from the normal, a line at right angles to the mirror. [1]\n\nFor example, an angle of incidence of $35^\\circ$ gives an angle of reflection of $35^\\circ$. [1]';
 const documents = [
-  { id: 'std10-en-science', textbook_name: 'Science', subject: 'science', standard: 10, medium: 'en', page_count: 251, official_url: citation.official_url },
+  { id: 'std10-en-science', textbook_name: 'Science', subject: 'science', standard: 10, medium: 'en', page_count: 251, official_url: officialUrl },
   { id: 'std10-gu-science', textbook_name: 'વિજ્ઞાન', subject: 'science', standard: 10, medium: 'gu', page_count: 249 },
   { id: 'std11-en-physics-p1', textbook_name: 'Physics, Part 1', subject: 'physics', standard: 11, medium: 'en', page_count: 190 },
   { id: 'std9-en-maths', textbook_name: 'Mathematics', subject: 'maths', standard: 9, medium: 'en', page_count: 225 },
@@ -33,11 +34,11 @@ const encode = (data) => Buffer.from(JSON.stringify(data)).toString('base64url')
 const time = Math.floor(Date.now() / 1000);
 const token = encode({ alg: 'none', typ: 'JWT' }) + '.' + encode({ sub: user.id, exp: time + 86400, iat: time, auth_time: time, email: user.email, firebase: { sign_in_provider: 'password' } }) + '.fixture';
 
-async function fixtures(context, role = 'customer') {
+async function fixtures(context, sourceUrl = null) {
   const requests = [];
   let attempts = 2;
   let created = 0;
-  let activeProfile = { ...user, role };
+  let activeProfile = { ...user };
   await context.route('https://identitytoolkit.googleapis.com/**', async route => {
     const pathname = new URL(route.request().url()).pathname;
     if (pathname.includes(':lookup')) return route.fulfill({ json: { users: [{ localId: user.id, email: user.email, emailVerified: true, displayName: user.name, providerUserInfo: [{ providerId: 'password', rawId: user.email, email: user.email }] }] } });
@@ -74,7 +75,7 @@ async function fixtures(context, role = 'customer') {
         quiz: 'Try two questions about the reflection of light.',
         check_answer: 'The two angles are equal. Use the normal, which is perpendicular to the mirror, as the reference line for both angles. [1]',
       }[body.mode];
-      const result = { citations: refusal ? [] : [citation], refused: refusal, session_title: { quiz: 'Reflection practice', check_answer: 'Checking reflection' }[body.mode] || 'Reflection of light', mode: body.mode,
+      const result = { citations: refusal ? [] : [{ ...citation, official_url: sourceUrl }], refused: refusal, session_title: { quiz: 'Reflection practice', check_answer: 'Checking reflection' }[body.mode] || 'Reflection of light', mode: body.mode,
         quiz: body.mode === 'quiz' ? quiz : null, verdict: body.mode === 'check_answer' ? 'partially_correct' : null };
       const events = body.mode === 'answer'
         ? ['data: ' + JSON.stringify({ event: 'token', data: { text } }), 'data: ' + JSON.stringify({ event: 'done', data: result })]
@@ -251,6 +252,7 @@ async function verifySidebar(page, theme, profile) {
 }
 
 async function verifyCitationWrap(page) {
+  assert(await page.locator('.answer-text .citation-group .katex').count(), 'Expected an inline formula with a citation');
   const split = await page.locator('.answer-text').first().evaluate(answer => {
     const markers = [...answer.querySelectorAll('a[href^="#source-"]')];
     const previousWidth = answer.style.maxWidth;
@@ -269,7 +271,8 @@ async function verifyCitationWrap(page) {
         const range = document.createRange();
         range.setStart(node, text.search(/\S+$/));
         range.setEnd(node, text.length);
-        const word = [...range.getClientRects()].at(-1);
+        const formula = marker.closest('.citation-group')?.querySelector('.katex');
+        const word = formula?.getBoundingClientRect() || [...range.getClientRects()].at(-1);
         const link = marker.getBoundingClientRect();
         if (word && (word.bottom <= link.top || link.bottom <= word.top)) {
           answer.style.maxWidth = previousWidth;
@@ -317,10 +320,18 @@ async function verifyViewport(browser, theme, profile) {
   assert.equal(await page.getByRole('combobox').count(), 0);
   await ask(page, 'Answer', 'What does the law of reflection say?');
   await page.locator('section.answer-sources').waitFor();
-  assert.match(await page.getByRole('link', { name: 'Open page 112 of Science' }).getAttribute('href'), /#page=112$/);
-  await page.locator('.answer-text').getByRole('link', { name: '[1]', exact: true }).first().click();
-  assert.match(new URL(page.url()).hash, /^#source-/);
+  assert.equal(await page.getByRole('link', { name: 'Open page 112 of Science' }).count(), 0);
+  const marker = page.locator('.answer-text').getByRole('link', { name: '[1]', exact: true }).first();
+  assert.match(await marker.getAttribute('href'), /^#source-/);
+  await marker.focus();
+  if (isPhone) await marker.tap();
+  else await marker.press('Enter');
+  await checkExcerpt(page, marker);
+  const sourceButton = page.getByRole('button', { name: 'Read excerpt', exact: true });
+  await sourceButton.click();
+  await checkExcerpt(page, sourceButton);
   await page.locator('.katex').first().waitFor();
+  await page.evaluate(() => document.fonts.ready);
   await verifyCitationWrap(page);
   await capture(page, profile.name === 'desktop' ? 'chat-citations' : 'chat', theme, profile);
   await verifySidebar(page, theme, profile);
@@ -380,7 +391,7 @@ async function verifyViewport(browser, theme, profile) {
   await capture(page, 'library', theme, profile);
   await page.getByLabel('Subject', { exact: true }).selectOption('physics');
   assert.equal(await page.locator('.library-row').count(), 1);
-  await page.getByRole('link', { name: 'Settings' }).click();
+  await navigate(page, 'Settings');
   await page.getByRole('heading', { name: 'Settings', exact: true }).waitFor();
   await capture(page, 'settings', theme, profile);
   await page.getByRole('button', { name: 'Edit profile' }).click();
@@ -403,6 +414,44 @@ async function verifyViewport(browser, theme, profile) {
   assert.deepEqual(errors, []);
   await context.close();
   console.log('Verified and captured ' + profile.name + ' ' + theme + ' (' + profile.width + '×' + profile.height + ').');
+}
+
+async function checkExcerpt(page, opener) {
+  const drawer = page.getByRole('dialog', { name: 'Science', exact: true });
+  await drawer.getByText(citation.snippet, { exact: true }).waitFor();
+  assert.equal(await drawer.getByRole('link', { name: 'Open page 112' }).count(), 0);
+  assert.equal(await drawer.evaluate(node => node.scrollWidth <= node.clientWidth + 1), true);
+  await page.keyboard.press('Escape');
+  await drawer.waitFor({ state: 'hidden' });
+  assert.equal(await active(opener), true);
+}
+
+async function verifyExcerpt(browser, theme) {
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+    permissions: ['clipboard-read', 'clipboard-write'],
+  });
+  await context.addInitScript(theme => localStorage.setItem('study-tutor-theme', theme), theme);
+  await fixtures(context, officialUrl);
+  const page = await context.newPage();
+  await page.goto(origin + '/login', { waitUntil: 'domcontentloaded' });
+  await signIn(page);
+  await ask(page, 'Answer', 'What does the law of reflection say?');
+  const excerpt = page.getByRole('button', { name: 'Read excerpt', exact: true });
+  await excerpt.click();
+  const drawer = page.getByRole('dialog', { name: 'Science' });
+  await drawer.getByText(citation.snippet, { exact: true }).waitFor();
+  assert.equal(await drawer.getByRole('link', { name: 'Open page 112' }).getAttribute('href'), officialUrl + '#page=112');
+  await drawer.getByRole('button', { name: 'Copy excerpt' }).click();
+  await drawer.getByText('Excerpt copied.').waitFor();
+  assert.equal(await page.evaluate(() => navigator.clipboard.readText()), citation.snippet);
+  await page.keyboard.press('Escape');
+  await drawer.waitFor({ state: 'hidden' });
+  assert.equal(await active(excerpt), true);
+  await context.close();
+  console.log('Verified the citation excerpt in ' + theme + '.');
 }
 
 async function verifyDevMock(browser, theme) {
@@ -445,6 +494,7 @@ async function verifyDevMock(browser, theme) {
     for (const profile of profiles) {
       for (const theme of ['light', 'dark']) await verifyViewport(browser, theme, profile);
     }
+    for (const theme of ['light', 'dark']) await verifyExcerpt(browser, theme);
   } finally {
     await browser.close();
   }

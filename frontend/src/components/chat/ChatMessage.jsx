@@ -11,26 +11,48 @@ const verdicts = {
   incorrect: 'Incorrect',
 };
 
+function appendReference(children, marker, target) {
+  const reference = [
+    { type: 'text', value: marker[1] ? '\u00a0' : '\u2060' },
+    {
+      type: 'link', url: target, data: { hProperties: { 'aria-haspopup': 'dialog' } },
+      children: [{ type: 'text', value: marker[2] }],
+    },
+  ];
+  const last = children.at(-1);
+  const punctuation = last?.type === 'text' && /^\p{P}+$/u.test(last.value);
+  const inline = punctuation ? children.at(-2) : last;
+  if (inline?.type === 'inlineMath') {
+    const group = children.splice(punctuation ? -2 : -1);
+    children.push({
+      type: 'citationGroup',
+      data: { hName: 'span', hProperties: { className: ['citation-group'] } },
+      children: [...group, ...reference],
+    });
+  } else {
+    children.push(...reference);
+  }
+}
+
 function remarkCitationLinks({ links }) {
   function addLinks(node) {
     if (!node.children || node.type === 'link' || node.type === 'linkReference') return;
-    node.children = node.children.flatMap((child) => {
+    const children = [];
+    for (const child of node.children) {
       if (child.type !== 'text') {
         addLinks(child);
-        return [child];
+        children.push(child);
+        continue;
       }
-      return child.value.split(/(\s*\[\d+\])/).filter(Boolean).flatMap((value) => {
+
+      for (const value of child.value.split(/(\s*\[\d+\])/).filter(Boolean)) {
         const marker = /^(\s*)(\[\d+\])$/.exec(value);
         const target = marker && links.get(marker[2]);
-        if (!target) return [{ type: 'text', value }];
-
-        // Keep the source number with the preceding word, even across inline formatting.
-        return [
-          { type: 'text', value: marker[1] ? '\u00a0' : '\u2060' },
-          { type: 'link', url: target, children: [{ type: 'text', value: marker[2] }] },
-        ];
-      });
-    });
+        if (target) appendReference(children, marker, target);
+        else children.push({ type: 'text', value });
+      }
+    }
+    node.children = children;
   }
   return addLinks;
 }
@@ -65,8 +87,17 @@ export default function ChatMessage({ message, sessionId, onCitationClick }) {
     .replace(/\\\(([\s\S]+?)\\\)/g, (_match, math) => '$' + math + '$')
     .replace(/\\\[([\s\S]+?)\\\]/g, (_match, math) => '\n\n$$\n' + math.trim() + '\n$$\n\n');
 
+  function openReference(event) {
+    const href = event.target.closest?.('a')?.getAttribute('href');
+    if (!onCitationClick || !href?.startsWith('#source-') || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const citation = citations.find(({ target }) => '#' + target === href);
+    if (!citation) return;
+    event.preventDefault();
+    onCitationClick(citation);
+  }
+
   return (
-    <article className="chat-answer">
+    <article className="chat-answer" onClick={openReference}>
       <div className="answer-heading">
         <h2>{label}</h2>
         {verdicts[message.verdict] && <span className="verdict">{verdicts[message.verdict]}</span>}
@@ -95,7 +126,7 @@ export default function ChatMessage({ message, sessionId, onCitationClick }) {
                   <span className="footnote-number" aria-hidden="true">{citation.n}.</span>
                   <span lang={languageOf(label)}>{label}</span>
                   {onCitationClick && (
-                    <button type="button" className="text-link" onClick={() => onCitationClick(citation)}>Read excerpt</button>
+                    <button type="button" className="text-link" aria-haspopup="dialog" onClick={() => onCitationClick(citation)}>Read excerpt</button>
                   )}
                   {url && (
                     <a className="text-link" href={url} target="_blank" rel="noreferrer"
