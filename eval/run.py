@@ -4,6 +4,7 @@ Runs eval/golden.jsonl (and optional eval/modes.jsonl in Phase 4) directly throu
 the LangGraph RAG agent, measures retrieval recall@5, LLM-judged faithfulness
 (gpt-oss-20b), citation accuracy, refusal accuracy, p50/p95 latency, and LLM calls
 per question, and writes eval/results/<name>.json.
+The harness uses Modal-first helpers to match the published baselines.
 """
 
 from __future__ import annotations
@@ -898,6 +899,7 @@ async def evaluate(args: argparse.Namespace) -> None:
     modes_path = Path(args.modes_dataset).resolve()
     gujlish_path = Path(getattr(args, "gujlish_dataset", str(EVAL_DIR / "gujlish.jsonl"))).resolve()
     gujlish_todo_path = Path(getattr(args, "gujlish_todo", str(EVAL_DIR / "gujlish_todo.md"))).resolve()
+    os.environ["HELPER_LLM_PRIMARY"] = "modal"
     target_backend = _configure_backend(Path(getattr(args, "backend_dir", str(BACKEND_DIR))))
     print(f"Target backend: {target_backend}", flush=True)
 

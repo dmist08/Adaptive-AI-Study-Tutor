@@ -3,6 +3,7 @@
 prompts
 **/__pycache__
 **/.env
+**/.env.*
 backend/.venv
 backend/seed_data
 backend/models

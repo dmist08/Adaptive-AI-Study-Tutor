@@ -4,8 +4,8 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 from contextlib import asynccontextmanager
 import logging
-import os
 import asyncio
+from pathlib import Path
 from .database import init_db, pool
 from .config import settings
 
@@ -24,9 +24,8 @@ logger = logging.getLogger(__name__)
 
 
 async def warmup_retrieval_models():
-    """Load the embedding model in the background so the first question doesn't wait for it."""
+    """Load the embedding model before serving requests."""
     try:
-        await asyncio.sleep(2)
         from .retrieval.embeddings import embed
         await asyncio.to_thread(embed, ["warmup"], "query: ")
         logger.info("Embedding model loaded.")
@@ -39,11 +38,10 @@ async def lifespan(app: FastAPI):
     """Application startup and shutdown lifecycle."""
     logger.info("Starting up Adaptive AI Study Tutor backend")
 
+    # Keep ONNX initialization separate from database and request client startup.
+    await warmup_retrieval_models()
     init_db()
     await pool.open()
-
-    # Warm up retrieval models so first query executes in milliseconds
-    asyncio.create_task(warmup_retrieval_models())
 
     yield
     await pool.close()
@@ -81,22 +79,24 @@ async def health_check():
 
 # Serve frontend SPA static files if dist directory exists (e.g. in Docker / production)
 frontend_dist_dirs = [
-    os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "frontend", "dist"),
-    os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "dist"),
+    Path(__file__).resolve().parents[2] / "frontend" / "dist",
+    Path(__file__).resolve().parents[1] / "dist",
 ]
 
-dist_path = next((d for d in frontend_dist_dirs if os.path.exists(d)), None)
+dist_path = next((d.resolve() for d in frontend_dist_dirs if (d / "index.html").is_file()), None)
 
 if dist_path:
-    assets_path = os.path.join(dist_path, "assets")
-    if os.path.exists(assets_path):
+    assets_path = dist_path / "assets"
+    if assets_path.is_dir():
         app.mount("/assets", StaticFiles(directory=assets_path), name="assets")
 
     @app.get("/{full_path:path}")
     async def serve_frontend(full_path: str):
-        if full_path.startswith("api/"):
+        if full_path == "api" or full_path.startswith("api/"):
             raise HTTPException(status_code=404, detail="API endpoint not found")
-        file_path = os.path.join(dist_path, full_path)
-        if os.path.exists(file_path) and os.path.isfile(file_path):
+        file_path = (dist_path / full_path).resolve()
+        if not file_path.is_relative_to(dist_path):
+            raise HTTPException(status_code=404)
+        if file_path.is_file():
             return FileResponse(file_path)
-        return FileResponse(os.path.join(dist_path, "index.html"))
+        return FileResponse(dist_path / "index.html")

@@ -5,6 +5,7 @@ services:
     plan: free
     region: singapore
     dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
     envVars:
       - key: GROQ_API_KEY
         sync: false
@@ -12,6 +13,16 @@ services:
         value: openai/gpt-oss-120b
       - key: GROQ_FAST_MODEL
         value: openai/gpt-oss-20b
+      - key: HELPER_LLM_PRIMARY
+        value: modal
+      - key: MODAL_LLM_URL
+        sync: false
+      - key: MODAL_LLM_API_KEY
+        sync: false
+      - key: MODAL_LLM_MODEL
+        value: openai/gpt-oss-20b
+      - key: MODAL_LLM_FOR_ANSWERS
+        value: "1"
       - key: FIREBASE_PROJECT_ID
         sync: false
       - key: DATABASE_URL
@@ -19,8 +30,22 @@ services:
       # Comma-separated explicit origins (the Render URL); never *
       - key: CORS_ORIGINS
         sync: false
+      - key: HOST
+        value: 0.0.0.0
       - key: PORT
-        value: 8000
+        value: "8000"
+      - key: DAILY_MESSAGE_LIMIT
+        value: "50"
+      - key: EMBED_MODEL_DIR
+        value: ./models/multilingual-e5-small
+      - key: TOP_K_VECTOR
+        value: "10"
+      - key: TOP_K_TEXT
+        value: "10"
+      - key: CHUNK_SIZE
+        value: "400"
+      - key: CHUNK_OVERLAP
+        value: "50"
       # Firebase web config: Render passes env vars to the Docker build as build args (see Dockerfile ARGs)
       - key: VITE_FIREBASE_API_KEY
         sync: false

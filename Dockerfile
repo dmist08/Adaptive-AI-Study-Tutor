@@ -36,7 +36,7 @@ RUN mkdir -p /app/backend/models/multilingual-e5-small \
 # Copy backend code
 COPY backend/ /app/backend/
 
-# Copy compiled frontend from Stage 1 into backend static directory
+# Copy the compiled frontend beside backend/ for FastAPI to serve.
 COPY --from=frontend-builder /app/frontend/dist /app/frontend/dist
 
 # Set working directory to backend
@@ -51,4 +51,4 @@ ENV MKL_NUM_THREADS=1
 EXPOSE 8000
 
 # Start Uvicorn single-worker server on assigned Render PORT
-CMD ["sh", "-c", "uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000} --workers 1"]
+CMD ["sh", "-c", "exec uvicorn app.main:app --host ${HOST:-0.0.0.0} --port ${PORT:-8000} --workers 1 --loop asyncio"]

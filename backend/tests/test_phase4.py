@@ -504,15 +504,28 @@ async def test_grade_documents_passes_full_chunk_past_700_chars(monkeypatch):
     assert tail_fact in captured_prompts[0]
 
 
-def test_structured_llm_sets_low_reasoning_effort_while_answer_llm_keeps_default(monkeypatch):
+def test_helper_llm_primary_defaults_to_modal(monkeypatch):
+    from app.config import Settings
+
+    monkeypatch.delenv("HELPER_LLM_PRIMARY", raising=False)
+    assert Settings(_env_file=None).HELPER_LLM_PRIMARY == "modal"
+
+
+@pytest.mark.parametrize("provider,primary_type", [("groq", "ChatGroq"), ("modal", "ChatOpenAI")])
+def test_helper_primary_order_and_low_reasoning_effort(monkeypatch, provider, primary_type):
     from app.chains.llm import get_llm, get_structured_llm
     from app.config import settings
 
     monkeypatch.setattr(settings, "GROQ_API_KEY", "test-groq-key")
     monkeypatch.setattr(settings, "MODAL_LLM_URL", "https://modal.example/v1")
     monkeypatch.setattr(settings, "MODAL_LLM_API_KEY", "test-modal-key")
+    monkeypatch.setattr(settings, "HELPER_LLM_PRIMARY", provider)
 
     helper_llm = get_structured_llm(temperature=0.0)
+    assert type(helper_llm.runnable).__name__ == primary_type
+    assert {type(model).__name__ for model in [helper_llm.runnable, *helper_llm.fallbacks]} == {
+        "ChatGroq", "ChatOpenAI",
+    }
     assert helper_llm.runnable.reasoning_effort == "low"
     assert helper_llm.fallbacks[0].reasoning_effort == "low"
 
@@ -524,6 +537,44 @@ def test_structured_llm_sets_low_reasoning_effort_while_answer_llm_keeps_default
     modal_answer_llm = get_llm(temperature=0.2, streaming=False)
     assert modal_answer_llm.runnable.reasoning_effort is None
     assert modal_answer_llm.fallbacks[0].reasoning_effort is None
+
+    monkeypatch.setattr(settings, "MODAL_LLM_URL", "")
+    assert type(get_structured_llm()).__name__ == "ChatGroq"
+
+
+@pytest.mark.parametrize("primary,fallback", [("modal", "groq"), ("groq", "modal")])
+def test_structured_helper_falls_back_with_the_same_schema(monkeypatch, primary, fallback):
+    from langchain_core.runnables import RunnableLambda
+    from langchain_groq import ChatGroq
+    from langchain_openai import ChatOpenAI
+
+    from app.chains.llm import get_structured_llm
+    from app.config import settings
+
+    monkeypatch.setattr(settings, "GROQ_API_KEY", "test-groq-key")
+    monkeypatch.setattr(settings, "MODAL_LLM_URL", "https://modal.example/v1")
+    monkeypatch.setattr(settings, "MODAL_LLM_API_KEY", "test-modal-key")
+    monkeypatch.setattr(settings, "HELPER_LLM_PRIMARY", primary)
+    calls = []
+
+    def bind(provider):
+        def with_schema(_model, schema, **_kwargs):
+            assert schema is QuizOutput
+
+            def invoke(_input):
+                calls.append(provider)
+                if provider == primary:
+                    raise RuntimeError("test provider unavailable")
+                return provider
+
+            return RunnableLambda(invoke)
+
+        return with_schema
+
+    monkeypatch.setattr(ChatGroq, "with_structured_output", bind("groq"))
+    monkeypatch.setattr(ChatOpenAI, "with_structured_output", bind("modal"))
+    assert get_structured_llm().with_structured_output(QuizOutput).invoke("test") == fallback
+    assert calls == [primary, fallback]
 
 
 @pytest.mark.asyncio

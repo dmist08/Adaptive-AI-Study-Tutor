@@ -1,4 +1,4 @@
-from typing import List
+from typing import List, Literal
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -9,6 +9,7 @@ class Settings(BaseSettings):
     GROQ_API_KEY: str = ""
     GROQ_MODEL: str = "openai/gpt-oss-120b"
     GROQ_FAST_MODEL: str = "openai/gpt-oss-20b"
+    HELPER_LLM_PRIMARY: Literal["groq", "modal"] = "modal"
     MODAL_LLM_URL: str = ""
     MODAL_LLM_API_KEY: str = ""
     MODAL_LLM_MODEL: str = "openai/gpt-oss-20b"

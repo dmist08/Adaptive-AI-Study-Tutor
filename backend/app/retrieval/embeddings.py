@@ -5,9 +5,12 @@ Tokenised with sentencepiece: the `tokenizers` library holds ~250 MB for this 25
 sentencepiece ~35 MB (Render's free tier has 512 MB in total).
 """
 
+from threading import Lock
+
 import numpy as np
 import onnxruntime as ort
 import sentencepiece as spm
+
 from ..config import settings
 
 MAX_TOKENS = 512  # e5's position limit
@@ -15,22 +18,30 @@ BOS, PAD, EOS, UNK = 0, 1, 2, 3  # XLM-R special ids
 
 _session = None
 _sp = None
+_model_lock = Lock()
 
 
 def _get_sp() -> spm.SentencePieceProcessor:
     global _sp
-    if _sp is None:
-        _sp = spm.SentencePieceProcessor(model_file=f"{settings.EMBED_MODEL_DIR}/sentencepiece.bpe.model")
-    return _sp
+    with _model_lock:
+        if _sp is None:
+            _sp = spm.SentencePieceProcessor(model_file=f"{settings.EMBED_MODEL_DIR}/sentencepiece.bpe.model")
+        return _sp
 
 
 def _get_session() -> ort.InferenceSession:
     global _session
-    if _session is None:
-        _session = ort.InferenceSession(
-            f"{settings.EMBED_MODEL_DIR}/model_quantized.onnx", providers=["CPUExecutionProvider"]
-        )
-    return _session
+    with _model_lock:
+        if _session is None:
+            # Match the production worker's CPU budget.
+            options = ort.SessionOptions()
+            options.intra_op_num_threads = 1
+            _session = ort.InferenceSession(
+                f"{settings.EMBED_MODEL_DIR}/model_quantized.onnx",
+                sess_options=options,
+                providers=["CPUExecutionProvider"],
+            )
+        return _session
 
 
 def _piece_ids(text: str) -> list[int]:
