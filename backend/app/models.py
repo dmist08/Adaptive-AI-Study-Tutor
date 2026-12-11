@@ -99,6 +99,9 @@ class ChatMessage(BaseModel):
     citations: Optional[List[Dict[str, Any]]] = None
     refused: bool = False
     created_at: str
+    mode: Optional[str] = None
+    quiz: Optional[Dict[str, Any]] = None
+    verdict: Optional[str] = None
 
 
 class SessionResponse(BaseModel):

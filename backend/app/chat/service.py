@@ -149,6 +149,7 @@ async def process_chat(
     await add_message(
         db, session_id, "assistant", generation,
         citations=citations, refused=refused,
+        extra={"mode": resolved_mode, "quiz": quiz, "verdict": verdict},
     )
 
     # 6. Stream the response via SSE

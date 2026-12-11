@@ -61,7 +61,9 @@ async def get_session_history(db: AsyncConnection, session_id: str, user_id: str
     messages = []
     for r in rows:
         citations = json.loads(r["citations_json"]) if r["citations_json"] else None
+        extra = json.loads(r["extra_json"]) if r.get("extra_json") else {}
         messages.append(ChatMessage(
+            **extra,
             id=r["id"],
             role=r["role"],
             content=r["content"],
@@ -73,12 +75,13 @@ async def get_session_history(db: AsyncConnection, session_id: str, user_id: str
     return messages
 
 
-async def add_message(db: AsyncConnection, session_id: str, role: str, content: str, citations: list = None, refused: bool = False) -> str:
+async def add_message(db: AsyncConnection, session_id: str, role: str, content: str, citations: list = None, refused: bool = False, extra: dict = None) -> str:
     msg_id = str(uuid.uuid4())
     cit_json = json.dumps(citations) if citations else None
+    extra = {k: v for k, v in (extra or {}).items() if v is not None}
     await db.execute(
-        "INSERT INTO messages (id, session_id, role, content, citations_json, refused) VALUES (%s, %s, %s, %s, %s, %s)",
-        (msg_id, session_id, role, content, cit_json, refused)
+        "INSERT INTO messages (id, session_id, role, content, citations_json, refused, extra_json) VALUES (%s, %s, %s, %s, %s, %s, %s)",
+        (msg_id, session_id, role, content, cit_json, refused, json.dumps(extra) if extra else None)
     )
     await db.execute("UPDATE sessions SET updated_at = CURRENT_TIMESTAMP WHERE id = %s", (session_id,))
     await db.commit()

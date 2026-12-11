@@ -64,6 +64,8 @@ CREATE TABLE IF NOT EXISTS messages (
     refused BOOLEAN,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+-- mode, quiz and verdict of an assistant message, so a reloaded chat shows the quiz card again
+ALTER TABLE messages ADD COLUMN IF NOT EXISTS extra_json TEXT;
 
 CREATE TABLE IF NOT EXISTS quiz_attempts (
     id TEXT PRIMARY KEY,
