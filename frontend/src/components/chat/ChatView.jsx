@@ -1,218 +1,166 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useChat } from '../../contexts/ChatContext';
 import { useAuth } from '../../contexts/AuthContext';
 import { streamChat } from '../../api/chat';
 import { getSessionHistory } from '../../api/sessions';
 import ChatMessage from './ChatMessage';
 import ChatInput from './ChatInput';
-import RetrievalIndicator from './RetrievalIndicator';
-import RefusalMessage from './RefusalMessage';
-import PDFInspectorDrawer from '../pdf/PDFInspectorDrawer';
-import AmbientGradient from '../landing/AmbientGradient';
-import Icon from '../common/Icon';
+import ScopeSelector from './ScopeSelector';
+import './chat.css';
+
+const PDFInspectorDrawer = lazy(() => import('../pdf/PDFInspectorDrawer'));
 
 export default function ChatView() {
-  const { activeSession, ensureSession, removeSession, updateSessionTitle } = useChat();
+  const { activeSession, loading, newSession, updateSessionTitle } = useChat();
   const { isAdmin } = useAuth();
-  const [messages, setMessages] = useState([]);
-  const [isLoading, setIsLoading] = useState(false);
-  const [streamingContent, setStreamingContent] = useState('');
-  const [streamingCitations, setStreamingCitations] = useState([]);
-  const [selectedCitation, setSelectedCitation] = useState(null);
-  const messagesEndRef = useRef(null);
+  const [threads, setThreads] = useState({});
+  const [historyError, setHistoryError] = useState(null);
+  const [error, setError] = useState(null);
+  const [pending, setPending] = useState(false);
+  const [streaming, setStreaming] = useState(null);
+  const [scope, setScope] = useState({});
+  const [mode, setMode] = useState('answer');
+  const [selection, setSelection] = useState(null);
+  const scrollArea = useRef(null);
+  const follow = useRef(true);
+  const request = useRef(null);
 
-  const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  };
+  const sessionId = activeSession?.id;
+  const messages = threads[sessionId];
+  const isLoadingHistory = Boolean(sessionId && !messages && historyError !== sessionId);
+  const currentStream = streaming?.sessionId === sessionId ? streaming : null;
 
-  // Load history when active session changes
-  useEffect(() => {
-    if (activeSession?.id) {
-      getSessionHistory(activeSession.id)
-        .then((data) => setMessages(data || []))
-        .catch((err) => {
-          console.error('Failed to load session history:', err);
-          setMessages([]);
-        });
-    } else {
-      setMessages([]);
-    }
-  }, [activeSession?.id]);
+  useEffect(() => () => request.current?.abort(), []);
 
   useEffect(() => {
-    scrollToBottom();
-  }, [messages, streamingContent]);
+    if (!sessionId) return;
+    let active = true;
+    setHistoryError(null);
 
-  const handleDeleteCurrentSession = async () => {
-    if (activeSession?.id && removeSession) {
-      await removeSession(activeSession.id);
-    }
-  };
+    getSessionHistory(sessionId).then((history) => {
+      if (active) setThreads((previous) => previous[sessionId] ? previous : {
+        ...previous, [sessionId]: history || [],
+      });
+    }).catch(() => {
+      if (active) setHistoryError(sessionId);
+    });
 
-  const handleCitationClick = (citation) => {
-    if (isAdmin) {
-      setSelectedCitation(citation);
-    }
-  };
+    return () => { active = false; };
+  }, [sessionId]);
 
-  const handleSend = async (content) => {
-    if (!content.trim()) return;
+  useLayoutEffect(() => { follow.current = true; }, [sessionId]);
+  useLayoutEffect(() => {
+    const area = scrollArea.current;
+    if (area && follow.current) area.scrollTop = area.scrollHeight;
+  }, [sessionId, messages, currentStream]);
 
-    let session = activeSession;
-    if (!session && ensureSession) {
-      session = await ensureSession();
-    }
+  function append(id, message) {
+    setThreads((previous) => ({
+      ...previous,
+      [id]: [...(previous[id] || []), message],
+    }));
+  }
 
-    if (!session?.id) {
-      console.error('No active session available');
-      return;
-    }
-
-    const userMsg = { role: 'user', content };
-    setMessages((prev) => [...prev, userMsg]);
-    setIsLoading(true);
-    setStreamingContent('');
-    setStreamingCitations([]);
-
-    let currentStream = '';
+  async function send(content) {
+    if (request.current || loading || isLoadingHistory) return false;
+    const controller = new AbortController();
+    request.current = controller;
+    setPending(true);
+    setError(null);
+    follow.current = true;
+    let id = sessionId;
 
     try {
-      await streamChat(
-        session.id,
-        content,
-        // onToken
-        (text) => {
-          currentStream += text;
-          setStreamingContent(currentStream);
-        },
-        // onDone
-        ({ citations, refused, sessionTitle }) => {
-          if (sessionTitle && updateSessionTitle) {
-            updateSessionTitle(session.id, sessionTitle);
-          }
-          const assistantMsg = {
-            role: 'assistant',
-            content: currentStream,
-            citations: citations || [],
-            refused: refused || false,
-          };
-          setMessages((prev) => [...prev, assistantMsg]);
-          setStreamingContent('');
-          setStreamingCitations([]);
-          setIsLoading(false);
-        },
-        // onError
-        (error) => {
-          console.error('Chat stream error:', error);
-          setMessages((prev) => [
-            ...prev,
-            {
-              role: 'assistant',
-              content: 'An error occurred while generating a response. Please try again.',
-              citations: [],
-              refused: false,
-            },
-          ]);
-          setStreamingContent('');
-          setIsLoading(false);
+      if (!id) id = (await newSession())?.id;
+      if (controller.signal.aborted) return false;
+      if (!id) {
+        setError({ sessionId, text: 'Could not start a chat. Try again.' });
+        return false;
+      }
+      append(id, { role: 'user', content });
+      setStreaming({ sessionId: id, text: '' });
+
+      let text = '';
+      try {
+        const result = await streamChat({
+          session_id: id, content, mode, ...(Object.keys(scope).length ? { scope } : {}),
+        }, {
+          signal: controller.signal,
+          onToken(fragment) {
+            if (controller.signal.aborted) return;
+            text += fragment;
+            setStreaming({ sessionId: id, text });
+          },
+        });
+        if (controller.signal.aborted) return false;
+        append(id, {
+          role: 'assistant', content: text,
+          citations: result.citations, refused: result.refused, quiz: result.quiz,
+          verdict: result.verdict, mode: result.mode || mode,
+        });
+        updateSessionTitle(id, result.session_title);
+      } catch (failure) {
+        if (!controller.signal.aborted) {
+          console.error('Chat request failed:', failure);
+          setError({ sessionId: id, text: 'Could not get a reply. Try again.' });
         }
-      );
-    } catch (e) {
-      console.error('Chat error:', e);
-      setIsLoading(false);
+      }
+
+      return true;
+    } finally {
+      request.current = null;
+      if (!controller.signal.aborted) {
+        setStreaming(null);
+        setPending(false);
+      }
     }
-  };
+  }
+
+  const citation = selection?.sessionId === sessionId ? selection?.citation : null;
 
   return (
-    <div className="flex-1 flex flex-col h-full relative">
-      {/* Session header sub-bar */}
-      {activeSession?.id && (
-        <div className="flex items-center justify-between px-6 py-2.5 border-b border-outline-variant/30 bg-surface-container-lowest/60 text-xs text-on-surface-variant z-10">
-          <span className="font-medium text-on-surface flex items-center gap-2">
-            <Icon name="chat_bubble_outline" style={{ fontSize: '15px' }} className="text-primary" />
-            {activeSession.title || 'Current Research Session'}
-          </span>
-          <button
-            onClick={handleDeleteCurrentSession}
-            className="flex items-center gap-1.5 hover:text-error text-on-surface-variant/80 transition-colors px-2.5 py-1 rounded hover:bg-surface-container font-medium"
-            title="Delete this chat session"
-          >
-            <Icon name="delete" style={{ fontSize: '14px' }} />
-            <span>Delete Chat</span>
-          </button>
-        </div>
-      )}
-
-      {/* Chat messages area */}
-      <div className="flex-1 overflow-y-auto p-6 space-y-6 pb-32">
-        {messages.length === 0 && !isLoading && (
-          <div className="h-full flex items-center justify-center text-center relative">
-            <AmbientGradient />
-            <div className="relative z-10">
-              <div className="text-4xl font-display font-bold text-primary mb-4">
-                Adaptive AI Study Tutor
-              </div>
-              <p className="text-lg text-on-surface-variant max-w-md mx-auto">
-                Ask a question about your Gujarat State Board textbooks to start a research session.
-              </p>
-              <div className="flex gap-3 mt-6 justify-center">
-                <span className="px-3.5 py-1.5 rounded-full bg-primary/10 text-primary text-xs font-semibold border border-primary/20">
-                  Std 9-12
-                </span>
-                <span className="px-3.5 py-1.5 rounded-full bg-secondary/10 text-secondary text-xs font-semibold border border-secondary/20">
-                  Multiple Subjects
-                </span>
-                <span className="px-3.5 py-1.5 rounded-full bg-surface-container-highest text-on-surface-variant text-xs font-semibold border border-outline-variant">
-                  Page Citations
-                </span>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {messages.map((msg, i) => (
-          msg.refused ? (
-            <RefusalMessage key={i} message={msg} />
-          ) : (
-            <ChatMessage
-              key={i}
-              message={msg}
-              isAdmin={isAdmin}
-              onCitationClick={handleCitationClick}
-            />
-          )
-        ))}
-
-        {isLoading && streamingContent === '' && <RetrievalIndicator />}
-
-        {streamingContent && (
-          <ChatMessage
-            message={{ role: 'assistant', content: streamingContent }}
-            isStreaming={true}
-            isAdmin={isAdmin}
-            onCitationClick={handleCitationClick}
-          />
-        )}
-
-        <div ref={messagesEndRef} />
+    <section className="chat-page" aria-label="Chat">
+      <div className="chat-scope-bar">
+        <div className="reading-column"><ScopeSelector scope={scope} onChange={setScope} /></div>
       </div>
-
-      {/* Floating input bar */}
-      <div className="absolute bottom-0 left-0 w-full p-6 bg-gradient-to-t from-surface via-surface to-transparent pt-12">
-        <ChatInput onSend={handleSend} disabled={isLoading} />
-        <div className="text-center mt-2 text-xs text-on-surface-variant">
-          Adaptive AI Study Tutor uses AI. Verify critical information with your textbook. {isAdmin ? "Click a citation to see the textbook excerpt." : "Citations display source textbook and page."}
+      <div className="chat-scroll" ref={scrollArea} onScroll={(event) => {
+        const area = event.currentTarget;
+        follow.current = area.scrollHeight - area.scrollTop - area.clientHeight < 100;
+      }}>
+        <div className="reading-column chat-transcript">
+          {loading || isLoadingHistory ? <p className="meta" role="status">Loading chats…</p> : (
+            <>
+              {historyError === sessionId && <p className="notice" role="alert">Could not load earlier messages.</p>}
+              {!messages?.length && !currentStream && (
+                <div className="chat-empty">
+                  <h1>New chat</h1>
+                  <p className="muted">Ask about your textbooks, or choose Hint, Quiz or Check below.</p>
+                </div>
+              )}
+              {messages?.map((message, index) => (
+                <ChatMessage
+                  key={message.id || index} message={message} sessionId={sessionId}
+                  onCitationClick={isAdmin ? (source) => setSelection({ sessionId, citation: source }) : undefined}
+                />
+              ))}
+              {currentStream && (currentStream.text
+                ? <ChatMessage message={{ role: 'assistant', content: currentStream.text }} />
+                : <p className="meta" role="status">Looking in your textbooks…</p>)}
+              {error && error.sessionId === sessionId && <p className="notice" role="alert">{error.text}</p>}
+            </>
+          )}
         </div>
       </div>
-
-      {/* Slide-in PDF Inspector Drawer (Admin only) */}
-      {isAdmin && (
-        <PDFInspectorDrawer
-          isOpen={Boolean(selectedCitation)}
-          citation={selectedCitation}
-          onClose={() => setSelectedCitation(null)}
-        />
+      <div className="chat-input-bar">
+        <div className="reading-column">
+          <ChatInput mode={mode} onModeChange={setMode} onSend={send} disabled={pending || isLoadingHistory || loading} />
+        </div>
+      </div>
+      {citation && (
+        <Suspense fallback={null}>
+          <PDFInspectorDrawer isOpen citation={citation} onClose={() => setSelection(null)} />
+        </Suspense>
       )}
-    </div>
+    </section>
   );
 }

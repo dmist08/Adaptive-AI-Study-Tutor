@@ -1,80 +1,80 @@
 import React, { useState, useRef } from 'react';
-import Icon from '../common/Icon';
+import { ArrowUp } from 'lucide-react';
 import { sanitizePaste } from '../../utils/pasteSanitizer';
 
-export default function ChatInput({ onSend, disabled }) {
+const modes = [
+  { id: 'answer', label: 'Answer', placeholder: 'Ask a textbook question' },
+  { id: 'hint', label: 'Hint', placeholder: 'Ask for a hint' },
+  { id: 'quiz', label: 'Quiz', placeholder: 'Choose a topic for a quiz' },
+  { id: 'check_answer', label: 'Check', placeholder: 'Enter the question and your answer' },
+];
+
+export default function ChatInput({ onSend, disabled, mode, onModeChange }) {
   const [content, setContent] = useState('');
-  const textareaRef = useRef(null);
+  const textarea = useRef(null);
+  const form = useRef(null);
+  const placeholder = modes.find(({ id }) => id === mode).placeholder;
 
-  const handleInput = (e) => {
-    setContent(e.target.value);
-    if (textareaRef.current) {
-      textareaRef.current.style.height = 'auto';
-      textareaRef.current.style.height = `${Math.min(textareaRef.current.scrollHeight, 200)}px`;
+  function resize() {
+    const input = textarea.current;
+    if (!input) return;
+    input.style.height = 'auto';
+    input.style.height = Math.min(input.scrollHeight, 160) + 'px';
+  }
+
+  function handlePaste(event) {
+    const pasted = event.clipboardData.getData('text/plain');
+    const cleaned = sanitizePaste(pasted);
+    if (cleaned === pasted.trim()) return;
+    event.preventDefault();
+    const input = event.currentTarget;
+    input.setRangeText(cleaned, input.selectionStart, input.selectionEnd, 'end');
+    setContent(input.value);
+    resize();
+  }
+
+  async function submit(event) {
+    event.preventDefault();
+    if (disabled || !content.trim()) return;
+    const draft = content;
+    if (await onSend(draft.trim())) {
+      setContent((current) => current === draft ? '' : current);
+      requestAnimationFrame(resize);
     }
-  };
-
-  const handlePaste = (e) => {
-    e.preventDefault();
-    const pastedText = e.clipboardData.getData('text/plain');
-    const sanitized = sanitizePaste(pastedText);
-    
-    // Insert sanitized text at cursor position
-    const textarea = textareaRef.current;
-    const start = textarea.selectionStart;
-    const end = textarea.selectionEnd;
-    const newContent = content.slice(0, start) + sanitized + content.slice(end);
-    setContent(newContent);
-    
-    // Auto-resize after paste
-    requestAnimationFrame(() => {
-      if (textareaRef.current) {
-        textareaRef.current.style.height = 'auto';
-        textareaRef.current.style.height = `${Math.min(textareaRef.current.scrollHeight, 200)}px`;
-      }
-    });
-  };
-
-  const handleKeyDown = (e) => {
-    if (e.key === 'Enter' && !e.shiftKey) {
-      e.preventDefault();
-      handleSubmit();
-    }
-  };
-
-  const handleSubmit = () => {
-    if (content.trim() && !disabled) {
-      onSend(content);
-      setContent('');
-      if (textareaRef.current) {
-        textareaRef.current.style.height = 'auto';
-      }
-    }
-  };
+  }
 
   return (
-    <div className="w-full">
-      <div className="relative flex items-end bg-surface-container-lowest rounded-3xl border border-outline-variant shadow-[0_4px_12px_rgba(0,0,0,0.04)] p-2 transition-shadow focus-within:shadow-[0_8px_24px_rgba(0,0,0,0.08)] focus-within:border-primary/30">
-        <textarea
-          ref={textareaRef}
-          value={content}
-          onChange={handleInput}
-          onKeyDown={handleKeyDown}
-          onPaste={handlePaste}
-          placeholder="Ask a question about your textbooks..."
-          className="flex-1 max-h-[200px] bg-transparent border-none focus:outline-none resize-none py-3 px-4 text-base text-on-surface placeholder:text-on-surface-variant/60"
-          rows={1}
-          disabled={disabled}
-        />
-        
-        <button 
-          onClick={handleSubmit}
-          disabled={disabled || !content.trim()}
-          className="p-3 bg-primary text-on-primary rounded-full flex-shrink-0 disabled:opacity-50 disabled:bg-surface-container disabled:text-on-surface-variant transition-all ml-2 hover:scale-105 active:scale-95"
-        >
-          <Icon name="arrow_upward" />
+    <form ref={form} className="chat-composer" onSubmit={submit}>
+      <label htmlFor="chat-message" className="sr-only">{placeholder}</label>
+      <textarea
+        ref={textarea}
+        id="chat-message"
+        rows={1}
+        value={content}
+        placeholder={placeholder}
+        onChange={(event) => { setContent(event.target.value); resize(); }}
+        onPaste={handlePaste}
+        onKeyDown={(event) => {
+          if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing && event.keyCode !== 229) {
+            event.preventDefault();
+            form.current.requestSubmit();
+          }
+        }}
+      />
+      <div className="composer-actions">
+        <fieldset className="mode-switch">
+          <legend className="sr-only">Tutor mode</legend>
+          {modes.map(({ id, label }) => (
+            <label key={id}>
+              <input type="radio" name="tutor-mode" value={id} checked={mode === id} onChange={() => onModeChange(id)} />
+              <span>{label}</span>
+            </label>
+          ))}
+        </fieldset>
+        <button type="submit" className="button button-primary send-button" disabled={disabled || !content.trim()}>
+          Send <ArrowUp size={17} aria-hidden="true" />
         </button>
       </div>
-    </div>
+    </form>
   );
 }

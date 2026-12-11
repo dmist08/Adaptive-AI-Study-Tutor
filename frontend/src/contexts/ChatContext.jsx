@@ -1,6 +1,7 @@
-import React, { createContext, useContext, useState, useCallback, useEffect } from 'react';
+import React, { createContext, useContext, useState, useCallback, useEffect, useRef } from 'react';
 import { useAuth } from './AuthContext';
 import * as sessionsApi from '../api/sessions';
+import { getWeakTopics } from '../api/tutor';
 
 const ChatContext = createContext(null);
 
@@ -8,130 +9,83 @@ export function ChatProvider({ children }) {
   const { user } = useAuth();
   const [sessions, setSessions] = useState([]);
   const [activeSession, setActiveSession] = useState(null);
-  const [loading, setLoading] = useState(false);
-
+  const [loading, setLoading] = useState(true);
+  const [historyError, setHistoryError] = useState(false);
+  const [weakTopics, setWeakTopics] = useState([]);
+  const pendingSession = useRef(null);
   const userId = user?.id || user?.firebaseUid;
 
-  const loadSessions = useCallback(async () => {
-    if (!userId) return [];
-    setLoading(true);
+  const refreshWeakTopics = useCallback(async () => {
     try {
-      const data = await sessionsApi.getSessions();
-      const sessionList = data || [];
-      setSessions(sessionList);
-      if (sessionList.length > 0) {
-        setActiveSession((prev) => {
-          if (prev && sessionList.some(s => s.id === prev.id)) {
-            const found = sessionList.find(s => s.id === prev.id);
-            return found || prev;
-          }
-          return sessionList[0];
-        });
-      }
-      return sessionList;
-    } catch (e) {
-      console.error('Failed to load sessions:', e);
-      return [];
-    } finally {
-      setLoading(false);
+      setWeakTopics(await getWeakTopics());
+    } catch (error) {
+      // Older backends have no progress endpoint.
+      if (error.response?.status !== 404) console.warn('Could not load weak topics:', error);
     }
-  }, [userId]);
-
-  const updateSessionTitle = useCallback((sessionId, newTitle) => {
-    if (!sessionId || !newTitle) return;
-    setSessions((prev) =>
-      prev.map((s) => (s.id === sessionId ? { ...s, title: newTitle } : s))
-    );
-    setActiveSession((prev) =>
-      prev && prev.id === sessionId ? { ...prev, title: newTitle } : prev
-    );
   }, []);
 
-  const newSession = useCallback(async () => {
-    if (!userId) return null;
-    try {
-      const data = await sessionsApi.createSession('New Research');
-      setSessions((prev) => [data, ...prev]);
-      setActiveSession(data);
-      return data;
-    } catch (e) {
-      console.error('Failed to create session:', e);
-      return null;
+  useEffect(() => {
+    if (!userId) return;
+    let active = true;
+    sessionsApi.getSessions()
+      .then((list) => {
+        if (!active) return;
+        setSessions(list || []);
+        setActiveSession(list?.[0] || null);
+      })
+      .catch(() => { if (active) setHistoryError(true); })
+      .finally(() => { if (active) setLoading(false); });
+    refreshWeakTopics();
+    return () => { active = false; };
+  }, [userId, refreshWeakTopics]);
+
+  const updateSessionTitle = useCallback((sessionId, title) => {
+    const updated = { updated_at: new Date().toISOString(), ...(title ? { title } : {}) };
+    setSessions((previous) => {
+      const match = previous.find((session) => session.id === sessionId);
+      return match ? [{ ...match, ...updated }, ...previous.filter((session) => session.id !== sessionId)] : previous;
+    });
+    setActiveSession((previous) => previous?.id === sessionId ? { ...previous, ...updated } : previous);
+  }, []);
+
+  const newSession = useCallback(() => {
+    if (!userId) return Promise.resolve(null);
+    if (!pendingSession.current) {
+      // The chat service uses this legacy title to detect an untitled session.
+      pendingSession.current = sessionsApi.createSession('New Research')
+        .then((session) => {
+          setSessions((previous) => [session, ...previous]);
+          setActiveSession(session);
+          return session;
+        })
+        .catch((error) => {
+          console.error('Could not start a chat:', error);
+          return null;
+        })
+        .finally(() => { pendingSession.current = null; });
     }
+    return pendingSession.current;
   }, [userId]);
 
-  const removeSession = useCallback(async (sessionId) => {
-    if (!userId || !sessionId) return;
-    try {
-      await sessionsApi.deleteSession(sessionId);
-      setSessions((prev) => {
-        const remaining = prev.filter((s) => s.id !== sessionId);
-        if (activeSession?.id === sessionId) {
-          if (remaining.length > 0) {
-            setActiveSession(remaining[0]);
-          } else {
-            setActiveSession(null);
-            newSession();
-          }
-        }
-        return remaining;
-      });
-    } catch (e) {
-      console.error('Failed to delete session:', e);
-    }
-  }, [userId, activeSession?.id, newSession]);
-
-  // Guarantee an active session exists
-  const ensureSession = useCallback(async () => {
-    if (activeSession) return activeSession;
-    const list = await loadSessions();
-    if (list.length > 0) {
-      setActiveSession(list[0]);
-      return list[0];
-    }
-    const created = await newSession();
-    return created;
-  }, [activeSession, loadSessions, newSession]);
-
-  // Load sessions when user changes/logs in
-  useEffect(() => {
-    if (userId) {
-      const init = async () => {
-        const list = await loadSessions();
-        if (!list || list.length === 0) {
-          await newSession();
-        }
-      };
-      init();
-    } else {
-      setSessions([]);
-      setActiveSession(null);
-    }
-  }, [userId, loadSessions, newSession]);
+  const removeSession = async (sessionId) => {
+    await sessionsApi.deleteSession(sessionId);
+    const remaining = sessions.filter((session) => session.id !== sessionId);
+    setSessions((previous) => previous.filter((session) => session.id !== sessionId));
+    setActiveSession((previous) => previous?.id === sessionId ? remaining[0] || null : previous);
+  };
 
   return (
-    <ChatContext.Provider
-      value={{
-        sessions,
-        activeSession,
-        setActiveSession,
-        loadSessions,
-        newSession,
-        removeSession,
-        ensureSession,
-        updateSessionTitle,
-        loading,
-      }}
-    >
+    <ChatContext.Provider value={{
+      sessions, activeSession, setActiveSession, newSession, removeSession, updateSessionTitle,
+      loading, historyError, weakTopics, refreshWeakTopics,
+    }}>
       {children}
     </ChatContext.Provider>
   );
 }
 
-export const useChat = () => {
+export function useChat() {
   const context = useContext(ChatContext);
-  if (!context) {
-    throw new Error('useChat must be used within a ChatProvider');
-  }
+  if (!context) throw new Error('useChat must be used within a ChatProvider');
   return context;
-};
+}

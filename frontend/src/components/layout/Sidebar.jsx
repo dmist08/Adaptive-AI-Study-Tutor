@@ -29,7 +29,7 @@ const navItems = [
 
 export default function Sidebar({ onClose }) {
   const navigate = useNavigate();
-  const { sessions, activeSession, setActiveSession, newSession, removeSession, weakTopics = [] } = useChat();
+  const { sessions, activeSession, setActiveSession, newSession, removeSession, weakTopics = [], loading, historyError } = useChat();
   const [creating, setCreating] = useState(false);
   const [error, setError] = useState('');
   const grouped = groupSessions(sessions);
@@ -58,7 +58,7 @@ export default function Sidebar({ onClose }) {
         </Link>
         {onClose && <button type="button" className="icon-button" aria-label="Close sidebar" onClick={onClose}><X size={19} aria-hidden="true" /></button>}
       </div>
-      <button type="button" className="button button-primary" disabled={creating} onClick={startChat}>
+      <button type="button" className="button button-primary" disabled={creating || loading} onClick={startChat}>
         <Plus size={18} aria-hidden="true" /> New chat
       </button>
       <nav className="sidebar-nav" aria-label="Workspace">
@@ -68,13 +68,14 @@ export default function Sidebar({ onClose }) {
       </nav>
       <div className="sidebar-history" aria-label="Chat history">
         {error && <p className="meta" role="alert">{error}</p>}
-        {!sessions.length && <p className="meta px-2">No previous chats.</p>}
+        {historyError && <p className="meta px-2" role="alert">Could not load chat history.</p>}
+        {!loading && !historyError && !sessions.length && <p className="meta px-2">No previous chats.</p>}
         {groups.filter((group) => grouped[group].length).map((group) => (
           <section key={group} className="history-group">
             <h2 className="sidebar-label">{group}</h2>
             <ul className="history-list">
               {grouped[group].map((session) => {
-                const title = !session.title || session.title === 'New Research' ? 'New chat' : session.title;
+                const title = !session.title || ['New Research', 'Research Session', 'New Session'].includes(session.title) ? 'New chat' : session.title;
                 return (
                   <li key={session.id} className="history-row">
                     <button type="button" title={title} className="history-link" aria-current={activeSession?.id === session.id ? 'true' : undefined}
@@ -82,7 +83,7 @@ export default function Sidebar({ onClose }) {
                     <button
                       type="button" className="icon-button" aria-label={`Delete chat: ${title}`}
                       onClick={() => {
-                        if (window.confirm(`Delete “${title}”?`)) removeSession(session.id);
+                        if (window.confirm(`Delete “${title}”?`)) removeSession(session.id).catch(() => setError('Could not delete the chat.'));
                       }}
                     ><Trash2 size={14} aria-hidden="true" /></button>
                   </li>

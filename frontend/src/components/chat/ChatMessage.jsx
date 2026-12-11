@@ -1,70 +1,109 @@
-import React, { useMemo } from 'react';
+import React, { useId } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
-import { clsx } from 'clsx';
-import Icon from '../common/Icon';
-import StreamingCursor from './StreamingCursor';
-import CitationPill from './CitationPill';
-import { formatMathematicalText } from '../../utils/textFormatter';
+import QuizCard from './QuizCard';
+import { externalBookUrl, standardLabel } from '../../utils/citations';
 
-export default function ChatMessage({ message, isStreaming, isAdmin = false, onCitationClick }) {
-  const isUser = message.role === 'user';
-  const citations = message.citations || [];
+const verdicts = {
+  correct: 'Correct',
+  partially_correct: 'Partially correct',
+  incorrect: 'Incorrect',
+};
 
-  const displayContent = useMemo(() => {
-    if (isUser) return message.content;
-    return formatMathematicalText(message.content);
-  }, [message.content, isUser]);
+function remarkCitationLinks({ links }) {
+  function addLinks(node) {
+    if (!node.children || node.type === 'link' || node.type === 'linkReference') return;
+    node.children = node.children.flatMap((child) => {
+      if (child.type !== 'text') {
+        addLinks(child);
+        return [child];
+      }
+      return child.value.split(/(\[\d+\])/).filter(Boolean).map((value) => {
+        const target = links.get(value);
+        return target
+          ? { type: 'link', url: target, children: [{ type: 'text', value }] }
+          : { type: 'text', value };
+      });
+    });
+  }
+  return addLinks;
+}
+
+function languageOf(text) {
+  return /[\u0A80-\u0AFF]/.test(text) ? 'gu' : undefined;
+}
+
+export default function ChatMessage({ message, sessionId, onCitationClick }) {
+  const answerId = useId();
+  const language = languageOf(message.content);
+  if (message.role === 'user') {
+    return (
+      <article className="chat-question">
+        <h2>You</h2>
+        <p lang={language}>{message.content}</p>
+      </article>
+    );
+  }
+  if (message.refused) {
+    return <article className="notice refusal" lang={language}>
+      {message.content || 'I could not find an answer in the available textbooks.'}
+    </article>;
+  }
+
+  const citations = (message.citations || []).map((citation, index) => ({
+    ...citation, n: citation.n || index + 1, target: 'source-' + answerId + '-' + (citation.n || index + 1),
+  }));
+  const links = new Map(citations.map(({ n, target }) => ['[' + n + ']', '#' + target]));
+  const label = { hint: 'Hint', quiz: 'Quiz', check_answer: 'Check' }[message.mode] || 'Answer';
+  const content = (message.content || '')
+    .replace(/\\\(([\s\S]+?)\\\)/g, (_match, math) => '$' + math + '$')
+    .replace(/\\\[([\s\S]+?)\\\]/g, (_match, math) => '\n\n$$\n' + math.trim() + '\n$$\n\n');
 
   return (
-    <div className={clsx('flex w-full', isUser ? 'justify-end' : 'justify-start')}>
-      <div className={clsx('flex gap-3 max-w-[85%]', isUser ? 'flex-row-reverse' : 'flex-row')}>
-        
-        {!isUser && (
-          <div className="w-8 h-8 rounded-full bg-primary flex-shrink-0 flex items-center justify-center text-on-primary mt-1 shadow-sm">
-            <Icon name="smart_toy" style={{ fontSize: '18px' }} />
-          </div>
-        )}
-
-        <div className="space-y-2">
-          <div className={clsx(
-            'p-4 text-base leading-relaxed',
-            isUser 
-              ? 'bg-surface-container-low text-on-surface rounded-2xl rounded-tr-sm border border-outline-variant/30 font-medium'
-              : 'bg-surface-container-lowest text-on-surface rounded-2xl rounded-tl-sm border border-outline-variant shadow-sm'
-          )}>
-            {isUser ? (
-              <div className="whitespace-pre-wrap">{message.content}</div>
-            ) : (
-              <div className="prose prose-sm md:prose-base max-w-none prose-headings:font-semibold prose-headings:text-primary prose-p:my-2 prose-ul:my-2 prose-li:my-0.5 prose-strong:text-on-surface prose-strong:font-semibold">
-                <ReactMarkdown 
-                  remarkPlugins={[remarkMath]} 
-                  rehypePlugins={[rehypeKatex]}
-                >
-                  {displayContent}
-                </ReactMarkdown>
-                {isStreaming && <StreamingCursor />}
-              </div>
-            )}
-          </div>
-
-          {/* Citation pills */}
-          {!isUser && citations.length > 0 && !isStreaming && (
-            <div className="flex flex-wrap gap-2 pl-1 pt-0.5">
-              {citations.map((cit, idx) => (
-                <CitationPill
-                  key={idx}
-                  text={`${cit.textbook_name || 'Textbook'}, p.${cit.page_number || '?'}`}
-                  subject={cit.subject}
-                  isClickable={isAdmin}
-                  onClick={isAdmin ? () => onCitationClick && onCitationClick(cit) : undefined}
-                />
-              ))}
-            </div>
-          )}
-        </div>
+    <article className="chat-answer">
+      <div className="answer-heading">
+        <h2>{label}</h2>
+        {verdicts[message.verdict] && <span className="verdict">{verdicts[message.verdict]}</span>}
       </div>
-    </div>
+      <div className="answer-text" lang={language}>
+        <ReactMarkdown remarkPlugins={[remarkMath, [remarkCitationLinks, { links }]]} rehypePlugins={[rehypeKatex]}>
+          {content}
+        </ReactMarkdown>
+      </div>
+      {message.quiz?.questions?.length > 0 && (
+        <QuizCard quiz={message.quiz} sessionId={sessionId} links={links} />
+      )}
+      {citations.length > 0 && (
+        <section className="answer-sources" aria-label="Textbook sources">
+          <h3>Sources</h3>
+          <ol>
+            {citations.map((citation) => {
+              const url = externalBookUrl(citation.official_url, citation.page_number);
+              const label = [
+                citation.textbook_name || citation.filename || 'Textbook',
+                standardLabel(citation.standard),
+                citation.page_number && 'p. ' + citation.page_number,
+              ].filter(Boolean).join(' · ');
+              return (
+                <li key={citation.n} id={citation.target} tabIndex={-1}>
+                  <span className="footnote-number" aria-hidden="true">{citation.n}.</span>
+                  <span lang={languageOf(label)}>{label}</span>
+                  {onCitationClick && (
+                    <button type="button" className="text-link" onClick={() => onCitationClick(citation)}>Read excerpt</button>
+                  )}
+                  {url && (
+                    <a className="text-link" href={url} target="_blank" rel="noreferrer"
+                      aria-label={'Open page ' + (citation.page_number || '') + ' of ' + (citation.textbook_name || 'the textbook')}>
+                      Open page
+                    </a>
+                  )}
+                </li>
+              );
+            })}
+          </ol>
+        </section>
+      )}
+    </article>
   );
 }
