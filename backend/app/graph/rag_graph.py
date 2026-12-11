@@ -8,7 +8,6 @@ from .state import GraphState
 from .nodes import (
     rewrite_and_route,
     retrieve,
-    grade_documents,
     generate,
     check_hallucination,
 )
@@ -19,13 +18,6 @@ logger = logging.getLogger(__name__)
 def _should_continue_after_retrieval(state: dict) -> str:
     """Route after retrieval: if no documents found, go to END (refusal already set)."""
     if state.get("refused", False):
-        return "end"
-    return "grade_documents"
-
-
-def _should_continue_after_grading(state: dict) -> str:
-    """Route after grading: if no relevant docs, go to END (refusal already set)."""
-    if not state.get("is_relevant", False):
         return "end"
     return "generate"
 
@@ -43,7 +35,6 @@ def build_rag_graph():
 
     workflow.add_node("rewrite_and_route", rewrite_and_route)
     workflow.add_node("retrieve", retrieve)
-    workflow.add_node("grade_documents", grade_documents)
     workflow.add_node("generate", generate)
     workflow.add_node("check_hallucination", check_hallucination)
 
@@ -53,15 +44,6 @@ def build_rag_graph():
     workflow.add_conditional_edges(
         "retrieve",
         _should_continue_after_retrieval,
-        {
-            "grade_documents": "grade_documents",
-            "end": END,
-        },
-    )
-
-    workflow.add_conditional_edges(
-        "grade_documents",
-        _should_continue_after_grading,
         {
             "generate": "generate",
             "end": END,
@@ -122,7 +104,6 @@ async def run_rag_agent(
         "citations": [],
         "quiz": None,
         "verdict": None,
-        "is_relevant": False,
         "is_grounded": False,
         "refused": False,
         "retry_count": 0,

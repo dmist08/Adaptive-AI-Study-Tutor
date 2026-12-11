@@ -6,7 +6,7 @@ import logging
 import re
 from typing import List, Literal, Optional
 from langchain_core.documents import Document
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 from ..chains.llm import get_llm, get_structured_llm
 from ..chains.retriever import HybridRetriever
 from ..chains.prompts import (
@@ -15,7 +15,6 @@ from ..chains.prompts import (
     quiz_prompt,
     check_answer_prompt,
     rewrite_route_prompt,
-    batch_grader_prompt,
     hallucination_prompt,
 )
 
@@ -104,13 +103,6 @@ class QueryAnalysis(BaseModel):
     )
 
 
-class GraderResult(BaseModel):
-    relevant_doc_numbers: List[int] = Field(
-        default_factory=list,
-        description="1-indexed numbers of relevant candidate documents.",
-    )
-
-
 class GroundingCheckResult(BaseModel):
     is_grounded: bool = Field(
         description="True only if every factual claim in the answer is supported by source documents."
@@ -135,17 +127,31 @@ class QuizQuestionOutput(BaseModel):
 
 
 class QuizOutput(BaseModel):
+    can_answer: bool = Field(
+        default=True,
+        description="True if relevant Context excerpts cover the topic; False only if NONE relate to the request.",
+    )
     intro: str = Field(description="Single-line friendly intro sentence citing [n]")
     topic: str = Field(description="Concise quiz topic title")
     standard: int = Field(description="Textbook standard (9-12)")
     subject: str = Field(description="Subject key from allowed vocabulary")
     questions: List[QuizQuestionOutput] = Field(
-        min_length=1,
-        description="1 to 5 non-empty practice questions grounded in Context",
+        default_factory=list,
+        description="1 to 5 non-empty practice questions grounded in Context when can_answer is True",
     )
+
+    @model_validator(mode="after")
+    def validate_nonempty_when_answerable(self):
+        if self.can_answer and not self.questions:
+            raise ValueError("questions must not be empty when can_answer is True")
+        return self
 
 
 class AnswerCheckOutput(BaseModel):
+    can_answer: bool = Field(
+        default=True,
+        description="True if relevant Context excerpts support checking the answer; False if NONE do.",
+    )
     verdict: Literal["correct", "partially_correct", "incorrect"] = Field(
         description="Student answer evaluation verdict"
     )
@@ -172,11 +178,75 @@ def _normalize_subjects(subjects: List[str], standards: List[int]) -> List[str]:
     return valid
 
 
+GUJLISH_MARKERS = frozenset({
+    "che", "chhe", "6e", "shu", "su", "ma", "nu", "ni", "na", "no",
+    "kem", "kevi", "rite", "etle", "thay", "hoy", "ane", "kai",
+})
+
+
+def _needs_rewrite_and_route(question: str, chat_history: list) -> bool:
+    """Skip router LLM for plain English single-turn questions without Gujlish markers."""
+    if chat_history or has_gujarati_script(question):
+        return True
+    words = set(re.findall(r"[a-z0-9]+", question.lower()))
+    return bool(words & GUJLISH_MARKERS)
+
+
+def _apply_scope_overrides(
+    standards: List[int],
+    subjects: List[str],
+    scope: dict,
+    language: str,
+) -> tuple[Optional[str], dict]:
+    """Resolve subject and build standard/medium retrieval filters with explicit scope overrides."""
+    explicit_std = scope.get("standard")
+    if explicit_std is not None:
+        try:
+            std_int = int(explicit_std)
+            if std_int in STANDARDS:
+                standards = [std_int]
+        except (TypeError, ValueError):
+            pass
+
+    if scope.get("subject") in SUBJECTS:
+        subjects = [scope["subject"]]
+    else:
+        subjects = _normalize_subjects(subjects, standards)
+
+    resolved_subject: Optional[str] = subjects[0] if subjects else None
+
+    filters: dict = {}
+    if standards:
+        filters["standard"] = standards
+
+    explicit_medium = scope.get("medium")
+    if explicit_medium in ("en", "gu"):
+        filters["medium"] = [explicit_medium]
+    elif language in ("en", "gu"):
+        filters["medium"] = [language]
+
+    return resolved_subject, filters
+
+
 async def rewrite_and_route(state: dict) -> dict:
     """Single structured call to rewrite the query, detect language/Gujlish, and extract filters."""
     question = state["question"]
     chat_history = state.get("chat_history", [])
     scope = state.get("scope") or {}
+
+    if not _needs_rewrite_and_route(question, chat_history):
+        resolved_subject, filters = _apply_scope_overrides([], [], scope, "en")
+        logger.info(
+            f"rewrite_and_route: skipped LLM (lang=en, subject={resolved_subject}, filters={filters})"
+        )
+        return {
+            "rewritten_query": question,
+            "language": "en",
+            "query_en": None,
+            "query_gu": None,
+            "subject": resolved_subject,
+            "filters": filters,
+        }
 
     script_is_gu = has_gujarati_script(question)
     rewritten_query = question
@@ -210,32 +280,7 @@ async def rewrite_and_route(state: dict) -> dict:
             raise
         logger.warning(f"Structured rewrite_and_route fallback: {exc}")
 
-    # Explicit scope.standard always overrides router standards
-    explicit_std = scope.get("standard")
-    if explicit_std is not None:
-        try:
-            std_int = int(explicit_std)
-            if std_int in STANDARDS:
-                standards = [std_int]
-        except (TypeError, ValueError):
-            pass
-
-    if scope.get("subject") in SUBJECTS:
-        subjects = [scope["subject"]]
-    else:
-        subjects = _normalize_subjects(subjects, standards)
-
-    resolved_subject: Optional[str] = subjects[0] if subjects else None
-
-    filters: dict = {}
-    if standards:
-        filters["standard"] = standards
-
-    explicit_medium = scope.get("medium")
-    if explicit_medium in ("en", "gu"):
-        filters["medium"] = [explicit_medium]
-    elif language in ("en", "gu"):
-        filters["medium"] = [language]
+    resolved_subject, filters = _apply_scope_overrides(standards, subjects, scope, language)
 
     if language == "gujlish":
         query_en = query_en or rewritten_query
@@ -313,7 +358,6 @@ async def retrieve(state: dict) -> dict:
         return {
             "documents": [],
             "standard_fallback": False,
-            "is_relevant": False,
             "refused": True,
             "generation": get_refusal_message(language),
             "citations": [],
@@ -324,66 +368,16 @@ async def retrieve(state: dict) -> dict:
     return {"documents": documents, "standard_fallback": standard_fallback}
 
 
-async def grade_documents(state: dict) -> dict:
-    """Grade all retrieved documents in a single structured async LLM call."""
-    question = state.get("rewritten_query", state["question"])
-    language = state.get("language", "en")
-    if language == "gujlish":
-        extra_terms = [
-            term for term in (state.get("query_en"), state.get("query_gu"))
-            if term and term != question
-        ]
-        if extra_terms:
-            question = f"{question} ({'; '.join(dict.fromkeys(extra_terms))})"
-    documents = state.get("documents", [])
-
-    if not documents:
-        return {
-            "is_relevant": False,
-            "refused": True,
-            "generation": get_refusal_message(language),
-            "citations": [],
-            "quiz": None,
-            "verdict": None,
-        }
-
-    docs_block = "\n\n".join([
-        f"[Doc {i + 1}]\n{doc.page_content}"
-        for i, doc in enumerate(documents)
-    ])
-
-    try:
-        llm = get_structured_llm(temperature=0.0).with_structured_output(GraderResult)
-        prompt_value = await batch_grader_prompt.ainvoke({
-            "question": question,
-            "documents": docs_block,
-        })
-        result: GraderResult = await llm.ainvoke(prompt_value)
-        relevant_docs = [
-            documents[idx - 1]
-            for idx in dict.fromkeys(result.relevant_doc_numbers)
-            if isinstance(idx, int) and 1 <= idx <= len(documents)
-        ]
-    except Exception as exc:
-        if _is_rate_limit_error(exc):
-            raise
-        logger.warning(f"Structured grading fallback to full set: {exc}")
-        relevant_docs = documents
-
-    logger.info(f"Document grading: {len(relevant_docs)}/{len(documents)} relevant")
-
-    if not relevant_docs:
-        return {
-            "documents": [],
-            "is_relevant": False,
-            "refused": True,
-            "generation": get_refusal_message(language),
-            "citations": [],
-            "quiz": None,
-            "verdict": None,
-        }
-
-    return {"documents": relevant_docs, "is_relevant": True}
+def _is_model_refusal(text: str) -> bool:
+    """Detect explicit refusal sentinels or canonical refusal messages from generate."""
+    cleaned = text.strip()
+    if not cleaned:
+        return True
+    upper = cleaned.upper()
+    if upper == "REFUSE" or upper.startswith(("REFUSE:", "REFUSE\n", "REFUSE.")):
+        return True
+    lower = cleaned.lower()
+    return any(lower == msg.lower() for msg in REFUSAL_MESSAGES.values())
 
 
 def _build_citations_and_context(
@@ -531,7 +525,8 @@ async def generate(state: dict) -> dict:
     fb = state.get("grounding_feedback")
     fb_note = (
         f"- STRICT CORRECTION: A previous draft was rejected ({fb}). "
-        "Include ONLY claims explicitly stated in Context and cite sources inline with [1], [2]."
+        "Include ONLY claims explicitly stated in relevant Context excerpts and cite them inline with [1], [2]; "
+        "if NONE of the Context excerpts contain the answer, respond with ONLY: REFUSE."
         if fb else ""
     )
 
@@ -546,36 +541,59 @@ async def generate(state: dict) -> dict:
 
     quiz_dict = None
     verdict = None
+    model_refused = False
 
     if mode == "quiz":
-        llm = get_llm(temperature=0.1, streaming=False).with_structured_output(QuizOutput)
+        llm = get_llm(
+            temperature=0.1, streaming=False, reasoning_effort="low", max_tokens=1200,
+        ).with_structured_output(QuizOutput)
         prompt_value = await quiz_prompt.ainvoke(prompt_vars)
         raw_quiz: QuizOutput = await llm.ainvoke(prompt_value)
-        generation, quiz_dict = _normalize_quiz(
-            raw_quiz,
-            citations=citations,
-            documents=documents,
-            scope=scope,
-            language=language,
-            standard_fallback=bool(state.get("standard_fallback")),
-            state_subject=state.get("subject"),
-        )
+        if not raw_quiz.can_answer:
+            model_refused = True
+        else:
+            generation, quiz_dict = _normalize_quiz(
+                raw_quiz,
+                citations=citations,
+                documents=documents,
+                scope=scope,
+                language=language,
+                standard_fallback=bool(state.get("standard_fallback")),
+                state_subject=state.get("subject"),
+            )
     elif mode == "check_answer":
-        llm = get_llm(temperature=0.0, streaming=False).with_structured_output(AnswerCheckOutput)
+        llm = get_llm(
+            temperature=0.0, streaming=False, reasoning_effort="low", max_tokens=700,
+        ).with_structured_output(AnswerCheckOutput)
         prompt_value = await check_answer_prompt.ainvoke(prompt_vars)
         raw_check: AnswerCheckOutput = await llm.ainvoke(prompt_value)
-        verdict = raw_check.verdict
-        generation = (raw_check.explanation or "").strip()
+        if not raw_check.can_answer or _is_model_refusal(raw_check.explanation or ""):
+            model_refused = True
+        else:
+            verdict = raw_check.verdict
+            generation = (raw_check.explanation or "").strip()
     elif mode == "hint":
-        llm = get_llm(temperature=0.2, streaming=False)
+        llm = get_llm(temperature=0.2, streaming=False, reasoning_effort="low", max_tokens=700)
         prompt_value = await hint_prompt.ainvoke(prompt_vars)
         response = await llm.ainvoke(prompt_value)
         generation = str(getattr(response, "content", response)).strip()
+        model_refused = _is_model_refusal(generation)
     else:
-        llm = get_llm(temperature=0.2, streaming=False)
+        llm = get_llm(temperature=0.2, streaming=False, reasoning_effort="low", max_tokens=700)
         prompt_value = await rag_prompt.ainvoke(prompt_vars)
         response = await llm.ainvoke(prompt_value)
         generation = str(getattr(response, "content", response)).strip()
+        model_refused = _is_model_refusal(generation)
+
+    if model_refused:
+        logger.info(f"Generator refused (mode={mode}, lang={language}): none of Context answered")
+        return {
+            "generation": get_refusal_message(language),
+            "citations": [],
+            "refused": True,
+            "quiz": None,
+            "verdict": None,
+        }
 
     # Normalize fullwidth brackets (e.g. 【1】 -> [1])
     generation = re.sub(

@@ -10,7 +10,6 @@ import pytest
 from app.database import get_db
 from app.graph.nodes import (
     AnswerCheckOutput,
-    GraderResult,
     GroundingCheckResult,
     QueryAnalysis,
     QuizOutput,
@@ -56,8 +55,6 @@ def _mock_retrieval_and_fast(monkeypatch, *, grounded: bool = True, query: str =
                 standards=[],
                 subjects=["science"],
             ))
-        elif schema is GraderResult:
-            m.ainvoke = AsyncMock(return_value=GraderResult(relevant_doc_numbers=[1]))
         elif schema is GroundingCheckResult:
             m.ainvoke = AsyncMock(return_value=GroundingCheckResult(
                 is_grounded=grounded,
@@ -470,38 +467,60 @@ async def test_run_rag_agent_logs_and_returns_node_timings(monkeypatch, caplog):
 
 
 @pytest.mark.asyncio
-async def test_grade_documents_passes_full_chunk_past_700_chars(monkeypatch):
-    from langchain_core.documents import Document
-    from app.graph.nodes import grade_documents
+async def test_no_grader_passes_full_chunks_to_generate_and_handles_refusals(monkeypatch):
+    tail_fact = "TAIL_KEYWORD_KOHLRAUSCH_LAW_PAST_700"
+    long_doc = {
+        "chunk_id": "c12-chem-65",
+        "text": ("Intro filler words. " * 45) + tail_fact,
+        "metadata": {"document_id": "std12-en-chemistry-p1", "textbook_name": "Chemistry", "standard": 12, "subject": "chemistry", "medium": "en", "page_number": 65},
+        "rrf_score": 0.04,
+    }
+    assert len(long_doc["text"]) > 700
 
-    captured_prompts = []
-    mock_structured = MagicMock()
+    # 1) Non-empty retrieval -> full chunk passes straight to generate (0 grader calls)
+    async def fake_hybrid_hit(q, filters, **kwargs):
+        return ([long_doc], False)
 
-    async def fake_ainvoke(prompt_value):
-        captured_prompts.append(str(prompt_value))
-        return GraderResult(relevant_doc_numbers=[1])
-
-    mock_structured.ainvoke = AsyncMock(side_effect=fake_ainvoke)
+    monkeypatch.setattr("app.chains.retriever.hybrid_search_with_meta", fake_hybrid_hit)
+    mock_struct_ground = MagicMock()
+    mock_struct_ground.ainvoke = AsyncMock(return_value=GroundingCheckResult(is_grounded=True, reason=""))
     mock_fast = MagicMock()
-    mock_fast.with_structured_output.return_value = mock_structured
+    mock_fast.with_structured_output.side_effect = lambda schema: (
+        mock_struct_ground if schema is GroundingCheckResult
+        else (_ for _ in ()).throw(AssertionError(f"Unexpected helper schema {schema}"))
+    )
     monkeypatch.setattr("app.graph.nodes.get_structured_llm", lambda temperature=0.0: mock_fast)
 
-    tail_fact = "TAIL_KEYWORD_KOHLRAUSCH_LAW_PAST_700"
-    long_doc = Document(
-        page_content=("Intro filler words. " * 45) + tail_fact,
-        metadata={"document_id": "std12-en-chemistry-p1", "page_number": 65},
-    )
-    assert len(long_doc.page_content) > 700
+    gen_prompts = []
+    mock_gen = MagicMock()
 
-    res = await grade_documents({
-        "question": "Quiz me on Kohlrausch's law",
-        "rewritten_query": "Kohlrausch's law",
-        "language": "en",
-        "documents": [long_doc],
-    })
-    assert res["is_relevant"] is True
-    assert len(res["documents"]) == 1
-    assert tail_fact in captured_prompts[0]
+    async def fake_gen(pv):
+        gen_prompts.append(str(pv))
+        return SimpleNamespace(content="Kohlrausch's law answer [1].")
+
+    mock_gen.ainvoke = AsyncMock(side_effect=fake_gen)
+    monkeypatch.setattr("app.graph.nodes.get_llm", lambda **kwargs: mock_gen)
+
+    ok = await run_rag_agent("What is Kohlrausch law?", [], scope={"standard": 12}, mode="answer")
+    assert ok["refused"] is False
+    assert tail_fact in gen_prompts[0]
+
+    # 2) Generator emits REFUSE when retrieved chunks are all irrelevant -> refuses cleanly
+    mock_gen.ainvoke = AsyncMock(return_value=SimpleNamespace(content="REFUSE"))
+    ref_model = await run_rag_agent("Who won IPL 2024?", [], scope={"standard": 12}, mode="answer")
+    assert ref_model["refused"] is True
+    assert ref_model["citations"] == []
+
+    # 3) Zero retrieved chunks -> refuses immediately without calling generate or grounding
+    async def fake_hybrid_empty(q, filters, **kwargs):
+        return ([], False)
+
+    monkeypatch.setattr("app.chains.retriever.hybrid_search_with_meta", fake_hybrid_empty)
+    mock_gen.ainvoke.reset_mock()
+    ref_empty = await run_rag_agent("Unknown empty query", [], scope={"standard": 10}, mode="answer")
+    assert ref_empty["refused"] is True
+    assert ref_empty["citations"] == []
+    assert mock_gen.ainvoke.await_count == 0
 
 
 def test_helper_llm_primary_defaults_to_modal(monkeypatch):
@@ -673,3 +692,72 @@ async def test_zero_valid_citations_in_answer_hint_check_retries_then_refuses(mo
         assert out_ref["quiz"] is None
         assert out_ref["verdict"] is None
         assert target_mock.ainvoke.await_count == 2
+
+
+@pytest.mark.asyncio
+async def test_get_llm_and_generate_forward_reasoning_effort_and_max_tokens(monkeypatch):
+    from app.chains.llm import get_llm
+    from app.config import settings
+
+    monkeypatch.setattr(settings, "GROQ_API_KEY", "test-groq-key")
+    monkeypatch.setattr(settings, "MODAL_LLM_URL", "https://modal.example/v1")
+    monkeypatch.setattr(settings, "MODAL_LLM_API_KEY", "test-modal-key")
+
+    monkeypatch.setattr(settings, "MODAL_LLM_FOR_ANSWERS", False)
+    groq_only = get_llm(temperature=0.2, streaming=False, reasoning_effort="low", max_tokens=700)
+    assert groq_only.reasoning_effort == "low"
+    assert groq_only.max_tokens == 700
+
+    monkeypatch.setattr(settings, "MODAL_LLM_FOR_ANSWERS", True)
+    modal_first = get_llm(temperature=0.1, streaming=False, reasoning_effort="low", max_tokens=1200)
+    assert modal_first.runnable.reasoning_effort == "low"
+    assert modal_first.runnable.max_tokens == 1200
+    assert modal_first.fallbacks[0].reasoning_effort == "low"
+    assert modal_first.fallbacks[0].max_tokens == 1200
+
+    _mock_retrieval_and_fast(monkeypatch, grounded=True)
+    seen_calls = []
+    valid_quiz = QuizOutput(
+        intro="Quiz [1].",
+        topic="Reflection",
+        standard=10,
+        subject="science",
+        questions=[
+            QuizQuestionOutput(
+                id="q1",
+                type="short",
+                question="What is the law of reflection?",
+                options=None,
+                answer="Angle i equals angle r.",
+                explanation="Angle of incidence equals angle of reflection.",
+                citation_n=1,
+            )
+        ],
+    )
+    valid_check = AnswerCheckOutput(verdict="correct", explanation="Correct [1].")
+
+    def fake_get_llm(**kwargs):
+        seen_calls.append(kwargs)
+        mock_llm = MagicMock()
+        mock_llm.ainvoke = AsyncMock(return_value=SimpleNamespace(content="Answer [1]."))
+
+        def with_schema(schema, **_wkwargs):
+            mock_struct = MagicMock()
+            result = valid_quiz if schema is QuizOutput else valid_check
+            mock_struct.ainvoke = AsyncMock(return_value=result)
+            return mock_struct
+
+        mock_llm.with_structured_output.side_effect = with_schema
+        return mock_llm
+
+    monkeypatch.setattr("app.graph.nodes.get_llm", fake_get_llm)
+
+    await run_rag_agent("What is reflection?", [], scope={"standard": 10}, mode="answer")
+    await run_rag_agent("What is reflection?", [], scope={"standard": 10}, mode="hint")
+    await run_rag_agent("Quiz me", [], scope={"standard": 10}, mode="quiz")
+    await run_rag_agent("My answer: i = r", [], scope={"standard": 10}, mode="check_answer")
+
+    # Quiz gets max_tokens=1200; answer, hint, check_answer get 700; all use reasoning_effort="low"
+    assert [c["max_tokens"] for c in seen_calls] == [700, 700, 1200, 700]
+    assert all(c["reasoning_effort"] == "low" for c in seen_calls)
+
