@@ -291,10 +291,20 @@ async function verifyCitationWrap(page) {
   assert.equal(split, null, 'Citation split from preceding text: ' + JSON.stringify(split));
 }
 
+async function copyResponse(page, reply, isPhone) {
+  const copy = reply.getByRole('button', { name: 'Copy response', exact: true });
+  assert.equal(await copy.count(), 1);
+  if (isPhone) await copy.tap();
+  else await copy.press('Enter');
+  await reply.getByRole('status').filter({ hasText: 'Response copied.' }).waitFor({ state: 'attached' });
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  return copied.replace(/\r\n/g, '\n');
+}
+
 async function verifyViewport(browser, theme, profile) {
   const isPhone = profile.name === 'phone';
   const viewport = { width: profile.width, height: profile.height };
-  const context = await browser.newContext({ viewport, isMobile: isPhone, hasTouch: isPhone, deviceScaleFactor: 1, timezoneId: 'Asia/Kolkata' });
+  const context = await browser.newContext({ viewport, isMobile: isPhone, hasTouch: isPhone, deviceScaleFactor: 1, timezoneId: 'Asia/Kolkata', permissions: ['clipboard-read', 'clipboard-write'] });
   const requests = await fixtures(context);
   await context.addInitScript(theme => {
     if (!sessionStorage.getItem('fixture-started')) {
@@ -358,6 +368,8 @@ async function verifyViewport(browser, theme, profile) {
   await page.evaluate(() => document.fonts.ready);
   await verifyCitationWrap(page);
   await capture(page, profile.name === 'desktop' ? 'chat-citations' : 'chat', theme, profile);
+  assert.equal(await question.getByRole('button', { name: 'Copy response', exact: true }).count(), 0);
+  assert.equal(await copyResponse(page, firstAnswer, isPhone), exampleAnswer);
   await verifySidebar(page, theme, profile);
   await verifyTools(page, theme, profile);
   const answer = requests.find(({ name }) => name === '/api/chat/stream');
@@ -389,6 +401,11 @@ async function verifyViewport(browser, theme, profile) {
   await newChat(page);
   await ask(page, 'Quiz', 'Quiz me on reflection of light.');
   await page.locator('.quiz-card').waitFor();
+  const quizReply = page.getByRole('article', { name: 'Tutor message', exact: true }).last();
+  const copiedQuiz = await copyResponse(page, quizReply, isPhone);
+  assert(copiedQuiz.includes(quiz.questions[0].question));
+  assert(copiedQuiz.includes('   - The normal'));
+  assert(!copiedQuiz.includes(quiz.questions[0].explanation));
   assert.deepEqual(requests.find(({ name, body }) => name === '/api/chat/stream' && body.mode === 'quiz').body.scope, { standard: 10 });
   await page.getByRole('radio', { name: 'The normal', exact: true }).check();
   await page.getByRole('textbox', { name: 'Answer to question 2' }).fill(' 30°. ');
@@ -415,6 +432,8 @@ async function verifyViewport(browser, theme, profile) {
   const refusal = page.locator('p.answer-text.refusal').getByText('I could not find that answer in your textbooks.');
   await refusal.waitFor();
   assert.equal(await refusal.evaluate(node => getComputedStyle(node).backgroundColor), 'rgba(0, 0, 0, 0)');
+  const refusedReply = page.getByRole('article', { name: 'Tutor message', exact: true }).last();
+  assert.equal(await copyResponse(page, refusedReply, isPhone), await refusal.textContent());
   await navigate(page, 'Library');
   await page.getByRole('heading', { name: 'Textbook library' }).waitFor();
   await page.getByText('વિજ્ઞાન', { exact: true }).waitFor();

@@ -39,6 +39,8 @@
 }
 .answer-sources li:target { outline: 2px solid var(--accent); outline-offset: 3px; background: var(--accent-wash); }
 .footnote-number { min-width: 1.1rem; font-weight: 650; color: var(--accent); }
+.response-actions { display: flex; align-items: center; gap: .35rem; margin-top: .3rem; }
+.response-actions .icon-button { min-width: 2.25rem; min-height: 2.25rem; padding: .35rem; color: var(--muted); }
 .chat-input-bar { padding-block: .75rem 1rem; border-top: 1px solid var(--line); }
 .chat-composer { background: var(--sheet); border: 1px solid var(--control); border-radius: 1rem; }
 .chat-composer:focus-within { border-color: var(--accent); }

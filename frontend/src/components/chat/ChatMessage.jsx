@@ -1,4 +1,5 @@
-import React, { useId, useRef } from 'react';
+import React, { useId, useRef, useState } from 'react';
+import { Check, Copy } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
@@ -62,7 +63,41 @@ function languageOf(text) {
   return /[\u0A80-\u0AFF]/.test(text) ? 'gu' : undefined;
 }
 
-export default function ChatMessage({ message, sessionId, onCitationClick }) {
+function CopyResponse({ text }) {
+  const [status, setStatus] = useState('');
+  const Icon = status === 'copied' ? Check : Copy;
+
+  async function copy() {
+    setStatus('');
+    try {
+      await navigator.clipboard.writeText(text);
+      setStatus('copied');
+    } catch {
+      setStatus('error');
+    }
+  }
+
+  return (
+    <div className="response-actions">
+      <button className="icon-button" type="button" aria-label="Copy response" title="Copy response" onClick={copy}>
+        <Icon size={16} aria-hidden="true" />
+      </button>
+      <span role="status" className={status === 'error' ? 'meta' : 'sr-only'}>
+        {status === 'copied' ? 'Response copied.' : status === 'error' ? 'Could not copy the response.' : ''}
+      </span>
+    </div>
+  );
+}
+
+function quizText(quiz) {
+  const questions = quiz?.questions?.map((question, index) => [
+    `${index + 1}. ${question.question}`,
+    ...(question.options || []).map(option => `   - ${option}`),
+  ].join('\n'));
+  return questions?.length ? [quiz.topic, questions.join('\n\n')].filter(Boolean).join('\n\n') : '';
+}
+
+export default function ChatMessage({ message, sessionId, onCitationClick, streaming = false }) {
   const answerId = useId();
   const sources = useRef(null);
   const language = languageOf(message.content);
@@ -74,10 +109,10 @@ export default function ChatMessage({ message, sessionId, onCitationClick }) {
     );
   }
   if (message.refused) {
+    const refusal = message.content || 'I could not find an answer in the available textbooks.';
     return <article className="chat-answer" aria-label="Tutor message">
-      <p className="answer-text refusal" lang={language}>
-        {message.content || 'I could not find an answer in the available textbooks.'}
-      </p>
+      <p className="answer-text refusal" lang={language}>{refusal}</p>
+      <CopyResponse text={refusal} />
     </article>;
   }
 
@@ -87,9 +122,10 @@ export default function ChatMessage({ message, sessionId, onCitationClick }) {
   const links = new Map(citations.map(({ n, target }) => ['[' + n + ']', '#' + target]));
   const label = { hint: 'Hint', quiz: 'Quiz', check_answer: 'Check' }[message.mode];
   const verdict = verdicts[message.verdict];
-  const content = (message.content || '')
+  const content = mergeCitationItems((message.content || '')
     .replace(/\\\(([\s\S]+?)\\\)/g, (_match, math) => '$' + math + '$')
-    .replace(/\\\[([\s\S]+?)\\\]/g, (_match, math) => '\n\n$$\n' + math.trim() + '\n$$\n\n');
+    .replace(/\\\[([\s\S]+?)\\\]/g, (_match, math) => '\n\n$$\n' + math.trim() + '\n$$\n\n'));
+  const response = streaming ? '' : [verdict, content.trim(), quizText(message.quiz)].filter(Boolean).join('\n\n');
 
   function openReference(event) {
     const href = event.target.closest?.('a')?.getAttribute('href');
@@ -113,7 +149,7 @@ export default function ChatMessage({ message, sessionId, onCitationClick }) {
       )}
       <div className="answer-text" lang={language}>
         <ReactMarkdown remarkPlugins={[remarkMath, [remarkCitationLinks, { links }]]} rehypePlugins={[[rehypeKatex, { trust: false }]]}>
-          {mergeCitationItems(content)}
+          {content}
         </ReactMarkdown>
       </div>
       {message.quiz?.questions?.length > 0 && (
@@ -149,6 +185,7 @@ export default function ChatMessage({ message, sessionId, onCitationClick }) {
           </ol>
         </details>
       )}
+      {response && <CopyResponse text={response} />}
     </article>
   );
 }

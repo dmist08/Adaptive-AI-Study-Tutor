@@ -139,7 +139,7 @@ export default function ChatView() {
                 />
               ))}
               {currentStream && (currentStream.text
-                ? <ChatMessage message={{ role: 'assistant', content: currentStream.text }} />
+                ? <ChatMessage message={{ role: 'assistant', content: currentStream.text }} streaming />
                 : <p className="meta" role="status">Looking in your textbooks…</p>)}
               {error && error.sessionId === sessionId && <p className="notice" role="alert">{error.text}</p>}
             </>
