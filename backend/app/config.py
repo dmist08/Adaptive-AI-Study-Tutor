@@ -9,6 +9,10 @@ class Settings(BaseSettings):
     GROQ_API_KEY: str = ""
     GROQ_MODEL: str = "openai/gpt-oss-120b"
     GROQ_FAST_MODEL: str = "openai/gpt-oss-20b"
+    MODAL_LLM_URL: str = ""
+    MODAL_LLM_API_KEY: str = ""
+    MODAL_LLM_MODEL: str = "openai/gpt-oss-20b"
+    MODAL_LLM_FOR_ANSWERS: bool = False
 
     # Firebase
     FIREBASE_PROJECT_ID: str = ""

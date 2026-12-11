@@ -1,25 +1,55 @@
-"""LangChain LLM wrapper using Groq."""
+"""LangChain chat models for answers and helper calls."""
 
+from langchain_core.runnables import RunnableWithFallbacks
 from langchain_groq import ChatGroq
+from langchain_openai import ChatOpenAI
+
 from ..config import settings
 
 
-def get_llm(temperature: float = 0.2, streaming: bool = True) -> ChatGroq:
-    """Returns a ChatGroq LLM instance configured with the flagship generation model."""
-    return ChatGroq(
+class _ChatWithFallbacks(RunnableWithFallbacks):
+    """Apply the same output schema to each provider before trying the fallback."""
+
+    def with_structured_output(self, schema, **kwargs):
+        primary = self.runnable.with_structured_output(schema, **kwargs)
+        return primary.with_fallbacks([
+            model.with_structured_output(schema, **kwargs) for model in self.fallbacks
+        ])
+
+
+def _with_modal(groq: ChatGroq, temperature: float, streaming: bool) -> ChatGroq | _ChatWithFallbacks:
+    if not settings.MODAL_LLM_URL:
+        return groq
+    if not settings.MODAL_LLM_API_KEY:
+        raise ValueError("MODAL_LLM_API_KEY is required when MODAL_LLM_URL is set.")
+
+    primary = ChatOpenAI(
+        base_url=settings.MODAL_LLM_URL,
+        api_key=settings.MODAL_LLM_API_KEY,
+        model=settings.MODAL_LLM_MODEL,
+        temperature=temperature,
+        streaming=streaming,
+        timeout=180,
+        max_retries=0,
+    )
+    return _ChatWithFallbacks(runnable=primary, fallbacks=[groq])
+
+
+def get_llm(temperature: float = 0.2, streaming: bool = True) -> ChatGroq | _ChatWithFallbacks:
+    groq = ChatGroq(
         api_key=settings.GROQ_API_KEY,
         model=settings.GROQ_MODEL,
         temperature=temperature,
         streaming=streaming,
     )
+    return _with_modal(groq, temperature, streaming) if settings.MODAL_LLM_FOR_ANSWERS else groq
 
 
-def get_structured_llm(temperature: float = 0.0) -> ChatGroq:
-    """Returns a fast, high-throughput ChatGroq instance for routing, batch grading, and hallucination checks."""
-    fast_model = getattr(settings, "GROQ_FAST_MODEL", settings.GROQ_MODEL)
-    return ChatGroq(
+def get_structured_llm(temperature: float = 0.0) -> ChatGroq | _ChatWithFallbacks:
+    groq = ChatGroq(
         api_key=settings.GROQ_API_KEY,
-        model=fast_model,
+        model=settings.GROQ_FAST_MODEL,
         temperature=temperature,
         streaming=False,
     )
+    return _with_modal(groq, temperature, False)
