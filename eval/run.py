@@ -820,16 +820,38 @@ def print_summary_table(name: str, summary: Dict[str, Any], mode_summary: Option
             print(f"  {mode_name}: {json.dumps(stats)}")
 
 
+def _configure_backend(backend_dir: Path) -> Path:
+    """Point sys.path, cwd, and .env at the selected backend worktree before importing app.*."""
+    target = backend_dir.resolve()
+    for p in list(sys.path):
+        try:
+            if Path(p).resolve() == BACKEND_DIR.resolve() and Path(p).resolve() != target:
+                sys.path.remove(p)
+        except Exception:
+            pass
+    if str(target) not in sys.path:
+        sys.path.insert(0, str(target))
+    if target != BACKEND_DIR.resolve():
+        for mod in list(sys.modules):
+            if mod == "app" or mod.startswith("app."):
+                del sys.modules[mod]
+    os.chdir(target)
+    load_dotenv(target / ".env", override=False)
+    return target
+
+
 async def evaluate(args: argparse.Namespace) -> None:
     golden_path = Path(args.dataset).resolve()
     modes_path = Path(args.modes_dataset).resolve()
-    os.chdir(BACKEND_DIR)
+    gujlish_path = Path(getattr(args, "gujlish_dataset", str(EVAL_DIR / "gujlish.jsonl"))).resolve()
+    gujlish_todo_path = Path(getattr(args, "gujlish_todo", str(EVAL_DIR / "gujlish_todo.md"))).resolve()
+    target_backend = _configure_backend(Path(getattr(args, "backend_dir", str(BACKEND_DIR))))
+    print(f"Target backend: {target_backend}", flush=True)
 
     from app.chains.llm import get_structured_llm
 
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
     rows = load_jsonl(golden_path)
-    gujlish_path = Path(getattr(args, "gujlish_dataset", str(EVAL_DIR / "gujlish.jsonl"))).resolve()
     gujlish_file_rows = load_gujlish_dataset(gujlish_path, rows)
     existing_ids = {r["id"] for r in rows}
     if gujlish_file_rows:
@@ -838,7 +860,6 @@ async def evaluate(args: argparse.Namespace) -> None:
             if r["id"] not in existing_ids:
                 rows.append(r)
                 existing_ids.add(r["id"])
-    gujlish_todo_path = Path(getattr(args, "gujlish_todo", str(EVAL_DIR / "gujlish_todo.md"))).resolve()
     gujlish_rows = load_gujlish_todo(gujlish_todo_path, rows)
     if gujlish_rows:
         print(f"Loaded {len(gujlish_rows)} extra Gujlish questions from {gujlish_todo_path.name}")
@@ -998,6 +1019,13 @@ async def evaluate(args: argparse.Namespace) -> None:
         from app.database import pool
         if not pool.closed:
             await pool.close()
+    except Exception:
+        pass
+    try:
+        from app.retrieval import search
+        sync_pool = getattr(search, "_pool", None)
+        if sync_pool is not None:
+            sync_pool.close()
     except Exception:
         pass
 
@@ -1161,6 +1189,7 @@ def main() -> None:
         asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
     parser = argparse.ArgumentParser(description="Run RAG evaluation suite.")
     parser.add_argument("--name", required=True, help="Output result name (writes eval/results/<name>.json)")
+    parser.add_argument("--backend-dir", default=str(BACKEND_DIR), help="Target backend directory (e.g. tutor-baseline/backend)")
     parser.add_argument("--dataset", default=str(EVAL_DIR / "golden.jsonl"), help="Path to golden JSONL")
     parser.add_argument("--gujlish-dataset", default=str(EVAL_DIR / "gujlish.jsonl"), help="Path to Gujlish JSONL")
     parser.add_argument("--gujlish-todo", default=str(EVAL_DIR / "gujlish_todo.md"), help="Optional Gujlish prompt fill file")

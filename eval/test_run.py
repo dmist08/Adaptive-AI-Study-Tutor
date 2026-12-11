@@ -202,6 +202,12 @@ def test_load_gujlish_dataset_and_roman_script_slices():
     assert gl01["must_refuse"] is False
     gl21 = next(r for r in gujlish_rows if r["id"] == "gl-21")
     assert gl21["must_refuse"] is True
+    gl29 = next(r for r in gujlish_rows if r["id"] == "gl-29")
+    assert gl29["source_id"] == "gu-std10-sci-02"
+    assert gl29["expected_book"] == "std10-gu-science"
+    gl30 = next(r for r in gujlish_rows if r["id"] == "gl-30")
+    assert gl30["source_id"] == "gu-std12-bio-02"
+    assert gl30["expected_book"] == "std12-gu-biology"
 
     fake_records = [
         {"id": "gu-std09-math-01", "language": "gu", "must_refuse": False, "refused": False,

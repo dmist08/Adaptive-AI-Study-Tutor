@@ -17,7 +17,7 @@
 {"id": "gl-17", "source_id": "en-std11-bio-04", "language": "gujlish", "question": "henle's loop ane vasa recta nu counter current mechanism medulla ma osmolarity gradient kevi rite maintain kare 6e", "draft": true, "style": "roman"}
 {"id": "gl-18", "source_id": "en-std12-phy1-02", "language": "gujlish", "question": "electrostatic shielding shu che? airplane na tyres thoda conducting kem banave che", "draft": true, "style": "roman"}
 {"id": "gl-19", "source_id": "en-std12-chem2-01", "language": "gujlish", "question": "grignard reagent ne moisture thi dur kem rakhvu pade ane dry ether kem joie? aryl halide nucleophilic substitution ma ochha reactive kem", "draft": true, "style": "roman"}
-{"id": "gl-20", "source_id": "en-std12-bio-02", "language": "gujlish", "question": "down syndrome, klinefelter ane turner syndrome na chromosomal karan ane lakshano compare karo", "draft": true, "style": "roman"}
+{"id": "gl-20", "source_id": "gu-std12-bio-02", "language": "gujlish", "question": "down syndrome, klinefelter ane turner syndrome na chromosomal karan ane lakshano compare karo", "draft": true, "style": "roman"}
 {"id": "gl-21", "source_id": "ref-en-05", "language": "gujlish", "question": "ipl 2024 final kone jityu ane player of the match kon hato", "draft": true, "style": "roman"}
 {"id": "gl-22", "source_id": "ref-gu-06", "language": "gujlish", "question": "std 10 science pramane bitcoin blockchain ane proof of work kevi rite kaam kare", "draft": true, "style": "roman"}
 {"id": "gl-23", "source_id": "ref-gu-08", "language": "gujlish", "question": "undhiyu kevi rite banavay? su su joie", "draft": true, "style": "roman"}
@@ -26,6 +26,6 @@
 {"id": "gl-26", "source_id": "ref-gu-08", "language": "gujlish", "question": "board exam 2025 nu maths nu paper kyathi madse", "draft": true, "style": "roman"}
 {"id": "gl-27", "source_id": "gu-std10-sci-01", "language": "gu", "style": "script", "question": "soda acid fire extinguisher માં કયા chemicals થી CO2 બને છે?", "draft": true}
 {"id": "gl-28", "source_id": "gu-std11-phy1-02", "language": "gu", "style": "script", "question": "earth ની surface થી depth d પર જઈએ તો g કેમ change થાય?", "draft": true}
-{"id": "gl-29", "source_id": "en-std10-sci-04", "language": "gu", "style": "script", "question": "bar magnet ની field lines એકબીજાને cross કેમ નથી કરતી?", "draft": true}
-{"id": "gl-30", "source_id": "en-std12-bio-02", "language": "gu", "style": "script", "question": "down syndrome અને turner syndrome માં chromosome નો શું ફરક છે?", "draft": true}
+{"id": "gl-29", "source_id": "gu-std10-sci-02", "language": "gu", "style": "script", "question": "adrenaline hormone કઈ gland માંથી release થાય છે? ડર લાગે ત્યારે body માં શું changes થાય?", "draft": true}
+{"id": "gl-30", "source_id": "gu-std12-bio-02", "language": "gu", "style": "script", "question": "down syndrome અને turner syndrome માં chromosome નો શું ફરક છે?", "draft": true}
 {"id": "gl-31", "source_id": "gu-std12-math2-01", "language": "gu", "style": "script", "question": "bayes theorem ક્યારે use થાય? conditional probability ની definition આપો", "draft": true}
