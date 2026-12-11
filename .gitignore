@@ -74,3 +74,6 @@ CLAUDE.md
 
 # Downloaded embedding model (fetched by the Dockerfile at build time)
 backend/models/
+
+# OCR benchmark output (contains textbook text)
+modal/ocr_bench_results.json
