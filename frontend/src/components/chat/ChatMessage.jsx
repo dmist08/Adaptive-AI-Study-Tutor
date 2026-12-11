@@ -1,9 +1,10 @@
-import React, { useId } from 'react';
+import React, { useId, useRef } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
 import QuizCard from './QuizCard';
 import { externalBookUrl, standardLabel } from '../../utils/citations';
+import { mergeCitationItems } from '../../utils/chatMarkdown';
 
 const verdicts = {
   correct: 'Correct',
@@ -63,18 +64,20 @@ function languageOf(text) {
 
 export default function ChatMessage({ message, sessionId, onCitationClick }) {
   const answerId = useId();
+  const sources = useRef(null);
   const language = languageOf(message.content);
   if (message.role === 'user') {
     return (
-      <article className="chat-question">
-        <h2>You</h2>
+      <article className="chat-question" aria-label="Your message">
         <p lang={language}>{message.content}</p>
       </article>
     );
   }
   if (message.refused) {
-    return <article className="notice refusal" lang={language}>
-      {message.content || 'I could not find an answer in the available textbooks.'}
+    return <article className="chat-answer" aria-label="Tutor message">
+      <p className="answer-text refusal" lang={language}>
+        {message.content || 'I could not find an answer in the available textbooks.'}
+      </p>
     </article>;
   }
 
@@ -82,37 +85,43 @@ export default function ChatMessage({ message, sessionId, onCitationClick }) {
     ...citation, n: citation.n || index + 1, target: 'source-' + answerId + '-' + (citation.n || index + 1),
   }));
   const links = new Map(citations.map(({ n, target }) => ['[' + n + ']', '#' + target]));
-  const label = { hint: 'Hint', quiz: 'Quiz', check_answer: 'Check' }[message.mode] || 'Answer';
+  const label = { hint: 'Hint', quiz: 'Quiz', check_answer: 'Check' }[message.mode];
+  const verdict = verdicts[message.verdict];
   const content = (message.content || '')
     .replace(/\\\(([\s\S]+?)\\\)/g, (_match, math) => '$' + math + '$')
     .replace(/\\\[([\s\S]+?)\\\]/g, (_match, math) => '\n\n$$\n' + math.trim() + '\n$$\n\n');
 
   function openReference(event) {
     const href = event.target.closest?.('a')?.getAttribute('href');
-    if (!onCitationClick || !href?.startsWith('#source-') || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (!href?.startsWith('#source-') || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     const citation = citations.find(({ target }) => '#' + target === href);
     if (!citation) return;
-    event.preventDefault();
-    onCitationClick(citation);
+    sources.current.open = true;
+    if (onCitationClick) {
+      event.preventDefault();
+      onCitationClick(citation);
+    }
   }
 
   return (
-    <article className="chat-answer" onClick={openReference}>
-      <div className="answer-heading">
-        <h2>{label}</h2>
-        {verdicts[message.verdict] && <span className="verdict">{verdicts[message.verdict]}</span>}
-      </div>
+    <article className="chat-answer" aria-label="Tutor message" onClick={openReference}>
+      {(label || verdict) && (
+        <div className="answer-heading">
+          {label && <h2>{label}</h2>}
+          {verdict && <span className="verdict">{verdict}</span>}
+        </div>
+      )}
       <div className="answer-text" lang={language}>
         <ReactMarkdown remarkPlugins={[remarkMath, [remarkCitationLinks, { links }]]} rehypePlugins={[[rehypeKatex, { trust: false }]]}>
-          {content}
+          {mergeCitationItems(content)}
         </ReactMarkdown>
       </div>
       {message.quiz?.questions?.length > 0 && (
         <QuizCard quiz={message.quiz} sessionId={sessionId} links={links} />
       )}
       {citations.length > 0 && (
-        <section className="answer-sources" aria-label="Textbook sources">
-          <h3>Sources</h3>
+        <details className="answer-sources" ref={sources}>
+          <summary>{citations.length} {citations.length === 1 ? 'source' : 'sources'}</summary>
           <ol>
             {citations.map((citation) => {
               const url = externalBookUrl(citation.official_url, citation.page_number);
@@ -138,7 +147,7 @@ export default function ChatMessage({ message, sessionId, onCitationClick }) {
               );
             })}
           </ol>
-        </section>
+        </details>
       )}
     </article>
   );

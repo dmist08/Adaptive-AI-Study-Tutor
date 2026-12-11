@@ -70,13 +70,17 @@ async function fixtures(context, sourceUrl = null) {
     }
     if (name === '/api/chat/stream') {
       const refusal = body.content.includes('dinosaurs');
+      const citationList = body.content === 'Explain reflection again.';
+      const listAnswer = '- Draw the normal.\n- [1], [3]\n- Compare the two angles.';
       const text = refusal ? 'I could not find that answer in your textbooks.' : {
-        answer: exampleAnswer,
+        answer: citationList ? listAnswer : exampleAnswer,
         hint: 'Start by drawing a line perpendicular to the mirror. What are the two angles measured from? [1]',
         quiz: 'Try two questions about the reflection of light.',
         check_answer: 'The two angles are equal. Use the normal, which is perpendicular to the mirror, as the reference line for both angles. [1]',
       }[body.mode];
-      const result = { citations: refusal ? [] : [{ ...citation, official_url: sourceUrl }], refused: refusal, session_title: { quiz: 'Reflection practice', check_answer: 'Checking reflection' }[body.mode] || 'Reflection of light', mode: body.mode,
+      const citations = refusal ? [] : [{ ...citation, official_url: sourceUrl }];
+      if (citationList) citations.push({ ...citation, n: 3, page_number: 113 });
+      const result = { citations, refused: refusal, session_title: { quiz: 'Reflection practice', check_answer: 'Checking reflection' }[body.mode] || 'Reflection of light', mode: body.mode,
         quiz: body.mode === 'quiz' ? quiz : null, verdict: body.mode === 'check_answer' ? 'partially_correct' : null };
       const events = body.mode === 'answer'
         ? ['data: ' + JSON.stringify({ event: 'token', data: { text } }), 'data: ' + JSON.stringify({ event: 'done', data: result })]
@@ -321,17 +325,35 @@ async function verifyViewport(browser, theme, profile) {
   assert.equal(colors[0], colors[1].match(/\w\w/g).map(component => parseInt(component, 16)).join(', ').replace(/^/, 'rgb(') + ')');
   assert.equal(await page.getByRole('combobox').count(), 0);
   await ask(page, 'Answer', 'What does the law of reflection say?');
-  await page.locator('section.answer-sources').waitFor();
+  const firstAnswer = page.getByRole('article', { name: 'Tutor message', exact: true }).first();
+  const question = page.getByRole('article', { name: 'Your message', exact: true }).first();
+  const sources = firstAnswer.locator('details.answer-sources');
+  const sourceSummary = sources.locator('summary');
+  await sourceSummary.waitFor();
+  assert.equal(await sourceSummary.textContent(), '1 source');
+  assert.equal(await question.getByRole('heading').count(), 0);
+  assert.equal(await firstAnswer.getByRole('heading', { name: 'Answer', exact: true }).count(), 0);
+  assert.equal(await question.evaluate(node => getComputedStyle(node).justifySelf), 'end');
+  assert.match(await firstAnswer.locator('.answer-text').evaluate(node => getComputedStyle(node).fontFamily), /Inter Variable.*Noto Sans Gujarati Variable/);
+  assert.equal(await sources.evaluate(node => node.open), false);
+  assert.equal(await sources.getByRole('button', { name: 'Read excerpt', exact: true }).count(), 0);
+  await sourceSummary.focus();
+  await sourceSummary.press('Enter');
+  assert.equal(await sources.evaluate(node => node.open), true);
+  await sourceSummary.press('Enter');
+  assert.equal(await sources.evaluate(node => node.open), false);
   assert.equal(await page.getByRole('link', { name: 'Open page 112 of Science' }).count(), 0);
-  const marker = page.locator('.answer-text').getByRole('link', { name: '[1]', exact: true }).first();
-  assert.match(await marker.getAttribute('href'), /^#source-/);
+  const marker = firstAnswer.locator('.answer-text').getByRole('link', { name: '[1]', exact: true }).first();
+  assert.equal(await marker.getAttribute('href'), '#' + await sources.locator('li').first().getAttribute('id'));
   await marker.focus();
   if (isPhone) await marker.tap();
   else await marker.press('Enter');
   await checkExcerpt(page, marker);
-  const sourceButton = page.getByRole('button', { name: 'Read excerpt', exact: true });
+  assert.equal(await sources.evaluate(node => node.open), true);
+  const sourceButton = sources.getByRole('button', { name: 'Read excerpt', exact: true });
   await sourceButton.click();
   await checkExcerpt(page, sourceButton);
+  await sourceSummary.click();
   await page.locator('.katex').first().waitFor();
   await page.evaluate(() => document.fonts.ready);
   await verifyCitationWrap(page);
@@ -358,6 +380,7 @@ async function verifyViewport(browser, theme, profile) {
   assert.equal(await page.getByRole('combobox').count(), 0);
   await ask(page, 'Hint', 'How do I measure the angles?');
   await page.getByText('Start by drawing a line perpendicular', { exact: false }).waitFor();
+  await page.getByRole('heading', { name: 'Hint', exact: true }).waitFor();
   const hint = requests.find(({ name, body }) => name === '/api/chat/stream' && body.mode === 'hint');
   assert.deepEqual(hint.body, { session_id: sessions[0].id, content: 'How do I measure the angles?', mode: 'hint', scope: { standard: 10 } });
   await send(page, 'Where do I measure from?');
@@ -385,10 +408,13 @@ async function verifyViewport(browser, theme, profile) {
   await newChat(page);
   await ask(page, 'Check', 'Question: How are the angles measured? Answer: From the mirror surface.');
   await page.getByText('Partially correct', { exact: true }).waitFor();
+  await page.getByRole('heading', { name: 'Check', exact: true }).waitFor();
   if (profile.name === 'desktop') await capture(page, 'check-verdict', theme, profile);
   assert.deepEqual(requests.find(({ name, body }) => name === '/api/chat/stream' && body.mode === 'check_answer').body.scope, { standard: 10 });
   await ask(page, 'Answer', 'What were the biggest dinosaurs?');
-  await page.locator('.refusal').getByText('I could not find that answer in your textbooks.').waitFor();
+  const refusal = page.locator('p.answer-text.refusal').getByText('I could not find that answer in your textbooks.');
+  await refusal.waitFor();
+  assert.equal(await refusal.evaluate(node => getComputedStyle(node).backgroundColor), 'rgba(0, 0, 0, 0)');
   await navigate(page, 'Library');
   await page.getByRole('heading', { name: 'Textbook library' }).waitFor();
   await page.getByText('વિજ્ઞાન', { exact: true }).waitFor();
@@ -408,7 +434,12 @@ async function verifyViewport(browser, theme, profile) {
   assert.equal(await page.evaluate(() => localStorage.getItem('study-tutor-standard')), null);
   await navigate(page, 'Chat');
   await ask(page, 'Answer', 'Explain reflection again.');
-  await page.locator('section.answer-sources').waitFor();
+  const listReply = page.getByRole('article', { name: 'Tutor message', exact: true }).last();
+  await listReply.locator('summary').getByText('2 sources', { exact: true }).waitFor();
+  const bullets = listReply.locator('.answer-text li');
+  assert.equal(await bullets.count(), 2);
+  assert.equal(await bullets.first().getByRole('link', { name: '[3]', exact: true }).count(), 1);
+  assert.equal(await bullets.last().textContent(), 'Compare the two angles.');
   assert.equal(Object.hasOwn(requests.find(({ name, body }) => name === '/api/chat/stream' && body.content === 'Explain reflection again.').body, 'scope'), false);
   await navigate(page, 'Settings');
   await page.getByLabel('Theme', { exact: true }).selectOption(theme === 'dark' ? 'light' : 'dark');
@@ -446,7 +477,11 @@ async function verifyExcerpt(browser, theme) {
   await page.goto(origin + '/login', { waitUntil: 'domcontentloaded' });
   await signIn(page);
   await ask(page, 'Answer', 'What does the law of reflection say?');
-  const excerpt = page.getByRole('button', { name: 'Read excerpt', exact: true });
+  const sources = page.locator('details.answer-sources');
+  await sources.locator('summary').click();
+  const openPage = sources.getByRole('link', { name: 'Open page 112 of Science', exact: true });
+  assert.equal(await openPage.getAttribute('href'), officialUrl + '#page=112');
+  const excerpt = sources.getByRole('button', { name: 'Read excerpt', exact: true });
   await excerpt.click();
   const drawer = page.getByRole('dialog', { name: 'Science' });
   await drawer.getByText(citation.snippet, { exact: true }).waitFor();
