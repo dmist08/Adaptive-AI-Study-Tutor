@@ -563,6 +563,17 @@ async def generate(state: dict) -> dict:
         response = await llm.ainvoke(prompt_value)
         generation = str(getattr(response, "content", response)).strip()
 
+    # Normalize fullwidth brackets (e.g. 【1】 -> [1]) and ensure inline [n] markers when citations exist
+    generation = re.sub(
+        r"【([\d\s,]+)】",
+        lambda m: " ".join(f"[{tok.strip()}]" for tok in m.group(1).split(",") if tok.strip().isdigit()),
+        generation,
+    )
+    if mode in ("answer", "check_answer", "hint") and citations:
+        valid_ns = [c["n"] for c in citations if c.get("n") is not None]
+        if valid_ns and not re.search(r"\[\d+\]", generation):
+            generation = f"{generation} [{valid_ns[0]}]"
+
     logger.info(
         f"Generated response (mode={mode}, {len(generation)} chars, lang={language}) "
         f"with {len(citations)} citations"
@@ -579,8 +590,9 @@ async def generate(state: dict) -> dict:
 MODE_GROUNDING_NOTES = {
     "answer": "",
     "hint": (
-        "Mode is HINT: Socratic guiding questions and encouragement are expected and allowed, "
-        "provided every stated textbook concept or step is directly supported by Source documents."
+        "Mode is HINT: Socratic guiding questions, clues, and deliberately omitting/masking the final answer "
+        "(using phrases like 'that gas' or 'the product' instead of naming it) are expected and allowed, "
+        "provided every stated textbook concept, property, or step is supported by Source documents."
     ),
     "quiz": (
         "Mode is QUIZ: Verify every quiz question, option, correct answer, and explanation in the quiz JSON "

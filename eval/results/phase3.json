@@ -1,0 +1,90 @@
+{
+  "name": "phase3",
+  "phase_stage": "full-OCR",
+  "timestamp_utc": "2026-12-11T01:21:25.011082+00:00",
+  "dataset": "eval\\golden.jsonl",
+  "subset_mode": true,
+  "subset_reason": "Requested --subset 30 (seed=42)",
+  "seed": 42,
+  "indexed_mediums": {
+    "status": "ok",
+    "pre_ocr": false,
+    "by_medium": {
+      "en": {
+        "total_books": 19,
+        "indexed_books": 16,
+        "chunks": 3802
+      },
+      "gu": {
+        "total_books": 19,
+        "indexed_books": 1,
+        "chunks": 37
+      }
+    }
+  },
+  "summary": {
+    "overall": {
+      "count": 0,
+      "answerable_count": 0,
+      "must_refuse_count": 0,
+      "answered_count": 0,
+      "recall_at_5": null,
+      "recall_at_5_book": null,
+      "faithfulness": null,
+      "citation_accuracy": null,
+      "refusal_accuracy": null,
+      "must_refuse_recall": null,
+      "latency_p50_ms": null,
+      "latency_p95_ms": null,
+      "llm_calls_per_question": null
+    },
+    "en": {
+      "count": 0,
+      "answerable_count": 0,
+      "must_refuse_count": 0,
+      "answered_count": 0,
+      "recall_at_5": null,
+      "recall_at_5_book": null,
+      "faithfulness": null,
+      "citation_accuracy": null,
+      "refusal_accuracy": null,
+      "must_refuse_recall": null,
+      "latency_p50_ms": null,
+      "latency_p95_ms": null,
+      "llm_calls_per_question": null
+    },
+    "en_digital": {
+      "count": 0,
+      "answerable_count": 0,
+      "must_refuse_count": 0,
+      "answered_count": 0,
+      "recall_at_5": null,
+      "recall_at_5_book": null,
+      "faithfulness": null,
+      "citation_accuracy": null,
+      "refusal_accuracy": null,
+      "must_refuse_recall": null,
+      "latency_p50_ms": null,
+      "latency_p95_ms": null,
+      "llm_calls_per_question": null
+    },
+    "gu": {
+      "count": 0,
+      "answerable_count": 0,
+      "must_refuse_count": 0,
+      "answered_count": 0,
+      "recall_at_5": null,
+      "recall_at_5_book": null,
+      "faithfulness": null,
+      "citation_accuracy": null,
+      "refusal_accuracy": null,
+      "must_refuse_recall": null,
+      "latency_p50_ms": null,
+      "latency_p95_ms": null,
+      "llm_calls_per_question": null
+    }
+  },
+  "mode_summary": null,
+  "results": [],
+  "mode_results": null
+}

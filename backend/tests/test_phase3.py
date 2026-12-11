@@ -162,7 +162,7 @@ async def test_regression_law_of_reflection_scope_std10_citations_and_refuse_aft
 
     mock_gen = MagicMock()
     mock_gen.ainvoke = AsyncMock(return_value=SimpleNamespace(
-        content="The angle of incidence equals the angle of reflection [1]."
+        content="The angle of incidence equals the angle of reflection 【1】."
     ))
     monkeypatch.setattr("app.graph.nodes.get_llm", lambda **kwargs: mock_gen)
 
@@ -171,6 +171,7 @@ async def test_regression_law_of_reflection_scope_std10_citations_and_refuse_aft
     assert all(c["standard"] == 10 for c in out["citations"])
     assert [c["n"] for c in out["citations"]] == [1]
     assert "[1]" in out["generation"]
+    assert "【1】" not in out["generation"]
 
     # Now simulate grounding failing twice -> MUST refuse after 1 retry
     def make_ungrounded_llm(schema):

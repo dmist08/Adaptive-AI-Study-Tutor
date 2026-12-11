@@ -259,7 +259,21 @@ def get_indexed_medium_stats() -> Dict[str, Any]:
                     for r in doc_rows
                 }
         pre_ocr = by_medium.get("gu", {}).get("chunks", 0) == 0
-        return {"status": "ok", "pre_ocr": pre_ocr, "by_medium": by_medium, "db_docs": db_docs}
+        total_books = sum(v.get("total_books", 0) for v in by_medium.values())
+        indexed_books = sum(v.get("indexed_books", 0) for v in by_medium.values())
+        if pre_ocr:
+            phase_stage = "pre-OCR"
+        elif total_books > 0 and indexed_books < total_books:
+            phase_stage = "partial-OCR"
+        else:
+            phase_stage = "full-OCR"
+        return {
+            "status": "ok",
+            "pre_ocr": pre_ocr,
+            "phase_stage": phase_stage,
+            "by_medium": by_medium,
+            "db_docs": db_docs,
+        }
     except Exception as exc:
         return {"status": "error", "reason": str(exc), "by_medium": {}}
 
@@ -757,6 +771,7 @@ async def evaluate(args: argparse.Namespace) -> None:
                 break
             else:
                 print("  Daily limit hit while already in subset mode; stopping gracefully.")
+                subset_reason = f"{subset_reason}; DailyRateLimitError: {exc}" if subset_reason else f"DailyRateLimitError: {exc}"
                 break
 
         try:
@@ -787,26 +802,31 @@ async def evaluate(args: argparse.Namespace) -> None:
     if args.include_modes and modes_path.exists():
         mode_rows = load_jsonl(modes_path)
         mode_results = []
-        for m_item in mode_rows:
-            print(f"[MODE:{m_item['mode']}] {m_item['id']}")
-            m_out = await _with_retry(
-                lambda q=m_item: run_pipeline_question(
-                    question=q["question"],
-                    mode=q["mode"],
-                    scope=q.get("scope"),
+        try:
+            for m_item in mode_rows:
+                print(f"[MODE:{m_item['mode']}] {m_item['id']}", flush=True)
+                m_out = await _with_retry(
+                    lambda q=m_item: run_pipeline_question(
+                        question=q["question"],
+                        mode=q["mode"],
+                        scope=q.get("scope"),
+                    )
                 )
-            )
-            m_rec = await _score_mode_item(m_item, m_out, judge_llm)
-            mode_results.append(m_rec)
-            if args.delay > 0:
-                await asyncio.sleep(args.delay)
-        mode_summary = _summarize_modes(mode_results)
+                m_rec = await _score_mode_item(m_item, m_out, judge_llm)
+                mode_results.append(m_rec)
+                if args.delay > 0:
+                    await asyncio.sleep(args.delay)
+        except DailyRateLimitError as exc:
+            print(f"  [DAILY LIMIT DURING MODES] {exc}")
+            subset_mode = True
+            subset_reason = subset_reason or f"Groq daily limit hit during mode eval ({exc})."
+        mode_summary = _summarize_modes(mode_results) if mode_results else None
 
     print_summary_table(args.name, summary, mode_summary)
 
     payload = {
         "name": args.name,
-        "phase_stage": "pre-OCR" if db_info.get("pre_ocr") else "full-OCR",
+        "phase_stage": db_info.get("phase_stage", "pre-OCR" if db_info.get("pre_ocr") else "full-OCR"),
         "timestamp_utc": datetime.now(timezone.utc).isoformat(),
         "dataset": str(golden_path.relative_to(REPO_ROOT)),
         "subset_mode": subset_mode,
