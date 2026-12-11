@@ -59,6 +59,9 @@ class QuizAttemptCreate(BaseModel):
     topic: str = Field(min_length=1, max_length=255)
     score: int = Field(ge=0)
     total: int = Field(ge=1)
+    # the quiz message and the student's picks, so a reloaded chat shows the graded card
+    message_id: Optional[str] = None
+    responses: Optional[Dict[str, Any]] = None
 
     @field_validator("subject", mode="before")
     @classmethod
@@ -102,6 +105,7 @@ class ChatMessage(BaseModel):
     mode: Optional[str] = None
     quiz: Optional[Dict[str, Any]] = None
     verdict: Optional[str] = None
+    quiz_result: Optional[Dict[str, Any]] = None
 
 
 class SessionResponse(BaseModel):

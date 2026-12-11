@@ -146,7 +146,7 @@ async def process_chat(
 
     # 5. CRITICAL: Save assistant response to SQLite immediately so that even if the user
     # switches tabs or navigates away during stream, the message is permanently saved!
-    await add_message(
+    assistant_msg_id = await add_message(
         db, session_id, "assistant", generation,
         citations=citations, refused=refused,
         extra={"mode": resolved_mode, "quiz": quiz, "verdict": verdict},
@@ -173,6 +173,7 @@ async def process_chat(
                 "mode": resolved_mode,
                 "quiz": quiz,
                 "verdict": verdict,
+                "message_id": assistant_msg_id,
             },
         })
 

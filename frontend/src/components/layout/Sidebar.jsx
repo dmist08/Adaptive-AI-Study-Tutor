@@ -29,8 +29,7 @@ const navItems = [
 
 export default function Sidebar({ onClose }) {
   const navigate = useNavigate();
-  const { sessions, activeSession, setActiveSession, newSession, removeSession, weakTopics = [], loading, historyError } = useChat();
-  const [creating, setCreating] = useState(false);
+  const { sessions, activeSession, setActiveSession, removeSession, weakTopics = [], loading, historyError } = useChat();
   const [error, setError] = useState('');
   const grouped = groupSessions(sessions);
 
@@ -39,15 +38,11 @@ export default function Sidebar({ onClose }) {
     onClose?.();
   }
 
-  async function startChat() {
-    setCreating(true);
+  // the chat is created on the first message, so an unused New chat leaves nothing behind
+  function startChat() {
     setError('');
-    try {
-      if (await newSession()) openChat();
-      else setError('Could not start a chat. Try again.');
-    } finally {
-      setCreating(false);
-    }
+    setActiveSession(null);
+    openChat();
   }
 
   return (
@@ -58,7 +53,7 @@ export default function Sidebar({ onClose }) {
         </Link>
         {onClose && <button type="button" className="icon-button" aria-label="Close sidebar" onClick={onClose}><X size={19} aria-hidden="true" /></button>}
       </div>
-      <button type="button" className="button button-primary" disabled={creating || loading} onClick={startChat}>
+      <button type="button" className="button button-primary" disabled={loading} onClick={startChat}>
         <Plus size={18} aria-hidden="true" /> New chat
       </button>
       <nav className="sidebar-nav" aria-label="Workspace">

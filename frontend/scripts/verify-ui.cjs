@@ -150,7 +150,7 @@ async function navigate(page, name) {
 async function newChat(page) {
   await openSidebar(page);
   await sidebar(page).getByRole('button', { name: 'New chat', exact: true }).click();
-  await page.getByRole('heading', { name: 'New chat', exact: true }).waitFor();
+  await page.getByRole('heading', { name: 'What are you studying today?', exact: true }).waitFor();
 }
 
 const toolNames = { Hint: 'Get a hint', Quiz: 'Quiz me', Check: 'Check my answer' };
@@ -417,9 +417,11 @@ async function verifyViewport(browser, theme, profile) {
     await sidebar(page).getByRole('button', { name: 'Close sidebar' }).click();
     await sidebar(page).waitFor({ state: 'hidden' });
   }
-  assert.deepEqual(requests.find(({ name }) => name === '/api/quiz/attempts').body, {
+  const { responses: quizResponses, ...attempt } = requests.find(({ name }) => name === '/api/quiz/attempts').body;
+  assert.deepEqual(attempt, {
     session_id: id('05'), standard: 10, subject: 'science', topic: 'Reflection of light', score: 2, total: 2,
   });
+  assert.equal(Object.keys(quizResponses).length, 2);
   await page.locator('.quiz-card').evaluate(node => node.scrollIntoView({ block: 'center' }));
   await capture(page, 'quiz', theme, profile);
   await newChat(page);

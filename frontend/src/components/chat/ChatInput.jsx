@@ -90,8 +90,11 @@ export default function ChatInput({ onSend, disabled, mode, onModeChange }) {
     event.preventDefault();
     if (disabled || !content.trim()) return;
     const draft = content;
-    if (await onSend(draft.trim())) {
-      setContent((current) => current === draft ? '' : current);
+    // clear at once like other chat apps; put the draft back if the message was not sent
+    setContent('');
+    requestAnimationFrame(resize);
+    if (!(await onSend(draft.trim()))) {
+      setContent((current) => current === '' ? draft : current);
       requestAnimationFrame(resize);
     }
   }
@@ -165,8 +168,8 @@ export default function ChatInput({ onSend, disabled, mode, onModeChange }) {
             </button>
           )}
         </div>
-        <button type="submit" className="button button-primary send-button" disabled={disabled || !content.trim()}>
-          Send <ArrowUp size={17} aria-hidden="true" />
+        <button type="submit" className="button button-primary send-button" aria-label="Send" disabled={disabled || !content.trim()}>
+          <ArrowUp size={18} aria-hidden="true" />
         </button>
       </div>
     </form>

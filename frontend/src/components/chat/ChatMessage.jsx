@@ -153,7 +153,7 @@ export default function ChatMessage({ message, sessionId, onCitationClick, strea
         </ReactMarkdown>
       </div>
       {message.quiz?.questions?.length > 0 && (
-        <QuizCard quiz={message.quiz} sessionId={sessionId} links={links} />
+        <QuizCard quiz={message.quiz} sessionId={sessionId} links={links} messageId={message.id} saved={message.quiz_result} />
       )}
       {citations.length > 0 && (
         <details className="answer-sources" ref={sources}>

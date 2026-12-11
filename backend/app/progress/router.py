@@ -1,5 +1,6 @@
 """Phase 4 endpoints for saving quiz attempts and querying weak topics."""
 
+import json
 import uuid
 from typing import List
 from fastapi import APIRouter, Depends, HTTPException, Request
@@ -45,6 +46,16 @@ async def record_quiz_attempt(
             payload.total,
         ),
     )
+    if payload.message_id and payload.session_id:
+        result = json.dumps({"responses": payload.responses or {}, "score": payload.score})
+        await db.execute(
+            """
+            UPDATE messages
+            SET extra_json = (COALESCE(extra_json, '{}')::jsonb || jsonb_build_object('quiz_result', %s::jsonb))::text
+            WHERE id = %s AND session_id = %s
+            """,
+            (result, payload.message_id, payload.session_id),
+        )
     await db.commit()
     return QuizAttemptResponse(id=attempt_id)
 

@@ -1,4 +1,6 @@
-const citationItem = /^ {0,3}(?:[-+*]|\d{1,9}[.)])[ \t]+(\[\d+\](?:[ \t]*,?[ \t]*\[\d+\])*)[ \t]*$/;
+// the model sometimes italicises the markers: "- *[1]*, *[3]*"
+const citationItem = /^[ \t]*(?:[-+*]|\d{1,9}[.)])[ \t]+((?:[*_]{0,2}\[\d+\][*_]{0,2}[ \t]*,?[ \t]*)+)$/;
+const markers = (item) => item[1].replace(/[*_]/g, '').trim().replace(/,$/, '');
 const blockFence = /^ {0,3}(`{3,}|~{3,}|\${2,}(?=[ \t]*$))(.*)$/;
 
 export function mergeCitationItems(markdown) {
@@ -21,11 +23,11 @@ export function mergeCitationItems(markdown) {
 
     const item = citationItem.exec(line);
     if (item && previous !== -1) {
-      lines[previous] = `${lines[previous].trimEnd()} ${item[1]}`;
+      lines[previous] = `${lines[previous].trimEnd()} ${markers(item)}`;
       continue;
     }
     if (line.trim()) previous = lines.length;
-    lines.push(item ? item[1] : line);
+    lines.push(item ? markers(item) : line);
   }
 
   return lines.join('\n');

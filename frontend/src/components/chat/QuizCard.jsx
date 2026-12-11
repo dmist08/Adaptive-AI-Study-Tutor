@@ -1,6 +1,7 @@
 import React, { useId, useRef, useState } from 'react';
 import { saveQuizAttempt } from '../../api/tutor';
 import { useChat } from '../../contexts/ChatContext';
+import { shortAnswerMatches } from '../../utils/quizGrade';
 
 const normalize = (value) => String(value ?? '').normalize('NFKC').trim().toLowerCase().replace(/\s+/g, ' ').replace(/[.!?]+$/, '');
 
@@ -15,11 +16,11 @@ function correctAnswer(question) {
   return question.type === 'mcq' ? question.options[correctChoice(question)] ?? question.answer : question.answer;
 }
 
-export default function QuizCard({ quiz, sessionId, links }) {
+export default function QuizCard({ quiz, sessionId, links, messageId, saved }) {
   const quizId = useId();
-  const [responses, setResponses] = useState({});
-  const [score, setScore] = useState(null);
-  const [saveState, setSaveState] = useState('idle');
+  const [responses, setResponses] = useState(saved?.responses || {});
+  const [score, setScore] = useState(saved ? saved.score : null);
+  const [saveState, setSaveState] = useState(saved ? 'saved' : 'idle');
   const saving = useRef(false);
   const { refreshWeakTopics } = useChat();
   const total = quiz.questions.length;
@@ -30,7 +31,7 @@ export default function QuizCard({ quiz, sessionId, links }) {
     const response = responses[question.id];
     return question.type === 'mcq'
       ? response === correctChoice(question)
-      : normalize(response) === normalize(question.answer);
+      : normalize(response) === normalize(question.answer) || shortAnswerMatches(response, question.answer);
   }
 
   async function save(value) {
@@ -40,7 +41,7 @@ export default function QuizCard({ quiz, sessionId, links }) {
     try {
       await saveQuizAttempt({
         session_id: sessionId, standard: quiz.standard, subject: quiz.subject,
-        topic: quiz.topic, score: value, total,
+        topic: quiz.topic, score: value, total, message_id: messageId, responses,
       });
       setSaveState('saved');
       await refreshWeakTopics();

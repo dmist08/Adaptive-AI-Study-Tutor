@@ -67,7 +67,7 @@ body :is(input, textarea)::placeholder { color: var(--muted); opacity: 1; }
 .skip-link { position: fixed; top: .5rem; left: .5rem; z-index: 80; }
 .skip-link:not(:focus) { clip-path: inset(50%); }
 
-.app-shell { display: flex; height: 100dvh; overflow: hidden; }
+.app-shell { display: flex; height: 100dvh; overflow: clip; }
 .app-body { display: flex; flex: 1; flex-direction: column; min-width: 0; }
 .app-main { flex: 1; overflow-y: auto; min-height: 0; }
 .app-top, .public-top {

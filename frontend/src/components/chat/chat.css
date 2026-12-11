@@ -2,8 +2,12 @@
 .chat-input-bar { flex-shrink: 0; }
 .chat-scroll { overflow-y: auto; flex: 1; min-height: 0; }
 .chat-transcript { display: grid; gap: 1.25rem; padding-block: 1.8rem 2rem; }
-.chat-empty { padding-block: clamp(1.5rem, 10vh, 6.5rem); }
-.chat-empty p { margin-top: .6rem; }
+.chat-empty { text-align: center; padding-block: 1rem; }
+.chat-empty h1 { font: 600 1.6rem/1.25 var(--sans); letter-spacing: -.01em; }
+.chat-empty p { margin-top: .5rem; }
+/* empty chat: heading and composer sit together in the middle, like mainstream chat apps */
+.chat-page.is-empty { justify-content: center; padding-bottom: 12vh; }
+.chat-page.is-empty .chat-scroll { flex: 0 0 auto; }
 .chat-question, .chat-answer { min-width: 0; overflow-wrap: anywhere; }
 .chat-question {
   justify-self: end; max-width: 80%; padding: .65rem .9rem; border-radius: 1rem;
@@ -39,16 +43,18 @@
 }
 .answer-sources li:target { outline: 2px solid var(--accent); outline-offset: 3px; background: var(--accent-wash); }
 .footnote-number { min-width: 1.1rem; font-weight: 650; color: var(--accent); }
-.response-actions { display: flex; align-items: center; gap: .35rem; margin-top: .3rem; }
+.response-actions { position: relative; display: flex; align-items: center; gap: .35rem; margin-top: .3rem; }
 .response-actions .icon-button { min-width: 2.25rem; min-height: 2.25rem; padding: .35rem; color: var(--muted); }
-.chat-input-bar { padding-block: .75rem 1rem; border-top: 1px solid var(--line); }
-.chat-composer { background: var(--sheet); border: 1px solid var(--control); border-radius: 1rem; }
+.chat-input-bar { padding-block: .25rem 1rem; }
+.chat-composer { background: var(--sheet); border: 1px solid var(--control); border-radius: 1.5rem; padding-inline: .25rem; }
 .chat-composer:focus-within { border-color: var(--accent); }
 .chat-composer textarea {
   display: block; width: calc(100% - 1rem); margin: .45rem .5rem 0; padding: .5rem;
   resize: none; min-height: 2.5rem; max-height: 10rem; background: transparent; border-radius: .15rem;
 }
-.chat-composer textarea:focus-visible { outline-offset: 0; }
+/* focus is shown on the whole composer (focus-within border), not as a box inside it */
+.chat-composer textarea:focus-visible { outline: none; }
+.chat-composer:focus-within { box-shadow: 0 0 0 1px var(--accent); }
 .composer-actions { display: flex; justify-content: space-between; gap: .3rem; align-items: center; padding: .4rem .5rem; }
 
 
@@ -79,9 +85,10 @@
 }
 .tool-chip:hover { text-decoration: underline; text-underline-offset: .16em; }
 .tool-chip svg { flex-shrink: 0; }
-.send-button { min-height: 2.2rem; }
-.quiz-card { display: grid; gap: 1rem; padding: 1rem; margin-top: 1rem; border: 1px solid var(--control); background: var(--sheet); }
-.quiz-card h3 { font-size: 1.35rem; }
+.chat-composer .send-button { width: 2.25rem; min-width: 2.25rem; min-height: 2.25rem; height: 2.25rem; padding: 0; border-radius: 50%; }
+.chat-composer .send-button svg { width: 1.15rem; height: 1.15rem; flex-shrink: 0; }
+.quiz-card { display: grid; gap: .9rem; padding: 1rem 1.1rem; margin-top: .9rem; border: 1px solid var(--line); border-radius: .9rem; background: var(--sheet); }
+.quiz-card h3 { font: 600 1.05rem/1.3 var(--sans); letter-spacing: normal; }
 .quiz-card > .button { justify-self: start; }
 .quiz-question { min-width: 0; padding-top: .4rem; }
 .quiz-question legend { max-width: 100%; font-weight: 600; }
@@ -90,10 +97,11 @@
 .quiz-choices label { display: flex; gap: .55rem; align-items: baseline; min-height: 1.8rem; }
 .quiz-choices input { accent-color: var(--accent); }
 .quiz-explanation { margin-top: .6rem; border-left: 2px solid var(--accent); padding-left: .65rem; }
-.quiz-explanation p { margin-top: .3rem; font-family: var(--serif); }
+.quiz-explanation p { margin-top: .3rem; }
 .quiz-result { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .5rem; }
 
-@media (max-width: 430px) {
 
-  .send-button { padding-inline: .45rem; }
-}
+
+.thinking::after { content: '…'; display: inline-block; animation: thinking 1.2s ease-in-out infinite; }
+@keyframes thinking { 50% { opacity: .25; } }
+@media (prefers-reduced-motion: reduce) { .thinking::after { animation: none; } }

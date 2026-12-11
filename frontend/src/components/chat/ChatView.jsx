@@ -26,6 +26,7 @@ export default function ChatView() {
   const messages = threads[sessionId];
   const isLoadingHistory = Boolean(sessionId && !messages && historyError !== sessionId);
   const currentStream = streaming?.sessionId === sessionId ? streaming : null;
+  const empty = !loading && !isLoadingHistory && !messages?.length && !currentStream;
 
   useEffect(() => () => request.current?.abort(), []);
 
@@ -92,7 +93,7 @@ export default function ChatView() {
         });
         if (controller.signal.aborted) return false;
         append(id, {
-          role: 'assistant', content: text,
+          id: result.message_id, role: 'assistant', content: text,
           citations: result.citations, refused: result.refused, quiz: result.quiz,
           verdict: result.verdict, mode: result.mode || mode,
         });
@@ -117,7 +118,7 @@ export default function ChatView() {
   const citation = selection?.sessionId === sessionId ? selection?.citation : null;
 
   return (
-    <section className="chat-page" aria-label="Chat">
+    <section className={'chat-page' + (empty ? ' is-empty' : '')} aria-label="Chat">
       <div className="chat-scroll" ref={scrollArea} onScroll={(event) => {
         const area = event.currentTarget;
         follow.current = area.scrollHeight - area.scrollTop - area.clientHeight < 100;
@@ -126,10 +127,10 @@ export default function ChatView() {
           {loading || isLoadingHistory ? <p className="meta" role="status">Loading chats…</p> : (
             <>
               {historyError === sessionId && <p className="notice" role="alert">Could not load earlier messages.</p>}
-              {!messages?.length && !currentStream && (
+              {empty && (
                 <div className="chat-empty">
-                  <h1>New chat</h1>
-                  <p className="muted">Ask about your textbooks, or choose Hint, Quiz or Check below.</p>
+                  <h1>What are you studying today?</h1>
+                  <p className="muted">Ask about your textbooks, or pick Hint, Quiz or Check with +.</p>
                 </div>
               )}
               {messages?.map((message, index) => (
@@ -140,7 +141,7 @@ export default function ChatView() {
               ))}
               {currentStream && (currentStream.text
                 ? <ChatMessage message={{ role: 'assistant', content: currentStream.text }} streaming />
-                : <p className="meta" role="status">Looking in your textbooks…</p>)}
+                : <p className="meta thinking" role="status">Looking in your textbooks</p>)}
               {error && error.sessionId === sessionId && <p className="notice" role="alert">{error.text}</p>}
             </>
           )}
