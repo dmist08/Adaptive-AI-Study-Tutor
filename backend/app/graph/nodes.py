@@ -139,7 +139,10 @@ class QuizOutput(BaseModel):
     topic: str = Field(description="Concise quiz topic title")
     standard: int = Field(description="Textbook standard (9-12)")
     subject: str = Field(description="Subject key from allowed vocabulary")
-    questions: List[QuizQuestionOutput] = Field(description="Practice questions grounded in Context")
+    questions: List[QuizQuestionOutput] = Field(
+        min_length=1,
+        description="1 to 5 non-empty practice questions grounded in Context",
+    )
 
 
 class AnswerCheckOutput(BaseModel):
@@ -339,7 +342,7 @@ async def grade_documents(state: dict) -> dict:
         }
 
     docs_block = "\n\n".join([
-        f"[Doc {i + 1}]\n{doc.page_content[:700]}"
+        f"[Doc {i + 1}]\n{doc.page_content}"
         for i, doc in enumerate(documents)
     ])
 
@@ -616,6 +619,24 @@ async def check_hallucination(state: dict) -> dict:
 
     if state.get("refused") or not generation or not documents:
         return {"is_grounded": True}
+
+    if mode == "quiz" and (not isinstance(quiz, dict) or not quiz.get("questions")):
+        reason = "Quiz questions list was empty; generate 3-5 grounded questions from Context facts."
+        if retry_count < 1:
+            return {
+                "is_grounded": False,
+                "retry_count": retry_count + 1,
+                "grounding_feedback": reason,
+            }
+        return {
+            "is_grounded": False,
+            "refused": True,
+            "retry_count": retry_count + 1,
+            "generation": get_refusal_message(language),
+            "citations": [],
+            "quiz": None,
+            "verdict": None,
+        }
 
     docs_text = "\n\n".join([
         f"[Source {i + 1}]\n{doc.page_content}"

@@ -467,3 +467,119 @@ async def test_run_rag_agent_logs_and_returns_node_timings(monkeypatch, caplog):
     assert all(isinstance(v, float) and v >= 0.0 for v in timings.values())
     assert out["latency_ms"] >= 0.0
     assert any("RAG latency breakdown (ms):" in rec.message for rec in caplog.records)
+
+
+@pytest.mark.asyncio
+async def test_grade_documents_passes_full_chunk_past_700_chars(monkeypatch):
+    from langchain_core.documents import Document
+    from app.graph.nodes import grade_documents
+
+    captured_prompts = []
+    mock_structured = MagicMock()
+
+    async def fake_ainvoke(prompt_value):
+        captured_prompts.append(str(prompt_value))
+        return GraderResult(relevant_doc_numbers=[1])
+
+    mock_structured.ainvoke = AsyncMock(side_effect=fake_ainvoke)
+    mock_fast = MagicMock()
+    mock_fast.with_structured_output.return_value = mock_structured
+    monkeypatch.setattr("app.graph.nodes.get_structured_llm", lambda temperature=0.0: mock_fast)
+
+    tail_fact = "TAIL_KEYWORD_KOHLRAUSCH_LAW_PAST_700"
+    long_doc = Document(
+        page_content=("Intro filler words. " * 45) + tail_fact,
+        metadata={"document_id": "std12-en-chemistry-p1", "page_number": 65},
+    )
+    assert len(long_doc.page_content) > 700
+
+    res = await grade_documents({
+        "question": "Quiz me on Kohlrausch's law",
+        "rewritten_query": "Kohlrausch's law",
+        "language": "en",
+        "documents": [long_doc],
+    })
+    assert res["is_relevant"] is True
+    assert len(res["documents"]) == 1
+    assert tail_fact in captured_prompts[0]
+
+
+def test_structured_llm_sets_low_reasoning_effort_while_answer_llm_keeps_default(monkeypatch):
+    from app.chains.llm import get_llm, get_structured_llm
+    from app.config import settings
+
+    monkeypatch.setattr(settings, "GROQ_API_KEY", "test-groq-key")
+    monkeypatch.setattr(settings, "MODAL_LLM_URL", "https://modal.example/v1")
+    monkeypatch.setattr(settings, "MODAL_LLM_API_KEY", "test-modal-key")
+
+    helper_llm = get_structured_llm(temperature=0.0)
+    assert helper_llm.runnable.reasoning_effort == "low"
+    assert helper_llm.fallbacks[0].reasoning_effort == "low"
+
+    monkeypatch.setattr(settings, "MODAL_LLM_FOR_ANSWERS", False)
+    groq_answer_llm = get_llm(temperature=0.2, streaming=False)
+    assert groq_answer_llm.reasoning_effort is None
+
+    monkeypatch.setattr(settings, "MODAL_LLM_FOR_ANSWERS", True)
+    modal_answer_llm = get_llm(temperature=0.2, streaming=False)
+    assert modal_answer_llm.runnable.reasoning_effort is None
+    assert modal_answer_llm.fallbacks[0].reasoning_effort is None
+
+
+@pytest.mark.asyncio
+async def test_quiz_empty_questions_rejected_retried_and_refused(monkeypatch):
+    from pydantic import ValidationError
+
+    with pytest.raises(ValidationError):
+        QuizOutput(
+            intro="Here is a quiz [1].",
+            topic="Reflection",
+            standard=10,
+            subject="science",
+            questions=[],
+        )
+
+    _mock_retrieval_and_fast(monkeypatch, grounded=True)
+    empty_quiz = QuizOutput.model_construct(
+        intro="Only one topic is covered in Context.",
+        topic="Reflection",
+        standard=10,
+        subject="science",
+        questions=[],
+    )
+    valid_quiz = QuizOutput(
+        intro="Here is a 1-question quiz on reflection [1].",
+        topic="Light: reflection",
+        standard=10,
+        subject="science",
+        questions=[
+            QuizQuestionOutput(
+                id="q1",
+                type="short",
+                question="How does the angle of incidence compare to the angle of reflection?",
+                options=None,
+                answer="They are equal.",
+                explanation="The angle of incidence is equal to the angle of reflection.",
+                citation_n=1,
+            )
+        ],
+    )
+
+    mock_structured_gen = MagicMock()
+    mock_structured_gen.ainvoke = AsyncMock(side_effect=[empty_quiz, valid_quiz])
+    mock_llm = MagicMock()
+    mock_llm.with_structured_output.return_value = mock_structured_gen
+    monkeypatch.setattr("app.graph.nodes.get_llm", lambda **kwargs: mock_llm)
+
+    # First attempt empty -> retried once and succeeds on valid second attempt
+    out_recovered = await run_rag_agent("Quiz me on reflection and refraction", [], scope={"standard": 10}, mode="quiz")
+    assert out_recovered["refused"] is False
+    assert len(out_recovered["quiz"]["questions"]) == 1
+    assert mock_structured_gen.ainvoke.await_count == 2
+
+    # Two empty attempts in a row -> refused=True and quiz=None (never leaks questions=[])
+    mock_structured_gen.ainvoke = AsyncMock(side_effect=[empty_quiz, empty_quiz])
+    out_refused = await run_rag_agent("Quiz me on reflection and refraction", [], scope={"standard": 10}, mode="quiz")
+    assert out_refused["refused"] is True
+    assert out_refused["quiz"] is None
+    assert out_refused["citations"] == []
