@@ -50,13 +50,13 @@ rag_prompt = ChatPromptTemplate.from_messages([
 REWRITE_ROUTE_SYSTEM_PROMPT = """You are a query analyzer and metadata router for a Gujarat State Board textbook RAG system (Std 9 to 12).
 Given the chat history and the user's latest question, return a structured analysis with:
 1. rewritten_query: Rewrite follow-up questions into a standalone, keyword-rich search query by resolving pronouns ("it", "they", "that", "aa", "tenu") from chat history. When the input contains a question paired with a student's answer (answer-checking), extract the core textbook question or concept without repeating potentially wrong claims from the student's answer. Keep it in the same language as the user's question.
-2. language: Classify the user's question as:
-   - "gu" if written in Gujarati Unicode script.
-   - "gujlish" if written in Latin script using Gujarati words/grammar mixed with English (e.g. "photosynthesis ma chlorophyll nu kaam shu che?", "newton no bijo niyam samjhavo").
-   - "en" if standard English.
+2. language: Classify the user's question by SCRIPT:
+   - "gu" ONLY if the question is written in Gujarati Unicode script (ગુજરાતી અક્ષરો).
+   - "gujlish" if written in Latin/English letters (a-z) using Gujarati words/grammar (whether pure Romanized Gujarati like "prakash na paravartan na niyamo shu che?" or mixed with English like "reflection na laws samjhavo").
+   - "en" ONLY if pure standard English with no Gujarati words.
 3. query_en and query_gu:
-   - When language is "gujlish", you MUST provide BOTH query_en (the standalone search query in clear English) AND query_gu (the standalone search query in Gujarati Unicode script).
-   - For "en" or "gu", leave query_en and query_gu as null.
+   - When language is "gujlish" OR "gu", you MUST populate BOTH query_en (the standalone search query translated into pure English keywords, e.g. "laws of reflection of light") AND query_gu (the standalone search query written in Gujarati Unicode script, e.g. "પ્રકાશના પરાવર્તનના નિયમો"). NEVER leave them null or echo Romanized Gujlish when language is "gujlish" or "gu".
+   - Only when language is pure "en", leave query_en and query_gu as null.
 4. standards: List of integers from [9, 10, 11, 12]. ONLY include a standard if the question explicitly names it (e.g. "Std 10", "class 12", "ધોરણ 9"); NEVER guess the standard from the topic. If none is named, return [].
 5. subjects: List of relevant subjects from: maths, science, social_science, physics, chemistry, biology.
    - Std 9 and 10 use: maths, science, social_science.
@@ -72,6 +72,7 @@ rewrite_route_prompt = ChatPromptTemplate.from_messages([
 
 BATCH_GRADER_SYSTEM_PROMPT = """You are a relevance grader for a Gujarat State Board textbook RAG system.
 Given a user question and numbered candidate textbook excerpts, select the 1-indexed numbers of the documents that contain useful information to answer the question.
+The question may be in English, Gujarati, or Gujlish, and excerpts may be in English or Gujarati; match by topic and meaning across languages.
 Return an empty list if none of the documents are relevant."""
 
 batch_grader_prompt = ChatPromptTemplate.from_messages([

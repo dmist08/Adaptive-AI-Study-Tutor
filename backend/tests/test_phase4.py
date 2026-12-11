@@ -583,3 +583,42 @@ async def test_quiz_empty_questions_rejected_retried_and_refused(monkeypatch):
     assert out_refused["refused"] is True
     assert out_refused["quiz"] is None
     assert out_refused["citations"] == []
+
+
+@pytest.mark.asyncio
+async def test_zero_valid_citations_in_answer_hint_check_retries_then_refuses(monkeypatch):
+    for mode in ("answer", "hint", "check_answer"):
+        _mock_retrieval_and_fast(monkeypatch, grounded=True)
+        # Keep handle on grounding checker mock to verify LLM grounding isn't even passed un-cited output
+        mock_llm = MagicMock()
+        if mode == "check_answer":
+            # Out-of-range [99] and uncited explanation both have 0 valid [n] markers
+            no_cit = AnswerCheckOutput(verdict="correct", explanation="Your answer matches the law.")
+            bad_cit = AnswerCheckOutput(verdict="correct", explanation="Your answer matches the law [99].")
+            good_cit = AnswerCheckOutput(verdict="correct", explanation="Your answer matches the law [1].")
+            mock_struct = MagicMock()
+            mock_struct.ainvoke = AsyncMock(side_effect=[no_cit, good_cit])
+            mock_llm.with_structured_output.return_value = mock_struct
+            target_mock = mock_struct
+        else:
+            no_cit = SimpleNamespace(content="The angle of incidence equals the angle of reflection.")
+            bad_cit = SimpleNamespace(content="The angle of incidence equals the angle of reflection [99].")
+            good_cit = SimpleNamespace(content="The angle of incidence equals the angle of reflection [1].")
+            mock_llm.ainvoke = AsyncMock(side_effect=[no_cit, good_cit])
+            target_mock = mock_llm
+        monkeypatch.setattr("app.graph.nodes.get_llm", lambda **kwargs: mock_llm)
+
+        # Retry once and succeed when second attempt provides valid [1]
+        out_ok = await run_rag_agent("What is reflection?", [], scope={"standard": 10}, mode=mode)
+        assert out_ok["refused"] is False
+        assert "[1]" in out_ok["generation"]
+        assert target_mock.ainvoke.await_count == 2
+
+        # Retry once and refuse cleanly if both attempts lack valid [n] markers (including invalid [99])
+        target_mock.ainvoke = AsyncMock(side_effect=[bad_cit, no_cit])
+        out_ref = await run_rag_agent("What is reflection?", [], scope={"standard": 10}, mode=mode)
+        assert out_ref["refused"] is True
+        assert out_ref["citations"] == []
+        assert out_ref["quiz"] is None
+        assert out_ref["verdict"] is None
+        assert target_mock.ainvoke.await_count == 2

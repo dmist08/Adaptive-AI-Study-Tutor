@@ -45,7 +45,8 @@ async def test_rewrite_and_route_overrides_standard_and_forces_gujarati_script(m
         {"question": "What is the law of reflection?", "chat_history": [], "scope": {"standard": 10}}
     )
     assert res["language"] == "en"
-    assert res["filters"] == {"standard": [10], "subject": ["science"], "medium": ["en"]}
+    assert res["filters"] == {"standard": [10], "medium": ["en"]}
+    assert res["subject"] == "science"
 
     # Gujarati script always resolves to language="gu" even if mocked LLM said "en"
     _mock_structured_router(
@@ -61,7 +62,8 @@ async def test_rewrite_and_route_overrides_standard_and_forces_gujarati_script(m
         {"question": "પરાવર્તનનો નિયમ શું છે?", "chat_history": [], "scope": {}}
     )
     assert res_gu["language"] == "gu"
-    assert res_gu["filters"]["medium"] == ["gu"]
+    assert res_gu["filters"] == {"medium": ["gu"]}
+    assert res_gu["subject"] == "science"
 
 
 @pytest.mark.asyncio
@@ -81,6 +83,8 @@ async def test_gujlish_dual_query_retrieval(monkeypatch):
         {"question": "photosynthesis ma chlorophyll nu kaam shu che?", "chat_history": [], "scope": {}}
     )
     assert route_out["language"] == "gujlish"
+    assert route_out["subject"] == "science"
+    assert "subject" not in route_out["filters"]
     assert route_out["query_en"] == "role of chlorophyll in photosynthesis"
     assert route_out["query_gu"] == "પ્રકાશસંશ્લેષણમાં ક્લોરોફિલનું કાર્ય"
 
@@ -109,8 +113,88 @@ async def test_gujlish_dual_query_retrieval(monkeypatch):
         **route_out,
     })
     assert len(seen_calls) == 2
+    assert all("subject" not in f for _, f in seen_calls)
     assert {q for q, _ in seen_calls} == {route_out["query_en"], route_out["query_gu"]}
     assert [d.metadata["chunk_id"] for d in ret_out["documents"]] == ["en-1", "gu-1"]
+
+
+@pytest.mark.asyncio
+async def test_gujlish_reflection_std10_bilingual_queries_and_grader(monkeypatch):
+    """Std 10 Gujlish reflection must preserve query_en/query_gu and pass both to dual retrieval & grader."""
+    from app.graph.nodes import grade_documents
+
+    _mock_structured_router(
+        monkeypatch,
+        QueryAnalysis(
+            rewritten_query="prakash na paravartan na niyamo shu che?",
+            # Even if model labels Latin script as "gu", script check promotes to "gujlish" and keeps translations
+            language="gu",
+            query_en="laws of reflection of light",
+            query_gu="પ્રકાશના પરાવર્તનના નિયમો",
+            standards=[],
+            subjects=["physics"],
+        ),
+    )
+    route_out = await rewrite_and_route({
+        "question": "prakash na paravartan na niyamo shu che?",
+        "chat_history": [],
+        "scope": {"standard": 10},
+    })
+    assert route_out["language"] == "gujlish"
+    assert route_out["filters"] == {"standard": [10]}
+    assert route_out["subject"] == "science"
+    assert route_out["query_en"] == "laws of reflection of light"
+    assert route_out["query_gu"] == "પ્રકાશના પરાવર્તનના નિયમો"
+
+    seen_retrieval = []
+
+    async def fake_hybrid(query, filters, **kwargs):
+        seen_retrieval.append((query, dict(filters), kwargs.get("hard_standard")))
+        if filters.get("medium") == ["en"]:
+            return ([{
+                "chunk_id": "en-refl",
+                "text": "The angle of incidence is equal to the angle of reflection.",
+                "metadata": {"document_id": "std10-en-science", "textbook_name": "Science", "standard": 10, "subject": "science", "medium": "en", "page_number": 148},
+                "rrf_score": 0.032,
+            }], False)
+        return ([{
+            "chunk_id": "gu-refl",
+            "text": "આપાતકોણ અને પરાવર્તનકોણ સમાન હોય છે.",
+            "metadata": {"document_id": "std10-gu-science", "textbook_name": "વિજ્ઞાન", "standard": 10, "subject": "science", "medium": "gu", "page_number": 149},
+            "rrf_score": 0.033,
+        }], False)
+
+    monkeypatch.setattr("app.chains.retriever.hybrid_search_with_meta", fake_hybrid)
+    ret_out = await retrieve({
+        "question": "prakash na paravartan na niyamo shu che?",
+        "scope": {"standard": 10},
+        **route_out,
+    })
+    assert len(seen_retrieval) == 2
+    assert {q for q, _, _ in seen_retrieval} == {"laws of reflection of light", "પ્રકાશના પરાવર્તનના નિયમો"}
+    assert all(f.get("standard") == [10] and "subject" not in f and hard == 10 for _, f, hard in seen_retrieval)
+
+    grader_prompts = []
+    mock_grader = MagicMock()
+
+    async def fake_grade(prompt_val):
+        grader_prompts.append(str(prompt_val))
+        return GraderResult(relevant_doc_numbers=[1, 2])
+
+    mock_grader.ainvoke = AsyncMock(side_effect=fake_grade)
+    mock_fast = MagicMock()
+    mock_fast.with_structured_output.return_value = mock_grader
+    monkeypatch.setattr("app.graph.nodes.get_structured_llm", lambda temperature=0.0: mock_fast)
+
+    grade_out = await grade_documents({
+        "question": "prakash na paravartan na niyamo shu che?",
+        **route_out,
+        "documents": ret_out["documents"],
+    })
+    assert grade_out["is_relevant"] is True
+    assert len(grade_out["documents"]) == 2
+    assert "laws of reflection of light" in grader_prompts[0]
+    assert "પ્રકાશના પરાવર્તનના નિયમો" in grader_prompts[0]
 
 
 @pytest.mark.asyncio
@@ -136,6 +220,7 @@ async def test_regression_law_of_reflection_scope_std10_citations_and_refuse_aft
 
     async def fake_hybrid(query, filters, **kwargs):
         assert filters.get("standard") == [10]
+        assert "subject" not in filters
         return ([std10_doc], False)
 
     monkeypatch.setattr("app.chains.retriever.hybrid_search_with_meta", fake_hybrid)
@@ -167,7 +252,8 @@ async def test_regression_law_of_reflection_scope_std10_citations_and_refuse_aft
 
     out = await run_rag_agent("What is the law of reflection?", [], scope={"standard": 10})
     assert out["refused"] is False
-    assert all(c["standard"] == 10 for c in out["citations"])
+    assert out["subject"] == "science"
+    assert all(c["standard"] == 10 and c["subject"] == "science" for c in out["citations"])
     assert [c["n"] for c in out["citations"]] == [1]
     assert "[1]" in out["generation"]
     assert "【1】" not in out["generation"]

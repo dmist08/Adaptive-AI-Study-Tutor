@@ -472,6 +472,8 @@ async def run_pipeline_question(
         state["query_en"] = None
     if "query_gu" in annotations:
         state["query_gu"] = None
+    if "subject" in annotations:
+        state["subject"] = None
     if "standard_fallback" in annotations:
         state["standard_fallback"] = False
     if "grounding_feedback" in annotations:

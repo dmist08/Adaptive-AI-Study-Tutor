@@ -84,15 +84,15 @@ class QueryAnalysis(BaseModel):
         description="Standalone search query resolving conversational references."
     )
     language: Literal["en", "gu", "gujlish"] = Field(
-        description="'gu' for Gujarati script, 'gujlish' for romanised Gujarati+English, 'en' for English."
+        description="'gu' ONLY for Gujarati Unicode script, 'gujlish' for Gujarati words in Latin script (with or without English), 'en' for pure English."
     )
     query_en: Optional[str] = Field(
         default=None,
-        description="English standalone search query (required when language='gujlish').",
+        description="Pure English standalone search query (required when language='gujlish' or 'gu').",
     )
     query_gu: Optional[str] = Field(
         default=None,
-        description="Gujarati Unicode standalone search query (required when language='gujlish').",
+        description="Gujarati Unicode standalone search query (required when language='gujlish' or 'gu').",
     )
     standards: List[int] = Field(
         default_factory=list,
@@ -225,11 +225,11 @@ async def rewrite_and_route(state: dict) -> dict:
     else:
         subjects = _normalize_subjects(subjects, standards)
 
+    resolved_subject: Optional[str] = subjects[0] if subjects else None
+
     filters: dict = {}
     if standards:
         filters["standard"] = standards
-    if subjects:
-        filters["subject"] = subjects
 
     explicit_medium = scope.get("medium")
     if explicit_medium in ("en", "gu"):
@@ -242,7 +242,7 @@ async def rewrite_and_route(state: dict) -> dict:
         query_gu = query_gu or rewritten_query
 
     logger.info(
-        f"rewrite_and_route: lang={language}, filters={filters}, "
+        f"rewrite_and_route: lang={language}, subject={resolved_subject}, filters={filters}, "
         f"query='{rewritten_query[:60]}'"
     )
     return {
@@ -250,6 +250,7 @@ async def rewrite_and_route(state: dict) -> dict:
         "language": language,
         "query_en": query_en,
         "query_gu": query_gu,
+        "subject": resolved_subject,
         "filters": filters,
     }
 
@@ -327,8 +328,13 @@ async def grade_documents(state: dict) -> dict:
     """Grade all retrieved documents in a single structured async LLM call."""
     question = state.get("rewritten_query", state["question"])
     language = state.get("language", "en")
-    if language == "gujlish" and state.get("query_en"):
-        question = f"{question} ({state['query_en']})"
+    if language == "gujlish":
+        extra_terms = [
+            term for term in (state.get("query_en"), state.get("query_gu"))
+            if term and term != question
+        ]
+        if extra_terms:
+            question = f"{question} ({'; '.join(dict.fromkeys(extra_terms))})"
     documents = state.get("documents", [])
 
     if not documents:
@@ -380,7 +386,10 @@ async def grade_documents(state: dict) -> dict:
     return {"documents": relevant_docs, "is_relevant": True}
 
 
-def _build_citations_and_context(documents: List[Document]) -> tuple[list[dict], str]:
+def _build_citations_and_context(
+    documents: List[Document],
+    fallback_subject: Optional[str] = None,
+) -> tuple[list[dict], str]:
     """Assign 1-indexed citation numbers [n] per unique page and format numbered context."""
     citations: list[dict] = []
     page_to_n: dict[str, int] = {}
@@ -397,7 +406,7 @@ def _build_citations_and_context(documents: List[Document]) -> tuple[list[dict],
                 "document_id": meta.get("document_id", ""),
                 "textbook_name": meta.get("textbook_name", ""),
                 "standard": meta.get("standard", ""),
-                "subject": meta.get("subject", ""),
+                "subject": meta.get("subject") or fallback_subject or "",
                 "medium": meta.get("medium", ""),
                 "page_number": meta.get("page_number", 0),
                 "snippet": doc.page_content[:300],
@@ -419,6 +428,7 @@ def _normalize_quiz(
     scope: dict,
     language: str,
     standard_fallback: bool,
+    state_subject: Optional[str] = None,
 ) -> tuple[str, dict]:
     """Enforce contract.md quiz invariants: valid citation_n, options only for mcq, one-line intro."""
     valid_ns = [c["n"] for c in citations if c.get("n") is not None]
@@ -437,7 +447,7 @@ def _normalize_quiz(
     if std is None:
         std = 10
 
-    raw_subj = scope.get("subject") or meta0.get("subject") or raw.subject
+    raw_subj = scope.get("subject") or meta0.get("subject") or state_subject or raw.subject
     subj_list = _normalize_subjects([str(raw_subj).lower()], [std]) if raw_subj else []
     subj = subj_list[0] if subj_list else ("science" if std in (9, 10) else "physics")
 
@@ -510,7 +520,7 @@ async def generate(state: dict) -> dict:
             "verdict": None,
         }
 
-    citations, context_str = _build_citations_and_context(documents)
+    citations, context_str = _build_citations_and_context(documents, fallback_subject=state.get("subject"))
 
     language_instruction = LANGUAGE_INSTRUCTIONS.get(language, LANGUAGE_INSTRUCTIONS["en"])
     std_note = ""
@@ -520,8 +530,8 @@ async def generate(state: dict) -> dict:
 
     fb = state.get("grounding_feedback")
     fb_note = (
-        f"- STRICT CORRECTION: A previous draft was rejected for unsupported claims ({fb}). "
-        "Include ONLY claims explicitly stated in the Context sources."
+        f"- STRICT CORRECTION: A previous draft was rejected ({fb}). "
+        "Include ONLY claims explicitly stated in Context and cite sources inline with [1], [2]."
         if fb else ""
     )
 
@@ -548,6 +558,7 @@ async def generate(state: dict) -> dict:
             scope=scope,
             language=language,
             standard_fallback=bool(state.get("standard_fallback")),
+            state_subject=state.get("subject"),
         )
     elif mode == "check_answer":
         llm = get_llm(temperature=0.0, streaming=False).with_structured_output(AnswerCheckOutput)
@@ -566,16 +577,12 @@ async def generate(state: dict) -> dict:
         response = await llm.ainvoke(prompt_value)
         generation = str(getattr(response, "content", response)).strip()
 
-    # Normalize fullwidth brackets (e.g. 【1】 -> [1]) and ensure inline [n] markers when citations exist
+    # Normalize fullwidth brackets (e.g. 【1】 -> [1])
     generation = re.sub(
         r"【([\d\s,]+)】",
         lambda m: " ".join(f"[{tok.strip()}]" for tok in m.group(1).split(",") if tok.strip().isdigit()),
         generation,
     )
-    if mode in ("answer", "check_answer", "hint") and citations:
-        valid_ns = [c["n"] for c in citations if c.get("n") is not None]
-        if valid_ns and not re.search(r"\[\d+\]", generation):
-            generation = f"{generation} [{valid_ns[0]}]"
 
     logger.info(
         f"Generated response (mode={mode}, {len(generation)} chars, lang={language}) "
@@ -619,6 +626,42 @@ async def check_hallucination(state: dict) -> dict:
 
     if state.get("refused") or not generation or not documents:
         return {"is_grounded": True}
+
+    if mode in ("answer", "hint", "check_answer"):
+        valid_ns = {
+            int(c["n"])
+            for c in (state.get("citations") or [])
+            if c.get("n") is not None
+        }
+        found_valid = [
+            int(m)
+            for m in re.findall(r"\[(\d+)\]", generation)
+            if int(m) in valid_ns
+        ]
+        if not found_valid:
+            reason = (
+                f"Response has zero valid inline [n] citation markers matching {sorted(valid_ns)}."
+                if valid_ns
+                else "Response has zero valid inline [n] citation markers."
+            )
+            logger.info(
+                f"Grounding check: NOT grounded (mode={mode}, retry={retry_count}, reason={reason!r})"
+            )
+            if retry_count < 1:
+                return {
+                    "is_grounded": False,
+                    "retry_count": retry_count + 1,
+                    "grounding_feedback": reason,
+                }
+            return {
+                "is_grounded": False,
+                "refused": True,
+                "retry_count": retry_count + 1,
+                "generation": get_refusal_message(language),
+                "citations": [],
+                "quiz": None,
+                "verdict": None,
+            }
 
     if mode == "quiz" and (not isinstance(quiz, dict) or not quiz.get("questions")):
         reason = "Quiz questions list was empty; generate 3-5 grounded questions from Context facts."

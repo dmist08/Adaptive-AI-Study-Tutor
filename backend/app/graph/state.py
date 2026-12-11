@@ -19,6 +19,7 @@ class GraphState(TypedDict):
     language: str
     query_en: Optional[str]
     query_gu: Optional[str]
+    subject: Optional[str]
     filters: dict
 
     # Retrieval
