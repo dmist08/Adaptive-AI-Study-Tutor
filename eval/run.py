@@ -131,8 +131,24 @@ def _is_rate_limit_error(exc: Exception) -> Tuple[bool, bool, Optional[float]]:
     return True, is_daily, retry_after
 
 
+def _is_transient_network_error(exc: Exception) -> bool:
+    msg = str(exc).lower()
+    return any(
+        needle in msg
+        for needle in (
+            "getaddrinfo failed",
+            "consuming input failed",
+            "server closed the connection",
+            "connection error",
+            "connection reset",
+            "timed out",
+            "temporarily unavailable",
+        )
+    )
+
+
 async def _with_retry(coro_fn, max_retries: int = 5, base_delay: float = 2.0):
-    """Execute async callable with exponential backoff on transient 429s."""
+    """Execute async callable with exponential backoff on transient 429s and DB/network blips."""
     for attempt in range(max_retries + 1):
         try:
             return await coro_fn()
@@ -140,11 +156,13 @@ async def _with_retry(coro_fn, max_retries: int = 5, base_delay: float = 2.0):
             is_429, is_daily, retry_after = _is_rate_limit_error(exc)
             if is_daily:
                 raise DailyRateLimitError(str(exc)) from exc
-            if not is_429 or attempt >= max_retries:
+            is_transient = _is_transient_network_error(exc)
+            if (not is_429 and not is_transient) or attempt >= max_retries:
                 raise
             wait_s = retry_after if retry_after is not None else base_delay * (2**attempt)
-            wait_s = min(max(wait_s, 1.0) + random.uniform(0.1, 0.8), 60.0)
-            print(f"  [429] Rate limited, retrying in {wait_s:.1f}s (attempt {attempt + 1}/{max_retries})")
+            wait_s = min(max(wait_s, 2.0) + random.uniform(0.1, 0.8), 60.0)
+            tag = "429" if is_429 else "RETRY"
+            print(f"  [{tag}] {type(exc).__name__}, retrying in {wait_s:.1f}s (attempt {attempt + 1}/{max_retries})")
             await asyncio.sleep(wait_s)
 
 
@@ -557,8 +575,8 @@ async def judge_faithfulness(
 
     prompt = (
         "You are a strict faithfulness evaluator for a textbook RAG tutor.\n"
-        "Extract the atomic factual claims made in the Answer (ignore pure formatting headers) "
-        "and check whether EACH claim is directly supported by the Cited Chunks.\n"
+        "Extract at most 12 concise atomic factual claims made in the Answer (ignore pure formatting headers) "
+        "and check whether EACH claim is directly supported by the Cited Chunks (keep each reason under 20 words).\n"
         "If the answer makes claims not present in the Cited Chunks, mark supported=false.\n\n"
         f"Cited Chunks:\n{cited_chunks_text}\n\n"
         f"Answer:\n{answer}"
@@ -571,17 +589,32 @@ async def judge_faithfulness(
     except DailyRateLimitError:
         raise
     except Exception:
-        # Fallback to plain JSON prompt if structured output fails on edge formatting
+        # Fallback to plain JSON prompt if structured output fails on edge formatting or token limit
         fallback_prompt = (
             prompt
-            + '\n\nReturn ONLY JSON: {"claims": [{"claim": "...", "supported": true, "reason": "..."}]}'
+            + '\n\nReturn ONLY compact JSON with at most 10 claims: {"claims": [{"claim": "...", "supported": true, "reason": "..."}]}'
         )
-        resp = await _with_retry(lambda: judge_llm.ainvoke(fallback_prompt))
-        raw = str(getattr(resp, "content", resp)).strip()
-        if "```" in raw:
-            raw = raw.split("```")[1].replace("json", "", 1).strip()
-        data = json.loads(raw)
-        claims = [ClaimVerdict(**c) for c in data.get("claims", [])]
+        try:
+            resp = await _with_retry(lambda: judge_llm.ainvoke(fallback_prompt))
+            raw = str(getattr(resp, "content", resp)).strip()
+            if "```" in raw:
+                raw = raw.split("```")[1].replace("json", "", 1).strip()
+            m_obj = re.search(r"\{.*\}", raw, re.S)
+            if m_obj:
+                raw = m_obj.group(0)
+            data = json.loads(raw)
+            claims = [ClaimVerdict(**c) for c in data.get("claims", [])]
+        except DailyRateLimitError:
+            raise
+        except Exception as fallback_exc:
+            print(f"  [JUDGE WARN] Faithfulness parse failed: {fallback_exc}")
+            return {
+                "score": None,
+                "supported_claims": 0,
+                "total_claims": 0,
+                "claims": [],
+                "judge_error": str(fallback_exc),
+            }
 
     total = len(claims)
     supported = sum(1 for c in claims if c.supported)
@@ -686,7 +719,11 @@ def compute_summary(
 
         recall_hits = [1.0 if r["recall_at_5"] else 0.0 for r in ans]
         recall_book_hits = [1.0 if r["recall_at_5_book"] else 0.0 for r in ans]
-        faith_scores = [r["faithfulness"]["score"] for r in non_refused_all if r.get("faithfulness")]
+        faith_scores = [
+            r["faithfulness"]["score"]
+            for r in non_refused_all
+            if r.get("faithfulness") and r["faithfulness"].get("score") is not None
+        ]
         cit_scores = [1.0 if r["citation_accurate"] else 0.0 for r in answered]
         refusal_correct = [1.0 if (r["refused"] == r["must_refuse"]) else 0.0 for r in sub]
         must_refuse_correct = [1.0 if r["refused"] else 0.0 for r in ref]
