@@ -19,11 +19,16 @@ function remarkCitationLinks({ links }) {
         addLinks(child);
         return [child];
       }
-      return child.value.split(/(\[\d+\])/).filter(Boolean).map((value) => {
-        const target = links.get(value);
-        return target
-          ? { type: 'link', url: target, children: [{ type: 'text', value }] }
-          : { type: 'text', value };
+      return child.value.split(/(\s*\[\d+\])/).filter(Boolean).flatMap((value) => {
+        const marker = /^(\s*)(\[\d+\])$/.exec(value);
+        const target = marker && links.get(marker[2]);
+        if (!target) return [{ type: 'text', value }];
+
+        // Keep the source number with the preceding word, even across inline formatting.
+        return [
+          { type: 'text', value: marker[1] ? '\u00a0' : '\u2060' },
+          { type: 'link', url: target, children: [{ type: 'text', value: marker[2] }] },
+        ];
       });
     });
   }

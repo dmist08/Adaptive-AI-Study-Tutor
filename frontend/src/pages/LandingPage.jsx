@@ -18,7 +18,7 @@ export default function LandingPage() {
 
   return (
     <>
-      <PublicHeader action={!user && <Link to="/login" className="button">Sign in</Link>} />
+      <PublicHeader compactBrand action={!user && <Link to="/login" className="button">Sign in</Link>} />
       <main className="landing-page">
         <section className="landing-intro" aria-labelledby="landing-title">
           <h1 id="landing-title">Study your <span>Gujarat Board</span> textbooks</h1>

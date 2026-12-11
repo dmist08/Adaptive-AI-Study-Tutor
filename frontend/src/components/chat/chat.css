@@ -45,12 +45,35 @@
 }
 .chat-composer textarea:focus-visible { outline-offset: 0; }
 .composer-actions { display: flex; justify-content: space-between; gap: .3rem; align-items: center; padding: .4rem .5rem; }
-.mode-switch { display: flex; flex-wrap: wrap; gap: .12rem; padding: .15rem; min-width: 0; }
-.mode-switch label { position: relative; cursor: pointer; }
-.mode-switch input { opacity: 0; position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
-.mode-switch span { display: block; padding: .35rem .55rem; border-radius: .2rem; font-size: .8125rem; color: var(--muted); }
-.mode-switch input:checked + span { background: var(--accent-wash); color: var(--accent); font-weight: 650; }
-.mode-switch input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+
+
+
+
+
+.study-actions { display: flex; gap: .35rem; align-items: center; min-width: 0; }
+.study-tools { position: relative; }
+.study-tools-button { min-height: 2.25rem; min-width: 2.25rem; padding: .3rem; }
+.study-tools-menu {
+  position: absolute; z-index: 1; left: 0; bottom: calc(100% + .35rem);
+  width: min(18rem, calc(100vw - 2 * var(--gutter) - 1.5rem)); max-height: min(50vh, 20rem);
+  overflow-y: auto; padding: .25rem; border: 1px solid var(--control);
+  border-radius: .3rem; background: var(--sheet);
+}
+.study-tools-menu button {
+  display: grid; gap: .08rem; width: 100%; padding: .5rem .55rem; border-radius: .2rem;
+  text-align: left; font-size: .875rem; font-weight: 600;
+}
+.study-tools-menu button:is(:hover, :focus) { background: var(--wash); }
+.study-tools-menu button:focus-visible { outline-offset: -2px; }
+.study-tools-menu .meta { font-weight: 400; }
+.tool-chip {
+  display: inline-flex; align-items: center; gap: .35rem; min-height: 2rem; padding: .25rem .45rem;
+  background: var(--accent-wash); color: var(--accent); border-radius: .2rem;
+  font-size: .8125rem; font-weight: 600;
+}
+.tool-chip:hover { text-decoration: underline; text-underline-offset: .16em; }
+.tool-chip svg { flex-shrink: 0; }
 .send-button { min-height: 2.2rem; }
 .quiz-card { display: grid; gap: 1rem; padding: 1rem; margin-top: 1rem; border: 1px solid var(--control); background: var(--sheet); }
 .quiz-card h3 { font-size: 1.35rem; }
@@ -66,6 +89,6 @@
 .quiz-result { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .5rem; }
 
 @media (max-width: 430px) {
-  .mode-switch span { padding-inline: .3rem; }
+
   .send-button { padding-inline: .45rem; }
 }

@@ -4,7 +4,7 @@ import Sidebar from './Sidebar';
 import TopAppBar from './TopAppBar';
 import { ChatProvider } from '../../contexts/ChatContext';
 
-const compactLayout = '(max-width: 760px)';
+const compactLayout = '(width < 768px)';
 
 function Workspace() {
   const [compact, setCompact] = useState(() => window.matchMedia(compactLayout).matches);
