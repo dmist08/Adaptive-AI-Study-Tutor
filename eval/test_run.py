@@ -65,3 +65,62 @@ def test_collect_cited_chunks_and_summary():
     assert s["en"]["recall_at_5"] == 1.0
     assert s["en"]["faithfulness"] == 1.0
     assert s["gu"]["recall_at_5"] == 0.0
+
+
+@pytest.mark.asyncio
+async def test_judge_quiz_validation_and_score_qa():
+    from unittest.mock import AsyncMock, MagicMock
+    from eval.run import FaithfulnessJudgment, ClaimVerdict, _score_qa_item, judge_quiz
+
+    # Invalid quiz structure fails cleanly without calling LLM
+    bad = await judge_quiz(MagicMock(), {"topic": "x"}, [], "")
+    assert not bad["valid_structure"]
+
+    # Valid quiz + mocked grounded LLM judge passes
+    mock_structured = MagicMock()
+    mock_structured.ainvoke = AsyncMock(return_value=MagicMock(grounded=True, reason="ok"))
+    mock_judge = MagicMock()
+    mock_judge.with_structured_output.return_value = mock_structured
+
+    quiz = {
+        "topic": "Acids",
+        "standard": 10,
+        "subject": "science",
+        "questions": [
+            {
+                "id": "q1",
+                "type": "mcq",
+                "question": "Which gas?",
+                "options": ["A", "B", "C", "D"],
+                "answer": "A",
+                "explanation": "CO2",
+                "citation_n": 1,
+            }
+        ],
+    }
+    res = await judge_quiz(mock_judge, quiz, [{"n": 1}], "[1] CO2 is formed")
+    assert res["valid_structure"] and res["grounded"]
+
+    # _score_qa_item checks inline [n] markers & expected book/page
+    faith_struct = MagicMock()
+    faith_struct.ainvoke = AsyncMock(
+        return_value=FaithfulnessJudgment(claims=[ClaimVerdict(claim="c1", supported=True, reason="ok")])
+    )
+    mock_judge.with_structured_output.return_value = faith_struct
+    sources = {
+        "std10-en-science": {"id": "std10-en-science", "standard": 10, "subject": "science", "medium": "en", "part": None, "file": "f.pdf"}
+    }
+    item = {"id": "q1", "language": "en", "standard": 10, "subject": "science", "expected_book": "std10-en-science", "expected_pages": [49], "must_refuse": False}
+    out = {
+        "generation": "CO2 is formed [1].",
+        "citations": [{"n": 1, "document_id": "std10-en-science", "textbook_name": "Science", "page_number": 49, "snippet": "CO2"}],
+        "refused": False,
+        "retrieved_docs": [SimpleNamespace(page_content="CO2", metadata={"document_id": "std10-en-science", "page_number": 49})],
+        "docs_for_gen": [SimpleNamespace(page_content="CO2", metadata={"document_id": "std10-en-science", "page_number": 49})],
+        "latency_ms": 120.0,
+        "llm_calls": 4,
+        "nodes_executed": ["retrieve", "grade_documents", "generate", "check_hallucination"],
+    }
+    scored = await _score_qa_item(item, out, mock_judge, sources, {})
+    assert scored["recall_at_5"] and scored["citation_accurate"] and scored["has_inline_markers"] and scored["markers_valid"]
+    assert scored["faithfulness"]["score"] == 1.0
