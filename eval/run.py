@@ -643,10 +643,13 @@ def print_summary_table(name: str, summary: Dict[str, Any], mode_summary: Option
 
 
 async def evaluate(args: argparse.Namespace) -> None:
+    golden_path = Path(args.dataset).resolve()
+    modes_path = Path(args.modes_dataset).resolve()
+    os.chdir(BACKEND_DIR)
+
     from app.config import settings
 
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
-    golden_path = Path(args.dataset)
     rows = load_jsonl(golden_path)
     sources_map = load_sources_map()
     db_info = get_indexed_medium_stats()
@@ -752,7 +755,6 @@ async def evaluate(args: argparse.Namespace) -> None:
     # Optional Phase 4 modes evaluation
     mode_results = None
     mode_summary = None
-    modes_path = Path(args.modes_dataset)
     if args.include_modes and modes_path.exists():
         mode_rows = load_jsonl(modes_path)
         mode_results = []
