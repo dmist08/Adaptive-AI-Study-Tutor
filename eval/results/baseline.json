@@ -3,7 +3,7 @@
   "timestamp_utc": "2026-12-11T01:12:53.977805+00:00",
   "dataset": "eval\\golden.jsonl",
   "subset_mode": true,
-  "subset_reason": "Groq daily limit hit during faithfulness judge (Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01kvac952hfx8rhw8kt93a9jqm` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 198621, Requested 2752. Please try again in 9m53.136s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing', 'type': 'tokens', 'code': 'rate_limit_exceeded'}}).",
+  "subset_reason": "Groq daily limit hit during faithfulness judge (Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01kvac952hfx8rhw8kt93a9jqm` service tier",
   "seed": 42,
   "indexed_mediums": {
     "status": "ok",
@@ -154,49 +154,7 @@
       "faithfulness": {
         "score": 0.125,
         "supported_claims": 1,
-        "total_claims": 8,
-        "claims": [
-          {
-            "claim": "Apical meristem is located at the tips of roots and shoots.",
-            "supported": false,
-            "reason": "Chunk 2 mentions root and shoot apical meristems but does not specify their location."
-          },
-          {
-            "claim": "Apical meristem drives primary growth, i.e., the increase in length of the plant axis.",
-            "supported": true,
-            "reason": "Chunk 2 states that root and shoot apical meristems contribute to elongation growth of plant axes, which corresponds to primary growth."
-          },
-          {
-            "claim": "Apical meristem produces new cells that differentiate into all primary tissues (epidermal, ground, and vascular).",
-            "supported": false,
-            "reason": "Chunk 1 describes meristematic tissues but does not state that apical meristem produces all primary tissues."
-          },
-          {
-            "claim": "Intercalary meristem is found in the internodes of grasses and other monocots, often near the base of leaves or leaf sheaths.",
-            "supported": false,
-            "reason": "Chunk 2 mentions intercalary meristem but does not describe its location."
-          },
-          {
-            "claim": "Intercalary meristem is responsible for elongation of internodes, allowing rapid lengthening of stems and the ability to regrow after grazing or cutting.",
-            "supported": false,
-            "reason": "Chunk 2 indicates intercalary meristem contributes to elongation growth of plant axes, but does not mention regrowth after grazing or cutting."
-          },
-          {
-            "claim": "Lateral meristem is situated along the sides of stems and roots (e.g., vascular cambium and cork cambium).",
-            "supported": false,
-            "reason": "Chunk 1 lists lateral meristem but does not specify its location."
-          },
-          {
-            "claim": "Lateral meristem facilitates secondary growth, which increases the girth of stems and roots and forms protective bark.",
-            "supported": false,
-            "reason": "Chunk 1 mentions secondary growth in dicot roots and stems but does not link it to lateral meristem."
-          },
-          {
-            "claim": "These three meristematic tissues together enable plants to grow in length, add new segments, and expand in diameter, supporting overall development and adaptation.",
-            "supported": false,
-            "reason": "The cited chunks do not provide a combined statement about all three meristem types enabling these functions."
-          }
-        ]
+        "total_claims": 8
       },
       "latency_ms": 22089.8,
       "llm_calls": 6,
@@ -233,7 +191,7 @@
         }
       ],
       "citation_count": 2,
-      "generation_preview": "### Types of Meristematic Tissue and Their Functions  \n\n1. **Apical Meristem**  \n   - Located at the tips of roots and shoots.  \n   - Drives **primary growth**, i.e., the increase in length of the plant axis.  \n   - Produces new cells that differentiate into all primary tissues (epidermal, ground, and vascular).\n\n2. **Intercalary Meristem**  \n   - Found in the internodes of grasses and other monoc"
+      "generation_preview": "### Types of Meristematic Tissue and Their Functions  \n\n1. **Apical Meristem**  \n   - Located at the tips of roots and shoots.  \n   - Drives **primary growth**, i.e., the increase in length of the pla"
     },
     {
       "id": "en-std09-sci-03",
@@ -254,49 +212,7 @@
       "faithfulness": {
         "score": 0.25,
         "supported_claims": 2,
-        "total_claims": 8,
-        "claims": [
-          {
-            "claim": "The graph is a straight line because the velocity changes at a constant rate (constant acceleration).",
-            "supported": false,
-            "reason": "The cited chunk discusses area under a v‑t curve for uniform acceleration but does not explicitly state that the graph is a straight line."
-          },
-          {
-            "claim": "If the object starts from rest, the line passes through the origin and the area under the line forms a right‑angled triangle.",
-            "supported": false,
-            "reason": "The cited chunk does not mention starting from rest or the triangle shape for that case."
-          },
-          {
-            "claim": "If the object has an initial velocity v0, the line intercepts the velocity axis at v0; the area under the line then consists of a rectangle (base = t, height = v0) plus a triangle (base = t, height = v - v0).",
-            "supported": false,
-            "reason": "The cited chunk does not describe the rectangle and triangle decomposition for an initial velocity v0."
-          },
-          {
-            "claim": "Rectangle area = v0 * t.",
-            "supported": false,
-            "reason": "The cited chunk does not provide this specific formula for rectangle area."
-          },
-          {
-            "claim": "Triangle area = 1/2 * (v - v0) * t.",
-            "supported": false,
-            "reason": "The cited chunk does not provide this specific formula for triangle area."
-          },
-          {
-            "claim": "Total displacement x = rectangle area + triangle area.",
-            "supported": false,
-            "reason": "The cited chunk does not state this additive decomposition explicitly."
-          },
-          {
-            "claim": "Simplified expression x = (v0 + v)/2 * t.",
-            "supported": true,
-            "reason": "The cited chunk includes the formula x = (v0 + v)/2 * t (equation 2.7a)."
-          },
-          {
-            "claim": "Alternative form x = v0 * t + 1/2 * a * t^2.",
-            "supported": true,
-            "reason": "The cited chunk includes the formula x = v0 * t + 1/2 * a * t^2 (equation 2.6)."
-          }
-        ]
+        "total_claims": 8
       },
       "latency_ms": 23014.7,
       "llm_calls": 6,
@@ -333,7 +249,7 @@
         }
       ],
       "citation_count": 1,
-      "generation_preview": "### Shape of the Velocity‑Time Graph for Uniform Acceleration  \n\n- The graph is a **straight line** because the velocity changes at a constant rate (constant acceleration).  \n- If the object starts from rest, the line passes through the origin and the area under the line forms a **right‑angled triangle**.  \n- If the object has an initial velocity \\(v_{0}\\), the line intercepts the velocity axis at"
+      "generation_preview": "### Shape of the Velocity‑Time Graph for Uniform Acceleration  \n\n- The graph is a **straight line** because the velocity changes at a constant rate (constant acceleration).  \n- If the object starts fr"
     },
     {
       "id": "en-std09-sci-04",
@@ -354,44 +270,7 @@
       "faithfulness": {
         "score": 1.0,
         "supported_claims": 7,
-        "total_claims": 7,
-        "claims": [
-          {
-            "claim": "Compost is produced by decomposing farm waste material (livestock excreta, vegetable waste, animal refuse, domestic waste, sewage waste, straw, eradicated weeds, etc.) in pits.",
-            "supported": true,
-            "reason": "The cited chunk states that composting involves decomposing farm waste material such as livestock excreta, vegetable waste, animal refuse, domestic waste, sewage waste, straw, eradicated weeds, etc. in pits."
-          },
-          {
-            "claim": "Compost is rich in organic matter and nutrients.",
-            "supported": true,
-            "reason": "The cited chunk says the compost is rich in organic matter and nutrients."
-          },
-          {
-            "claim": "Vermi‑compost uses the same base material as compost but introduces earthworms to accelerate decomposition.",
-            "supported": true,
-            "reason": "The cited chunk explains that vermi‑compost is prepared by using earthworms to hasten the decomposition of plant and animal refuse, implying the same base material."
-          },
-          {
-            "claim": "The presence of earthworms speeds up the process and improves the quality of the final product.",
-            "supported": true,
-            "reason": "The cited chunk notes that vermi‑compost involves earthworms to hasten decomposition, which improves the compost quality."
-          },
-          {
-            "claim": "Green manure involves cultivating fast‑growing plants such as sun hemp or guar before sowing the main crop.",
-            "supported": true,
-            "reason": "The cited chunk describes green manure as growing plants like sun hemp or guar before sowing crop seeds."
-          },
-          {
-            "claim": "These plants are mulched by ploughing them into the soil, where they decompose and enrich the soil, especially with nitrogen and phosphorus.",
-            "supported": true,
-            "reason": "The cited chunk states that green manure plants are mulched by ploughing into the soil, enriching soil in nitrogen and phosphorus."
-          },
-          {
-            "claim": "Commercial fertilizers supply nitrogen, phosphorus, and potassium.",
-            "supported": true,
-            "reason": "The cited chunk says fertilizers supply nitrogen, phosphorus and potassium."
-          }
-        ]
+        "total_claims": 7
       },
       "latency_ms": 19036.4,
       "llm_calls": 6,
@@ -428,7 +307,7 @@
         }
       ],
       "citation_count": 1,
-      "generation_preview": "### Difference between Compost, Vermi‑compost, and Green Manure  \n\n1. **Compost**  \n   - Produced by decomposing farm waste material (livestock excreta, vegetable waste, animal refuse, domestic waste, sewage waste, straw, eradicated weeds, etc.) in pits.  \n   - Resulting material is rich in organic matter and nutrients.  \n\n2. **Vermi‑compost**  \n   - Same base material as compost, but earthworms a"
+      "generation_preview": "### Difference between Compost, Vermi‑compost, and Green Manure  \n\n1. **Compost**  \n   - Produced by decomposing farm waste material (livestock excreta, vegetable waste, animal refuse, domestic waste,"
     },
     {
       "id": "en-std10-sci-01",
@@ -449,34 +328,7 @@
       "faithfulness": {
         "score": 0.6,
         "supported_claims": 3,
-        "total_claims": 5,
-        "claims": [
-          {
-            "claim": "Sodium hydrogencarbonate (NaHCO₃) – commonly called baking soda",
-            "supported": false,
-            "reason": "Chunk [2] mentions sodium hydrogencarbonate but does not state it is commonly called baking soda"
-          },
-          {
-            "claim": "An acid (e.g., dilute sulphuric acid, H⁺ from any acid)",
-            "supported": true,
-            "reason": "Chunk [1] describes dilute sulphuric acid and chunk [2] says from any acid"
-          },
-          {
-            "claim": "Reaction equation: NaHCO₃ + H⁺ → CO₂ + H₂O + sodium salt of the acid",
-            "supported": true,
-            "reason": "Chunk [2] provides the same reaction equation"
-          },
-          {
-            "claim": "Gas produced: Carbon dioxide (CO₂)",
-            "supported": true,
-            "reason": "Chunk [1] states the reaction produces CO₂"
-          },
-          {
-            "claim": "The rapid generation of CO₂ displaces oxygen around the flame, helping to extinguish the fire",
-            "supported": false,
-            "reason": "Chunk [1] shows discharge but does not explicitly state displacement of oxygen or extinguishing effect"
-          }
-        ]
+        "total_claims": 5
       },
       "latency_ms": 24949.0,
       "llm_calls": 6,
@@ -513,7 +365,7 @@
         }
       ],
       "citation_count": 2,
-      "generation_preview": "### Chemical Reaction Used in a Soda‑Acid Fire Extinguisher  \n\n1. **Reactants**  \n   - Sodium hydrogencarbonate (NaHCO₃) – commonly called baking soda  \n   - An acid (e.g., dilute sulphuric acid, H⁺ from any acid)\n\n2. **Reaction Equation**  \n   - NaHCO₃ + H⁺ → CO₂ + H₂O + sodium salt of the acid  \n\n3. **Gas Produced**  \n   - **Carbon dioxide (CO₂)**  \n\n**Key point:** The rapid generation of CO₂ di"
+      "generation_preview": "### Chemical Reaction Used in a Soda‑Acid Fire Extinguisher  \n\n1. **Reactants**  \n   - Sodium hydrogencarbonate (NaHCO₃) – commonly called baking soda  \n   - An acid (e.g., dilute sulphuric acid, H⁺ f"
     },
     {
       "id": "en-std10-sci-02",
@@ -584,14 +436,7 @@
       "faithfulness": {
         "score": 0.0,
         "supported_claims": 0,
-        "total_claims": 1,
-        "claims": [
-          {
-            "claim": "I can’t answer that question based on the provided material.",
-            "supported": false,
-            "reason": "The answer states it cannot answer the question."
-          }
-        ]
+        "total_claims": 1
       },
       "latency_ms": 28245.2,
       "llm_calls": 6,
@@ -649,34 +494,7 @@
       "faithfulness": {
         "score": 0.4,
         "supported_claims": 2,
-        "total_claims": 5,
-        "claims": [
-          {
-            "claim": "Outside the magnet – the field lines emerge from the north pole and enter the south pole.",
-            "supported": true,
-            "reason": "Chunk [1] states that magnetic field lines curve out at both ends and form closed loops, implying they emerge from the north pole and enter the south pole."
-          },
-          {
-            "claim": "Inside the magnet – the direction is opposite: the lines run from the S‑pole back to the N‑pole, completing closed loops.",
-            "supported": true,
-            "reason": "Chunk [1] indicates that field lines curve out at both ends and meet to form closed loops, which requires the inside direction to be opposite, from S to N."
-          },
-          {
-            "claim": "At any point in space the magnetic field has one unique direction.",
-            "supported": false,
-            "reason": "Chunk [1] does not mention the uniqueness of the magnetic field direction at a point."
-          },
-          {
-            "claim": "If two field lines were to cross, the crossing point would have to possess two different directions simultaneously, which is physically impossible.",
-            "supported": false,
-            "reason": "Chunk [1] does not discuss crossing of field lines or the impossibility of two directions at a point."
-          },
-          {
-            "claim": "Therefore, magnetic field lines are drawn so that they never intersect, ensuring a single, well‑defined direction of the magnetic field at every location.",
-            "supported": false,
-            "reason": "Chunk [1] does not mention that field lines are drawn to avoid intersection or that this ensures a single direction."
-          }
-        ]
+        "total_claims": 5
       },
       "latency_ms": 23922.6,
       "llm_calls": 6,
@@ -713,7 +531,7 @@
         }
       ],
       "citation_count": 1,
-      "generation_preview": "### Direction of Magnetic Field Lines in a Bar Magnet  \n\n- **Outside the magnet** – the field lines emerge from the **north pole (N‑pole)** and enter the **south pole (S‑pole)**.  \n- **Inside the magnet** – the direction is opposite: the lines run **from the S‑pole back to the N‑pole**, completing closed loops.\n\n### Why Magnetic Field Lines Never Cross  \n\n- At any point in space the magnetic field"
+      "generation_preview": "### Direction of Magnetic Field Lines in a Bar Magnet  \n\n- **Outside the magnet** – the field lines emerge from the **north pole (N‑pole)** and enter the **south pole (S‑pole)**.  \n- **Inside the magn"
     },
     {
       "id": "en-std11-phy1-01",
@@ -734,8 +552,7 @@
       "faithfulness": {
         "score": 1.0,
         "supported_claims": 0,
-        "total_claims": 0,
-        "claims": []
+        "total_claims": 0
       },
       "latency_ms": 16390.3,
       "llm_calls": 4,
@@ -791,14 +608,7 @@
       "faithfulness": {
         "score": 0.0,
         "supported_claims": 0,
-        "total_claims": 1,
-        "claims": [
-          {
-            "claim": "I can’t provide an answer based on the given material.",
-            "supported": false,
-            "reason": "The assistant states it cannot answer; the cited chunks do not contain any information that would allow the assistant to answer the question, so the claim is not supported by the chunks."
-          }
-        ]
+        "total_claims": 1
       },
       "latency_ms": 19746.4,
       "llm_calls": 4,
@@ -854,59 +664,7 @@
       "faithfulness": {
         "score": 0.8,
         "supported_claims": 8,
-        "total_claims": 10,
-        "claims": [
-          {
-            "claim": "Aristotle’s claim – Motion required a continuous external force; a body would stop when the force ceased.",
-            "supported": false,
-            "reason": "No mention of Aristotle’s view in the cited chunks."
-          },
-          {
-            "claim": "Galileo’s double inclined plane experiment shows a ball released from rest on a smooth plane rolls down, climbs the opposite plane and reaches nearly the same height without any additional push.",
-            "supported": true,
-            "reason": "Chunk [3] describes the double inclined plane experiment and the ball reaching nearly the same height without additional push."
-          },
-          {
-            "claim": "When the second plane’s slope is reduced, the ball still reaches the same height but travels a longer distance, and on a horizontal plane it would keep moving indefinitely.",
-            "supported": true,
-            "reason": "Chunk [3] states that reducing the slope leads to the same height but longer distance, and a horizontal plane leads to infinite distance and motion never ceases."
-          },
-          {
-            "claim": "The ball continues to move even after the initial push is removed, proving that a continuous force is not necessary for sustained motion.",
-            "supported": true,
-            "reason": "Chunk [3] indicates the ball continues moving without additional push, implying no continuous force is needed."
-          },
-          {
-            "claim": "This directly contradicted Aristotle’s view and supported the idea of motion persisting on its own.",
-            "supported": false,
-            "reason": "The cited chunks do not mention Aristotle’s view or the contradiction."
-          },
-          {
-            "claim": "Inertia is the property of a body that makes it remain in its present state of rest or uniform straight‑line motion unless acted upon by an external force.",
-            "supported": true,
-            "reason": "Chunk [1] states that every body continues to be in its state of rest or uniform motion unless compelled by an external force."
-          },
-          {
-            "claim": "Expressed by Newton’s First Law: If the net external force on a body is zero, its acceleration is zero; therefore the body’s velocity remains constant (including zero).",
-            "supported": true,
-            "reason": "Chunk [1] provides the statement of Newton’s First Law."
-          },
-          {
-            "claim": "Inertia means zero acceleration when no net external force acts.",
-            "supported": true,
-            "reason": "Chunk [1] states that zero net external force implies zero acceleration."
-          },
-          {
-            "claim": "It applies to any object, from a spaceship in interstellar space (no forces, no acceleration) to a ball on a friction‑less plane.",
-            "supported": true,
-            "reason": "Chunk [1] gives the example of a spaceship in interstellar space and the ball on a frictionless plane."
-          },
-          {
-            "claim": "Galileo’s inclined‑plane experiments demonstrated that motion can continue without a sustaining force, leading to the modern concept of inertia—the natural tendency of objects to keep their state of rest or uniform motion unless a net external force intervenes.",
-            "supported": true,
-            "reason": "The earlier claims are supported by chunks [3] and [1] and together establish this conclusion."
-          }
-        ]
+        "total_claims": 10
       },
       "latency_ms": 25718.3,
       "llm_calls": 6,
@@ -943,7 +701,7 @@
         }
       ],
       "citation_count": 3,
-      "generation_preview": "### Galileo’s Challenge to Aristotle’s View of Uniform Motion  \n\n1. **Aristotle’s claim** – Motion required a continuous external force; a body would stop when the force ceased.  \n2. **Galileo’s experiments** –  \n   - **Double inclined plane** (Fig. 4.1 a & b) showed that a ball released from rest on a smooth plane rolls down, climbs the opposite plane and reaches nearly the same height without an"
+      "generation_preview": "### Galileo’s Challenge to Aristotle’s View of Uniform Motion  \n\n1. **Aristotle’s claim** – Motion required a continuous external force; a body would stop when the force ceased.  \n2. **Galileo’s exper"
     },
     {
       "id": "en-std11-phy1-04",
@@ -964,29 +722,7 @@
       "faithfulness": {
         "score": 0.75,
         "supported_claims": 3,
-        "total_claims": 4,
-        "claims": [
-          {
-            "claim": "The acceleration due to gravity at a depth d below the Earth’s surface is given by g(d) = g × (1 – d/RE).",
-            "supported": true,
-            "reason": "The cited chunk contains the equation g(d) = g × (1 – d/RE) (equation 7.19)."
-          },
-          {
-            "claim": "As depth d increases, g(d) decreases linearly with depth until the centre of the Earth is reached (the linear model is valid for a uniform density sphere).",
-            "supported": false,
-            "reason": "The cited chunk states that g(d) decreases by a factor (1 – d/RE), which is a linear decrease with depth. The chunk does not mention the uniform density sphere assumption."
-          },
-          {
-            "claim": "The maximum acceleration due to gravity occurs at the Earth’s surface (d = 0).",
-            "supported": true,
-            "reason": "The cited chunk explicitly says the acceleration due to gravity is maximum on its surface."
-          },
-          {
-            "claim": "Below the surface, gravity diminishes by the factor (1 – d/RE); it is highest at the surface and reduces both when moving upward into space and downward into the Earth.",
-            "supported": true,
-            "reason": "The cited chunk says the acceleration decreases by a factor (1 – d/RE) and is maximum on its surface, decreasing whether you go up or down."
-          }
-        ]
+        "total_claims": 4
       },
       "latency_ms": 27260.1,
       "llm_calls": 4,
@@ -1021,7 +757,7 @@
         }
       ],
       "citation_count": 1,
-      "generation_preview": "### Variation of Acceleration Due to Gravity with Depth  \n\n1. **Expression for \\(g(d)\\)**  \n   - At a depth \\(d\\) below the Earth’s surface the acceleration due to gravity is  \n\n     **\\(g(d) = g \\times \\left(1 - \\dfrac{d}{R_E}\\right)\\)**  \n\n     where  \n     - \\(g\\) = acceleration due to gravity at the Earth’s surface,  \n     - \\(R_E\\) = radius of the Earth,  \n     - \\(d\\) = depth measured from t"
+      "generation_preview": "### Variation of Acceleration Due to Gravity with Depth  \n\n1. **Expression for \\(g(d)\\)**  \n   - At a depth \\(d\\) below the Earth’s surface the acceleration due to gravity is  \n\n     **\\(g(d) = g \\tim"
     },
     {
       "id": "en-std11-phy2-01",
@@ -1042,54 +778,7 @@
       "faithfulness": {
         "score": 1.0,
         "supported_claims": 9,
-        "total_claims": 9,
-        "claims": [
-          {
-            "claim": "Bulk modulus (B) is the ratio of hydraulic stress (pressure p) applied to a body to the resulting volume strain (ΔV/V).",
-            "supported": true,
-            "reason": "Chunk states \"The ratio of hydraulic stress to the corresponding hydraulic strain is called bulk modulus.\""
-          },
-          {
-            "claim": "Formula B = – p / (ΔV/V).",
-            "supported": true,
-            "reason": "Chunk gives \"B = – p/(ΔV/V)\"."
-          },
-          {
-            "claim": "The negative sign indicates that an increase in pressure produces a decrease in volume; therefore B is always a positive quantity for a system in equilibrium.",
-            "supported": true,
-            "reason": "Chunk explains negative sign indicates increase in pressure leads to decrease in volume and states B is always positive for equilibrium."
-          },
-          {
-            "claim": "Compressibility (k) is the reciprocal of the bulk modulus; it measures the fractional change in volume per unit increase in pressure.",
-            "supported": true,
-            "reason": "Chunk defines \"The reciprocal of the bulk modulus is called compressibility and is denoted by k. It is defined as the fractional change in volume per unit increase in pressure.\""
-          },
-          {
-            "claim": "Formula k = 1/B = – (1/Δp) × (ΔV/V).",
-            "supported": true,
-            "reason": "Chunk gives \"k = (1/B) = – (1/Δp) × (ΔV/V)\"."
-          },
-          {
-            "claim": "Solids have the largest bulk modulus among the three states of matter; they are very resistant to volume change under pressure.",
-            "supported": true,
-            "reason": "Chunk states \"bulk moduli for solids are much larger than for liquids, which are again much larger than the bulk modulus for gases (air).\""
-          },
-          {
-            "claim": "Liquids possess bulk moduli that are much smaller than those of solids but still considerably larger than those of gases.",
-            "supported": true,
-            "reason": "Chunk states \"bulk moduli for solids are much larger than for liquids, which are again much larger than the bulk modulus for gases (air).\""
-          },
-          {
-            "claim": "Gases (e.g., air) exhibit the smallest bulk modulus, meaning they compress easily under applied pressure.",
-            "supported": true,
-            "reason": "Chunk states \"bulk modulus for gases (air)\" is smallest."
-          },
-          {
-            "claim": "The order of decreasing bulk modulus is solids > liquids > gases.",
-            "supported": true,
-            "reason": "Chunk states the same ordering."
-          }
-        ]
+        "total_claims": 9
       },
       "latency_ms": 26343.2,
       "llm_calls": 6,
@@ -1126,7 +815,7 @@
         }
       ],
       "citation_count": 1,
-      "generation_preview": "### Definition  \n\n1. **Bulk modulus (B)** – the ratio of the hydraulic stress (pressure p) applied to a body to the resulting volume strain (ΔV / V).  \n   - Formula: **B = – p / (ΔV / V)**  \n   - The negative sign shows that an increase in pressure produces a decrease in volume; therefore B is always a positive quantity for a system in equilibrium.  \n\n2. **Compressibility (k)** – the reciprocal of"
+      "generation_preview": "### Definition  \n\n1. **Bulk modulus (B)** – the ratio of the hydraulic stress (pressure p) applied to a body to the resulting volume strain (ΔV / V).  \n   - Formula: **B = – p / (ΔV / V)**  \n   - The "
     },
     {
       "id": "en-std11-phy2-02",
@@ -1147,59 +836,7 @@
       "faithfulness": {
         "score": 1.0,
         "supported_claims": 10,
-        "total_claims": 10,
-        "claims": [
-          {
-            "claim": "Viscous drag force on a sphere moving with speed v in a fluid of viscosity η is F_drag = 6π η a v",
-            "supported": true,
-            "reason": "Cited chunk states Stokes’ law: 6πηavt = ... and describes viscous drag force"
-          },
-          {
-            "claim": "When the sphere falls through a fluid, the forces acting are weight (4π/3)a^3ρg, buoyant force (4π/3)a^3σg, and viscous drag 6π η a v",
-            "supported": true,
-            "reason": "Cited chunk lists these forces in the derivation"
-          },
-          {
-            "claim": "At terminal velocity (v = v_t) the net force is zero, giving 6π η a v_t = (4π/3)a^3(ρ–σ)g",
-            "supported": true,
-            "reason": "Cited chunk provides this equation"
-          },
-          {
-            "claim": "Solving for v_t gives v_t = 2 a^2 (ρ–σ) g / (9 η)",
-            "supported": true,
-            "reason": "Derived from the equation in the cited chunk"
-          },
-          {
-            "claim": "v_t is proportional to the square of the radius a^2",
-            "supported": true,
-            "reason": "Cited chunk states vt depends on the square of the radius"
-          },
-          {
-            "claim": "v_t is inversely proportional to the fluid’s viscosity η",
-            "supported": true,
-            "reason": "Cited chunk states vt depends inversely on viscosity"
-          },
-          {
-            "claim": "Larger spheres experience a greater gravitational‑buoyant excess, so they fall faster",
-            "supported": true,
-            "reason": "Implied by vt ∝ a^2 in the cited chunk"
-          },
-          {
-            "claim": "A more viscous fluid exerts a larger drag, reducing the terminal speed",
-            "supported": true,
-            "reason": "Implied by vt ∝ 1/η in the cited chunk"
-          },
-          {
-            "claim": "The density difference (ρ–σ) and gravitational acceleration g also affect v_t",
-            "supported": true,
-            "reason": "These terms appear in the equation in the cited chunk"
-          },
-          {
-            "claim": "The primary variables controlling how fast the sphere settles are radius and viscosity",
-            "supported": true,
-            "reason": "Cited chunk emphasizes dependence on radius squared and viscosity"
-          }
-        ]
+        "total_claims": 10
       },
       "latency_ms": 32399.0,
       "llm_calls": 6,
@@ -1236,7 +873,7 @@
         }
       ],
       "citation_count": 1,
-      "generation_preview": "### Stokes’ Law  \n\n- **Viscous drag force** on a sphere moving with speed *v* in a fluid of viscosity *η* is  \n\n  **F drag** = 6 π η a v  \n\n  where *a* is the radius of the sphere.  \n\n- When the sphere falls through a fluid, the forces acting are  \n\n  - Weight: (4 π/3) a³ ρ g  \n  - Buoyant force: (4 π/3) a³ σ g  \n  - Viscous drag: 6 π η a v  \n\n  At **terminal velocity** (*v* = *vₜ*) the net force "
+      "generation_preview": "### Stokes’ Law  \n\n- **Viscous drag force** on a sphere moving with speed *v* in a fluid of viscosity *η* is  \n\n  **F drag** = 6 π η a v  \n\n  where *a* is the radius of the sphere.  \n\n- When the spher"
     },
     {
       "id": "en-std11-phy2-03",
@@ -1257,39 +894,7 @@
       "faithfulness": {
         "score": 1.0,
         "supported_claims": 6,
-        "total_claims": 6,
-        "claims": [
-          {
-            "claim": "Pascal’s law states that the pressure in a fluid at rest is the same at all points that are at the same height.",
-            "supported": true,
-            "reason": "Chunk [1] states \"Pressure in a fluid at rest is same at all points which are at the same height.\""
-          },
-          {
-            "claim": "When a change in pressure is applied to an enclosed fluid, it is transmitted undiminished to every point of the fluid and to the walls of the containing vessel.",
-            "supported": true,
-            "reason": "Chunk [1] states \"A change in pressure applied to an enclosed fluid is transmitted undiminished to every point of the fluid and the walls of the containing vessel.\""
-          },
-          {
-            "claim": "Bernoulli’s principle states that, along a streamline in a steady, non‑viscous flow, the sum of pressure, kinetic energy per unit volume, and potential energy per unit volume remains constant.",
-            "supported": true,
-            "reason": "Chunk [1] states \"Bernoulli’s principle states that as we move along a streamline, the sum of the pressure (P), the kinetic energy per unit volume (ρv2/2) and the potential energy per unit volume (ρgy) remains a constant.\""
-          },
-          {
-            "claim": "The equation P + ρv²/2 + ρgy = constant holds for Bernoulli’s principle.",
-            "supported": true,
-            "reason": "Chunk [1] provides the equation \"P + ρv2/2 + ρgy = constant.\""
-          },
-          {
-            "claim": "1 atm equals 1.01×10^5 Pa.",
-            "supported": true,
-            "reason": "Chunk [1] lists \"1 atm = 1.01×105 Pa.\""
-          },
-          {
-            "claim": "1 bar equals 10^5 Pa.",
-            "supported": true,
-            "reason": "Chunk [1] lists \"1 bar = 105 Pa,\" which is 10^5 Pa."
-          }
-        ]
+        "total_claims": 6
       },
       "latency_ms": 32273.6,
       "llm_calls": 6,
@@ -1326,7 +931,7 @@
         }
       ],
       "citation_count": 2,
-      "generation_preview": "### Pascal’s Law\n**Pascal’s law** states that the pressure in a fluid at rest is the same at all points that are at the same height.  \nWhen a change in pressure is applied to an enclosed fluid, it is transmitted **undiminished** to every point of the fluid and to the walls of the containing vessel.\n\n### Bernoulli’s Principle\n**Bernoulli’s principle** states that, along a streamline in a steady, no"
+      "generation_preview": "### Pascal’s Law\n**Pascal’s law** states that the pressure in a fluid at rest is the same at all points that are at the same height.  \nWhen a change in pressure is applied to an enclosed fluid, it is "
     },
     {
       "id": "en-std11-phy2-04",
@@ -1347,49 +952,7 @@
       "faithfulness": {
         "score": 0.875,
         "supported_claims": 7,
-        "total_claims": 8,
-        "claims": [
-          {
-            "claim": "Δl = αl × l × ΔT",
-            "supported": true,
-            "reason": "Chunk shows Δl = αl l ΔT"
-          },
-          {
-            "claim": "ΔV = (l + Δl)^3 – l^3 ≈ 3 l^2 Δl (neglecting higher terms)",
-            "supported": true,
-            "reason": "Chunk shows ΔV = (l+Δl)^3 – l^3 ≈ 3 l^2 Δl"
-          },
-          {
-            "claim": "(ΔV / V) / ΔT = 3 αl",
-            "supported": true,
-            "reason": "Chunk shows (ΔV / V) / ΔT = 3 αl"
-          },
-          {
-            "claim": "αv = 3 αl",
-            "supported": true,
-            "reason": "Chunk shows αv = 3 αl"
-          },
-          {
-            "claim": "Thermal stress is internal stress that develops when thermal expansion is restrained by external constraints (e.g., rigid supports at the ends of a rod)",
-            "supported": true,
-            "reason": "Chunk defines thermal stress as stress set up in rod when ends fixed rigidly"
-          },
-          {
-            "claim": "When expansion is prevented, material experiences compressive strain Δl / l = αl × ΔT",
-            "supported": true,
-            "reason": "Chunk gives compressive strain Δl / l = αl ΔT"
-          },
-          {
-            "claim": "Resulting stress is obtained from Hooke’s law: stress = Y × (Δl / l)",
-            "supported": true,
-            "reason": "Chunk gives thermal stress = Y (Δl / l)"
-          },
-          {
-            "claim": "This stress represents the force per unit area that the rigid supports must exert on the material to keep it from expanding",
-            "supported": false,
-            "reason": "Chunk states stress set up in rod due to external forces from rigid supports, but does not explicitly state force per unit area exerted by supports"
-          }
-        ]
+        "total_claims": 8
       },
       "latency_ms": 23842.8,
       "llm_calls": 4,
@@ -1424,7 +987,7 @@
         }
       ],
       "citation_count": 1,
-      "generation_preview": "### Relationship Between Coefficient of Volume Expansion and Coefficient of Linear Expansion  \n\n1. For a solid that expands uniformly in all directions, the change in length is  \n\n   **Δl = αl × l × ΔT**  \n\n2. The corresponding change in volume of a cube of side *l* is  \n\n   **ΔV = (l + Δl)³ – l³ ≈ 3 l² Δl**   (terms in (Δl)² and (Δl)³ are neglected)  \n\n3. Dividing both sides by the original volum"
+      "generation_preview": "### Relationship Between Coefficient of Volume Expansion and Coefficient of Linear Expansion  \n\n1. For a solid that expands uniformly in all directions, the change in length is  \n\n   **Δl = αl × l × Δ"
     },
     {
       "id": "en-std11-chem1-01",
@@ -1495,29 +1058,7 @@
       "faithfulness": {
         "score": 0.75,
         "supported_claims": 3,
-        "total_claims": 4,
-        "claims": [
-          {
-            "claim": "Classical electromagnetism predicts that an electron moving in a circular orbit around the nucleus is an accelerated charge and therefore must continuously emit radiation, causing the electron to spiral into the nucleus, contradicting the observed stability of matter.",
-            "supported": true,
-            "reason": "Chunk [2] states that the Rutherford model predicts atoms are unstable because accelerated electrons must spiral into the nucleus, contradicting stability of matter."
-          },
-          {
-            "claim": "The Rutherford model cannot account for the discrete, characteristic line spectra emitted by different elements; it offers no mechanism for the observed series of parallel spectral lines.",
-            "supported": true,
-            "reason": "Chunk [2] lists that the Rutherford model cannot explain the characteristic line spectra of atoms of different elements."
-          },
-          {
-            "claim": "Early quantum ideas such as Planck’s quantization of energy and Einstein’s photon concept showed that energy exchange at the atomic scale occurs in discrete packets, suggesting that classical electromagnetic theory alone is insufficient.",
-            "supported": false,
-            "reason": "Neither chunk [1] nor chunk [2] explicitly mention Planck’s quantization or Einstein’s photon concept; the claim is not directly supported by the cited chunks."
-          },
-          {
-            "claim": "The failure of classical mechanics and electromagnetism to explain both atomic stability and the observed line spectra indicated that a radical departure from existing principles was required, leading Bohr to combine classical concepts with the new quantum hypothesis.",
-            "supported": true,
-            "reason": "Chunk [1] states Bohr concluded classical EM could not be applied to atomic scale and a radical departure was needed; chunk [2] also notes the model’s failures in stability and spectra."
-          }
-        ]
+        "total_claims": 4
       },
       "latency_ms": 30738.5,
       "llm_calls": 6,
@@ -1554,7 +1095,7 @@
         }
       ],
       "citation_count": 2,
-      "generation_preview": "### Drawbacks of Rutherford’s Atomic Model  \n\n1. **Instability of the atom** – Classical electromagnetism predicts that an electron moving in a circular orbit around the nucleus is an accelerated charge and therefore must continuously emit radiation. This loss of energy would cause the electron to spiral into the nucleus, contradicting the observed stability of matter.  \n\n2. **Inability to explain"
+      "generation_preview": "### Drawbacks of Rutherford’s Atomic Model  \n\n1. **Instability of the atom** – Classical electromagnetism predicts that an electron moving in a circular orbit around the nucleus is an accelerated char"
     },
     {
       "id": "en-std11-chem1-03",
@@ -1575,39 +1116,7 @@
       "faithfulness": {
         "score": 1.0,
         "supported_claims": 6,
-        "total_claims": 6,
-        "claims": [
-          {
-            "claim": "Elements were grouped in sets of three (triads).",
-            "supported": true,
-            "reason": "The cited chunk describes Dobereiner’s Triads, grouping elements into sets of three."
-          },
-          {
-            "claim": "The atomic weight of the middle element is approximately half‑way between the atomic weights of the other two.",
-            "supported": true,
-            "reason": "The chunk states that the middle element of each triad had an atomic weight about half way between the atomic weights of the other two."
-          },
-          {
-            "claim": "The chemical and physical properties of the middle element lie intermediate to those of the other two.",
-            "supported": true,
-            "reason": "The chunk notes that the properties of the middle element were in between those of the other two members."
-          },
-          {
-            "claim": "When elements are arranged in order of increasing atomic weight, every eighth element exhibits properties similar to the first element of the group.",
-            "supported": true,
-            "reason": "The chunk explains Newlands’ Law of Octaves, noting that every eighth element had properties similar to the first element."
-          },
-          {
-            "claim": "The pattern is likened to musical octaves, where the eighth note resembles the first.",
-            "supported": true,
-            "reason": "The chunk mentions the analogy to musical octaves in describing Newlands’ Law of Octaves."
-          },
-          {
-            "claim": "The law appeared true only up to the element calcium (Ca). Beyond calcium, the regularity of the octaves was not observed.",
-            "supported": true,
-            "reason": "The chunk states that Newlands’ Law of Octaves seemed to be true only for elements up to calcium."
-          }
-        ]
+        "total_claims": 6
       },
       "latency_ms": 35250.6,
       "llm_calls": 6,
@@ -1644,7 +1153,7 @@
         }
       ],
       "citation_count": 1,
-      "generation_preview": "### Dobereiner’s Law of Triads\n1. **Concept** – Elements were grouped in sets of three (triads).  \n2. **Key observation** –  \n   - The atomic weight of the middle element is approximately **half‑way** between the atomic weights of the other two.  \n   - The chemical and physical properties of the middle element lie **intermediate** to those of the other two.  \n\n### Newlands’ Law of Octaves\n1. **Con"
+      "generation_preview": "### Dobereiner’s Law of Triads\n1. **Concept** – Elements were grouped in sets of three (triads).  \n2. **Key observation** –  \n   - The atomic weight of the middle element is approximately **half‑way**"
     },
     {
       "id": "en-std11-chem1-04",
@@ -1665,79 +1174,7 @@
       "faithfulness": {
         "score": 0.8571,
         "supported_claims": 12,
-        "total_claims": 14,
-        "claims": [
-          {
-            "claim": "Qc is calculated with the current concentrations (not necessarily equilibrium values).",
-            "supported": true,
-            "reason": "Chunk 1 states Qc is defined in the same way as Kc except concentrations in Qc are not necessarily equilibrium values."
-          },
-          {
-            "claim": "Kc is a fixed value for a given temperature.",
-            "supported": false,
-            "reason": "Chunk 1 does not explicitly state this; it only mentions Kc helps predict direction."
-          },
-          {
-            "claim": "By comparing Qc and Kc we can tell which way the system will shift to reach equilibrium.",
-            "supported": true,
-            "reason": "Chunk 1 says Qc is useful in predicting direction by comparing Qc and Kc."
-          },
-          {
-            "claim": "For a general reaction aA + bB ⇌ cC + dD, Qc = [C]^c [D]^d / [A]^a [B]^b.",
-            "supported": true,
-            "reason": "Chunk 1 provides equation (6.20) for Qc."
-          },
-          {
-            "claim": "If Qc < Kc, the reactant side is over‑represented and the reaction proceeds forward (more products form).",
-            "supported": true,
-            "reason": "Chunk 1 shows Qc=8.0 < Kc=57.0 leads to more H2 and I2 reacting to form HI."
-          },
-          {
-            "claim": "If Qc > Kc, the product side is over‑represented and the reaction proceeds reverse (more reactants form).",
-            "supported": true,
-            "reason": "Chunk 2 states that when Qc > Kc the reaction proceeds in the reverse direction."
-          },
-          {
-            "claim": "In the H2 + I2 ⇌ 2 HI example, Qc = 8.0.",
-            "supported": true,
-            "reason": "Chunk 1 calculates Qc = 8.0 for that example."
-          },
-          {
-            "claim": "In the H2 + I2 ⇌ 2 HI example, Kc = 57.0.",
-            "supported": true,
-            "reason": "Chunk 1 gives Kc = 57.0 for that reaction."
-          },
-          {
-            "claim": "Because Qc < Kc, the reaction will move forward producing more HI and consuming H2 and I2 until Qc = Kc.",
-            "supported": true,
-            "reason": "Chunk 1 explains that when Qc < Kc, more H2 and I2 react to form HI until Qc = Kc."
-          },
-          {
-            "claim": "To predict reaction direction, one should write the balanced chemical equation.",
-            "supported": false,
-            "reason": "The answer lists this as a step, but chunk 1 does not explicitly state this instruction."
-          },
-          {
-            "claim": "To predict reaction direction, one should compute Qc using current concentrations.",
-            "supported": true,
-            "reason": "Chunk 1 defines Qc with current concentrations and uses it to predict direction."
-          },
-          {
-            "claim": "To predict reaction direction, one should compare Qc to Kc.",
-            "supported": true,
-            "reason": "Chunk 1 states Qc is useful in predicting direction by comparing Qc and Kc."
-          },
-          {
-            "claim": "If Qc < Kc, the system will shift forward until Qc equals Kc.",
-            "supported": true,
-            "reason": "Chunk 1 describes that when Qc < Kc, more reactants convert to products until Qc = Kc."
-          },
-          {
-            "claim": "If Qc > Kc, the system will shift reverse until Qc equals Kc.",
-            "supported": true,
-            "reason": "Chunk 2 states that when Qc > Kc, the reaction proceeds in reverse direction until Qc = Kc."
-          }
-        ]
+        "total_claims": 14
       },
       "latency_ms": 39710.9,
       "llm_calls": 6,
@@ -1774,7 +1211,7 @@
         }
       ],
       "citation_count": 2,
-      "generation_preview": "### Using **Qc** and **Kc** to Predict Reaction Direction  \n\n**Key Idea** – The reaction quotient (**Qc**) is calculated with the *current* concentrations (or partial pressures) of the reacting species, while the equilibrium constant (**Kc**) is a fixed value for a given temperature. By comparing the two numbers we can tell which way the system will shift to reach equilibrium.\n\n---\n\n#### 1. Calcul"
+      "generation_preview": "### Using **Qc** and **Kc** to Predict Reaction Direction  \n\n**Key Idea** – The reaction quotient (**Qc**) is calculated with the *current* concentrations (or partial pressures) of the reacting specie"
     },
     {
       "id": "en-std11-chem2-01",
@@ -1795,39 +1232,7 @@
       "faithfulness": {
         "score": 1.0,
         "supported_claims": 6,
-        "total_claims": 6,
-        "claims": [
-          {
-            "claim": "Oxidation is defined as the addition of oxygen or any electronegative element to a substance or the removal of hydrogen or any electropositive element from that substance.",
-            "supported": true,
-            "reason": "Matches definition in chunk [1] where oxidation is defined as addition of oxygen/electronegative element or removal of hydrogen/electropositive element."
-          },
-          {
-            "claim": "In the reaction 2 K4[Fe(CN)6] + H2O2 → 2 K3[Fe(CN)6] + 2 KOH, potassium is an electropositive element and its removal from each ferrocyanide ion classifies the process as oxidation.",
-            "supported": true,
-            "reason": "Chunk [1] states the reaction is interpreted as oxidation due to removal of electropositive element potassium from potassium ferrocyanide."
-          },
-          {
-            "claim": "Reduction is defined as the removal of oxygen or any electronegative element from a substance or the addition of hydrogen or any electropositive element to that substance.",
-            "supported": true,
-            "reason": "Chunk [1] defines reduction as removal of oxygen/electronegative element or addition of hydrogen/electropositive element."
-          },
-          {
-            "claim": "The reaction 2 HgO (s) → 2 Hg (l) + O2 (g) is an example of reduction by removal of oxygen.",
-            "supported": true,
-            "reason": "Chunk [1] lists this reaction as an example of reduction (removal of oxygen)."
-          },
-          {
-            "claim": "The reaction 2 FeCl3 (aq) + H2 (g) → 2 FeCl2 (aq) + 2 HCl (aq) is an example of reduction by removal of an electronegative element (chlorine).",
-            "supported": true,
-            "reason": "Chunk [1] lists this reaction as an example of reduction (removal of electronegative element)."
-          },
-          {
-            "claim": "The reaction CH2=CH2 (g) + H2 (g) → H3C–CH3 (g) is an example of reduction by addition of hydrogen (electropositive element).",
-            "supported": true,
-            "reason": "Chunk [1] lists this reaction as an example of reduction (addition of hydrogen)."
-          }
-        ]
+        "total_claims": 6
       },
       "latency_ms": 30102.5,
       "llm_calls": 6,
@@ -1864,7 +1269,7 @@
         }
       ],
       "citation_count": 1,
-      "generation_preview": "### Oxidation  \n\n1. **Definition** – Oxidation is the **addition of oxygen or any electronegative element** to a substance **or the removal of hydrogen or any electropositive element** from that substance.  \n2. **Illustration with potassium ferrocyanide** – In the reaction  \n\n   ```\n   2 K4[Fe(CN)6] (aq) + H2O2 (aq) → 2 K3[Fe(CN)6] (aq) + 2 KOH (aq)\n   ```  \n\n   *Potassium* (K) is an electropositi"
+      "generation_preview": "### Oxidation  \n\n1. **Definition** – Oxidation is the **addition of oxygen or any electronegative element** to a substance **or the removal of hydrogen or any electropositive element** from that subst"
     },
     {
       "id": "en-std11-chem2-02",
@@ -1885,19 +1290,7 @@
       "faithfulness": {
         "score": 1.0,
         "supported_claims": 2,
-        "total_claims": 2,
-        "claims": [
-          {
-            "claim": "A negative E0 value indicates that the redox couple is a stronger reducing agent than the H+/H2 couple.",
-            "supported": true,
-            "reason": "The cited chunk explicitly states that a negative E0 means the redox couple is a stronger reducing agent than the H+/H2 couple."
-          },
-          {
-            "claim": "A positive E0 value indicates that the redox couple is a weaker reducing agent than the H+/H2 couple.",
-            "supported": true,
-            "reason": "The cited chunk explicitly states that a positive E0 means the redox couple is a weaker reducing agent than the H+/H2 couple."
-          }
-        ]
+        "total_claims": 2
       },
       "latency_ms": 18914.1,
       "llm_calls": 4,
@@ -1932,7 +1325,7 @@
         }
       ],
       "citation_count": 1,
-      "generation_preview": "### Meaning of \\(E^{0}\\) Values in the Standard Electrode Potential Table (298 K)\n\n- **Negative \\(E^{0}\\) value**  \n  - Indicates that the redox couple is **a stronger reducing agent** than the \\( \\text{H}^{+}/\\text{H}_{2} \\) couple.\n\n- **Positive \\(E^{0}\\) value**  \n  - Indicates that the redox couple is **a weaker reducing agent** than the \\( \\text{H}^{+}/\\text{H}_{2} \\) couple."
+      "generation_preview": "### Meaning of \\(E^{0}\\) Values in the Standard Electrode Potential Table (298 K)\n\n- **Negative \\(E^{0}\\) value**  \n  - Indicates that the redox couple is **a stronger reducing agent** than the \\( \\te"
     }
   ],
   "mode_results": null,

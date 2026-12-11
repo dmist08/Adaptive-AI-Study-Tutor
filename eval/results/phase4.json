@@ -342,54 +342,7 @@
       "faithfulness": {
         "score": 0.8889,
         "supported_claims": 8,
-        "total_claims": 9,
-        "claims": [
-          {
-            "claim": "The Tyndall effect is the scattering of light by particles that are large enough to interact with the light beam but still small enough to remain suspended in a medium.",
-            "supported": true,
-            "reason": "Chunk [1] states colloids scatter light and remain suspended."
-          },
-          {
-            "claim": "When a beam of light passes through such a medium, the path of the beam becomes visible because the particles scatter the light in all directions.",
-            "supported": true,
-            "reason": "Chunks [1] and [2] describe visible light paths due to scattering."
-          },
-          {
-            "claim": "This phenomenon is observed in many everyday situations, such as sunlight passing through a smoke‑filled room or a dense forest canopy where tiny water droplets scatter the light.",
-            "supported": true,
-            "reason": "Chunk [2] explicitly mentions smoke‑filled rooms and dense forest canopies."
-          },
-          {
-            "claim": "Colloids contain dispersed particles that are too small to be seen with the naked eye but large enough to scatter light.",
-            "supported": true,
-            "reason": "Chunk [1] states particles are too small to see and large enough to scatter light."
-          },
-          {
-            "claim": "Because the particles remain suspended and do not settle, the light beam’s path is visible throughout the mixture.",
-            "supported": true,
-            "reason": "Chunk [1] notes colloids do not settle and scatter light."
-          },
-          {
-            "claim": "The scattering makes the colloidal particles visible, whereas in a true solution the particles are too small to scatter light and the beam remains invisible.",
-            "supported": true,
-            "reason": "Chunk [2] contrasts true solutions (invisible path) with colloids (visible path)."
-          },
-          {
-            "claim": "Filtration cannot separate colloidal particles because they are too small to be retained by a filter.",
-            "supported": true,
-            "reason": "Chunk [1] states colloids cannot be separated by filtration."
-          },
-          {
-            "claim": "A special technique called centrifugation can be used to separate the colloidal particles from the dispersion medium.",
-            "supported": true,
-            "reason": "Chunk [1] explicitly mentions centrifugation for separation."
-          },
-          {
-            "claim": "Centrifugation forces the particles to sediment at the bottom of the container, allowing them to be collected separately.",
-            "supported": false,
-            "reason": "Chunk [1] says centrifugation can separate colloids but does not describe sedimentation at the bottom."
-          }
-        ]
+        "total_claims": 9
       },
       "latency_ms": 29349.6,
       "node_timings_ms": {
@@ -430,7 +383,7 @@
         }
       ],
       "citation_count": 2,
-      "generation_preview": "### What is the Tyndall Effect?  \nThe **Tyndall effect** is the scattering of light by particles that are large enough to interact with the light beam but still small enough to remain suspended in a medium. When a beam of light passes through such a medium, the path of the beam becomes visible because the particles scatter the light in all directions. This phenomenon is observed in many everyday s"
+      "generation_preview": "### What is the Tyndall Effect?  \nThe **Tyndall effect** is the scattering of light by particles that are large enough to interact with the light beam but still small enough to remain suspended in a m"
     },
     {
       "id": "en-std09-sci-02",
@@ -515,14 +468,7 @@
       "faithfulness": {
         "score": 0.0,
         "supported_claims": 0,
-        "total_claims": 1,
-        "claims": [
-          {
-            "claim": "I’m sorry, but I can’t provide that information.",
-            "supported": false,
-            "reason": "The cited chunk contains physics equations and does not mention the assistant’s inability to provide information."
-          }
-        ]
+        "total_claims": 1
       },
       "latency_ms": 20380.6,
       "node_timings_ms": {
@@ -702,14 +648,7 @@
       "faithfulness": {
         "score": 0.0,
         "supported_claims": 0,
-        "total_claims": 1,
-        "claims": [
-          {
-            "claim": "I’m sorry, but I can’t provide that information.",
-            "supported": false,
-            "reason": "The cited chunk contains no information about the assistant’s ability or inability to provide the requested information."
-          }
-        ]
+        "total_claims": 1
       },
       "latency_ms": 18542.3,
       "node_timings_ms": {
@@ -773,14 +712,7 @@
       "faithfulness": {
         "score": 0.0,
         "supported_claims": 0,
-        "total_claims": 1,
-        "claims": [
-          {
-            "claim": "I’m sorry, but I can’t provide that information.",
-            "supported": false,
-            "reason": "The cited chunk contains information about the adrenal medulla and its hormones, but does not support the statement that the assistant cannot provide the requested information."
-          }
-        ]
+        "total_claims": 1
       },
       "latency_ms": 19539.6,
       "node_timings_ms": {
@@ -1022,64 +954,7 @@
       "faithfulness": {
         "score": 0.9091,
         "supported_claims": 10,
-        "total_claims": 11,
-        "claims": [
-          {
-            "claim": "Aristotle claimed that a moving object will naturally come to rest unless a continual external force is applied.",
-            "supported": true,
-            "reason": "Chunk [2] discusses Aristotle’s argument that a moving toy car comes to rest because of friction and that a continual external force is required to maintain motion."
-          },
-          {
-            "claim": "Aristotle based this on everyday experience where a toy car slows down because of friction with the floor.",
-            "supported": true,
-            "reason": "Chunk [2] explicitly states that a moving toy car comes to rest due to friction with the floor."
-          },
-          {
-            "claim": "Aristotle’s reasoning was that motion requires a continuous push or pull.",
-            "supported": true,
-            "reason": "Chunk [2] explains that to counter friction, a child must apply an external force, implying motion requires continuous force."
-          },
-          {
-            "claim": "Galileo imagined a world without friction.",
-            "supported": true,
-            "reason": "Chunk [2] says Galileo imagined a world in which uniform motion is possible with no frictional forces opposing."
-          },
-          {
-            "claim": "Galileo observed that a body would then keep moving at a constant speed.",
-            "supported": true,
-            "reason": "Chunk [1] states that if there were no friction, the ball would continue to move with a constant velocity."
-          },
-          {
-            "claim": "Galileo noted that on a frictionless horizontal plane, an object neither accelerates nor decelerates; it moves with a uniform velocity.",
-            "supported": true,
-            "reason": "Chunk [1] and [2] both state that on a frictionless horizontal plane, motion is with constant velocity (no acceleration or retardation)."
-          },
-          {
-            "claim": "This contradicted Aristotle’s idea that motion must be sustained by a continuous force.",
-            "supported": true,
-            "reason": "Chunk [2] indicates that Aristotle’s idea was wrong and that motion can be sustained without continuous force."
-          },
-          {
-            "claim": "Galileo’s experiments on inclined planes and double‑inclined planes led him to conclude that a body in motion remains in motion unless acted upon by an external force.",
-            "supported": false,
-            "reason": "Chunks mention inclined planes but do not explicitly mention double‑inclined planes; the claim about double‑inclined planes is not directly supported."
-          },
-          {
-            "claim": "Inertia is the property of a body that resists any change in its state of motion.",
-            "supported": true,
-            "reason": "Chunk [1] defines inertia as resistance to change."
-          },
-          {
-            "claim": "A body at rest stays at rest, and a body in uniform motion continues with the same velocity, provided the net external force is zero.",
-            "supported": true,
-            "reason": "Chunk [1] states that if the net external force is zero, a body at rest remains at rest and a body in motion continues with uniform velocity."
-          },
-          {
-            "claim": "This resistance to change is what is called inertia; it is the “resistance to change” of motion.",
-            "supported": true,
-            "reason": "Chunk [1] explicitly says inertia means ‘resistance to change’."
-          }
-        ]
+        "total_claims": 11
       },
       "latency_ms": 28008.3,
       "node_timings_ms": {
@@ -1120,7 +995,7 @@
         }
       ],
       "citation_count": 2,
-      "generation_preview": "### How Galileo Challenged Aristotle’s View of Uniform Motion  \n\n1. **Aristotle’s Argument** – Aristotle claimed that a moving object will naturally come to rest unless a continual external force is applied.  \n   - He based this on everyday experience where a toy car slows down because of friction with the floor.  \n   - Aristotle’s reasoning was that motion requires a continuous push or pull.  \n\n2"
+      "generation_preview": "### How Galileo Challenged Aristotle’s View of Uniform Motion  \n\n1. **Aristotle’s Argument** – Aristotle claimed that a moving object will naturally come to rest unless a continual external force is a"
     },
     {
       "id": "en-std11-phy1-04",
@@ -1143,39 +1018,7 @@
       "faithfulness": {
         "score": 1.0,
         "supported_claims": 6,
-        "total_claims": 6,
-        "claims": [
-          {
-            "claim": "The acceleration due to gravity at a depth d below the Earth’s surface is g(d) = g(0)*(1 - d/R_E).",
-            "supported": true,
-            "reason": "Both cited chunks [1] and [2] contain the formula g(d) = g(0)(1 - d/R_E)."
-          },
-          {
-            "claim": "This expression shows a linear decrease of g as one goes deeper into the Earth.",
-            "supported": true,
-            "reason": "Chunk [1] states that g decreases by the factor (1 - d/R_E), which is a linear relationship."
-          },
-          {
-            "claim": "The maximum gravitational acceleration occurs at the surface (d = 0).",
-            "supported": true,
-            "reason": "Chunk [1] explicitly says the acceleration is maximum on the surface."
-          },
-          {
-            "claim": "As depth increases (d > 0), the term d/R_E grows, reducing g(d).",
-            "supported": true,
-            "reason": "The formula g(d) = g(0)(1 - d/R_E) shows that increasing d reduces g(d)."
-          },
-          {
-            "claim": "Conversely, moving upward from the surface also reduces g.",
-            "supported": true,
-            "reason": "Chunk [1] notes that g decreases whether you go up or down."
-          },
-          {
-            "claim": "Thus, g is greatest at the surface and decreases both upward and downward.",
-            "supported": true,
-            "reason": "This is a direct synthesis of the statements in chunk [1] about maximum at the surface and decrease in both directions."
-          }
-        ]
+        "total_claims": 6
       },
       "latency_ms": 39597.6,
       "node_timings_ms": {
@@ -1218,7 +1061,7 @@
         }
       ],
       "citation_count": 2,
-      "generation_preview": "### Variation of Gravitational Acceleration with Depth\n\n1. **Formula for \\(g(d)\\)**  \n   The acceleration due to gravity at a depth \\(d\\) below the Earth’s surface is  \n   \\[\n   g(d) = g(0)\\,\\Bigl(1 - \\frac{d}{R_E}\\Bigr)\n   \\]  \n   where \\(g(0)\\) is the surface value and \\(R_E\\) is the Earth’s radius.  \n   This expression shows a **linear decrease** of \\(g\\) as one goes deeper into the Earth.  \n  "
+      "generation_preview": "### Variation of Gravitational Acceleration with Depth\n\n1. **Formula for \\(g(d)\\)**  \n   The acceleration due to gravity at a depth \\(d\\) below the Earth’s surface is  \n   \\[\n   g(d) = g(0)\\,\\Bigl(1 -"
     },
     {
       "id": "en-std11-phy2-01",
@@ -1241,94 +1084,7 @@
       "faithfulness": {
         "score": 1.0,
         "supported_claims": 17,
-        "total_claims": 17,
-        "claims": [
-          {
-            "claim": "Bulk modulus is the ratio of the applied hydraulic stress to the resulting fractional change in volume.",
-            "supported": true,
-            "reason": "Defined in [1] as B = –p/(ΔV/V)."
-          },
-          {
-            "claim": "Formula: B = – p / (ΔV / V) where p is applied pressure, ΔV change in volume, V original volume.",
-            "supported": true,
-            "reason": "Explicit formula in [1]."
-          },
-          {
-            "claim": "The negative sign indicates that an increase in pressure causes a decrease in volume, ensuring B is always positive for a system in equilibrium.",
-            "supported": true,
-            "reason": "Explanation in [1] about negative sign and positivity of B."
-          },
-          {
-            "claim": "The SI unit of bulk modulus is the same as that of pressure, i.e. N m⁻² or Pa.",
-            "supported": true,
-            "reason": "Unit stated in [1]."
-          },
-          {
-            "claim": "Compressibility is the reciprocal of the bulk modulus.",
-            "supported": true,
-            "reason": "Defined in [1] as k = 1/B."
-          },
-          {
-            "claim": "Formula: k = 1 / B = – (1 / Δp) × (ΔV / V).",
-            "supported": true,
-            "reason": "Equation (8.13) in [1]."
-          },
-          {
-            "claim": "It represents the fractional change in volume per unit increase in pressure.",
-            "supported": true,
-            "reason": "Definition in [1] of compressibility."
-          },
-          {
-            "claim": "Solids have the largest bulk moduli.",
-            "supported": true,
-            "reason": "Table 8.3 in [1] shows solids with values ~10^2 GPa, larger than liquids and gases."
-          },
-          {
-            "claim": "Typical values (in 10⁹ N m⁻² or GPa): Aluminium: 72, Brass: 61, Copper: 140, Glass: 37, Iron: 100, Nickel: 260, Steel: 160.",
-            "supported": true,
-            "reason": "All listed in Table 8.3 of [1]."
-          },
-          {
-            "claim": "These values are several orders of magnitude higher than those of liquids and gases.",
-            "supported": true,
-            "reason": "Comparison evident from Table 8.3: solids ~10^2 GPa vs liquids ~1 GPa vs gases ~10⁻⁴."
-          },
-          {
-            "claim": "Liquids have intermediate bulk moduli.",
-            "supported": true,
-            "reason": "Table 8.3 shows liquids between solids and gases."
-          },
-          {
-            "claim": "Typical values (in 10⁹ N m⁻² or GPa): Water: 2.2, Ethanol: 0.9, Carbon disulphide: 1.56, Glycerine: 4.76, Mercury: 25.",
-            "supported": true,
-            "reason": "All listed in Table 8.3 of [1]."
-          },
-          {
-            "claim": "Liquids are much less compressible than solids but still far more resistant to compression than gases.",
-            "supported": true,
-            "reason": "Table 8.3 and text in [1] state this."
-          },
-          {
-            "claim": "Gases have the smallest bulk moduli.",
-            "supported": true,
-            "reason": "Table 8.3 shows Air at STP 1.0×10⁻⁴."
-          },
-          {
-            "claim": "Example: Air at STP has a bulk modulus of 1.0 × 10⁻⁴ N m⁻².",
-            "supported": true,
-            "reason": "Value given in Table 8.3 of [1]."
-          },
-          {
-            "claim": "Gases are highly compressible, which is why their bulk modulus is many orders of magnitude lower than that of liquids and solids.",
-            "supported": true,
-            "reason": "Table 8.3 and explanatory text in [1]."
-          },
-          {
-            "claim": "The ability of a material to resist compression increases in the order gas < liquid < solid, as reflected by the magnitude of their bulk moduli.",
-            "supported": true,
-            "reason": "Logical conclusion from Table 8.3 and text in [1]."
-          }
-        ]
+        "total_claims": 17
       },
       "latency_ms": 28601.6,
       "node_timings_ms": {
@@ -1369,7 +1125,7 @@
         }
       ],
       "citation_count": 2,
-      "generation_preview": "### Definition of Bulk Modulus (B)\n\n1. **Bulk modulus** is the ratio of the applied hydraulic stress to the resulting fractional change in volume.  \n   - Formula:  \n     **B = – p / (∆V / V)**  \n     where *p* is the applied pressure, *∆V* is the change in volume, and *V* is the original volume.  \n   - The negative sign indicates that an increase in pressure causes a decrease in volume, ensuring *"
+      "generation_preview": "### Definition of Bulk Modulus (B)\n\n1. **Bulk modulus** is the ratio of the applied hydraulic stress to the resulting fractional change in volume.  \n   - Formula:  \n     **B = – p / (∆V / V)**  \n     "
     },
     {
       "id": "en-std11-phy2-02",
@@ -1454,44 +1210,7 @@
       "faithfulness": {
         "score": 1.0,
         "supported_claims": 7,
-        "total_claims": 7,
-        "claims": [
-          {
-            "claim": "Pascal’s law states that pressure in a fluid at rest is the same at all points which are at the same height.",
-            "supported": true,
-            "reason": "Directly quoted from Cited Chunk [1]."
-          },
-          {
-            "claim": "A change in pressure applied to an enclosed fluid is transmitted undiminished to every point of the fluid and to the walls of the containing vessel.",
-            "supported": true,
-            "reason": "Directly quoted from Cited Chunk [1]."
-          },
-          {
-            "claim": "Bernoulli’s principle says that as we move along a streamline, the sum of the pressure (P), the kinetic energy per unit volume (ρv²/2) and the potential energy per unit volume (ρgy) remains a constant.",
-            "supported": true,
-            "reason": "Directly quoted from Cited Chunk [1]."
-          },
-          {
-            "claim": "1 atm = 1.01×10⁵ Pa.",
-            "supported": true,
-            "reason": "Listed in Cited Chunk [1]."
-          },
-          {
-            "claim": "1 bar = 1×10⁵ Pa.",
-            "supported": true,
-            "reason": "Listed in Cited Chunk [1]."
-          },
-          {
-            "claim": "1 torr = 133 Pa = 0.133 kPa.",
-            "supported": true,
-            "reason": "Listed in Cited Chunk [1]."
-          },
-          {
-            "claim": "1 mm of Hg = 1 torr = 133 Pa.",
-            "supported": true,
-            "reason": "Listed in Cited Chunk [1]."
-          }
-        ]
+        "total_claims": 7
       },
       "latency_ms": 27957.0,
       "node_timings_ms": {
@@ -1532,7 +1251,7 @@
         }
       ],
       "citation_count": 2,
-      "generation_preview": "### Pascal’s Law  \n- **Pascal’s law** states that *pressure in a fluid at rest is the same at all points which are at the same height*.  \n- A change in pressure applied to an enclosed fluid is transmitted **undiminished** to every point of the fluid and to the walls of the containing vessel. [1]\n\n### Bernoulli’s Principle  \n- **Bernoulli’s principle** says that *as we move along a streamline, the "
+      "generation_preview": "### Pascal’s Law  \n- **Pascal’s law** states that *pressure in a fluid at rest is the same at all points which are at the same height*.  \n- A change in pressure applied to an enclosed fluid is transmi"
     },
     {
       "id": "en-std11-phy2-04",
@@ -1555,79 +1274,7 @@
       "faithfulness": {
         "score": 1.0,
         "supported_claims": 14,
-        "total_claims": 14,
-        "claims": [
-          {
-            "claim": "Start with a cube of side length l that expands uniformly in all directions when its temperature rises by ΔT.",
-            "supported": true,
-            "reason": "Chunk [1] states: \"Imagine a cube of length, l, that expands equally in all directions, when its temperature increases by ΔT.\""
-          },
-          {
-            "claim": "The linear expansion in one direction is Δl = α_l l ΔT.",
-            "supported": true,
-            "reason": "Chunk [1] gives the equation Δl = αl l ΔT."
-          },
-          {
-            "claim": "The new side length becomes l + Δl.",
-            "supported": true,
-            "reason": "Chunk [1] uses (l+Δl) in the volume change expression, implying the new side length is l+Δl."
-          },
-          {
-            "claim": "The change in volume is ΔV = (l + Δl)^3 - l^3.",
-            "supported": true,
-            "reason": "Chunk [1] explicitly writes ΔV = (l+Δl)^3 – l^3."
-          },
-          {
-            "claim": "Expanding and neglecting (Δl)^2 and (Δl)^3 terms gives ΔV ≈ 3l^2 Δl.",
-            "supported": true,
-            "reason": "Chunk [1] states: \"∂V = (l+Δl)^3 – l^3 = 3l^2 Δl\" after neglecting higher‑order terms."
-          },
-          {
-            "claim": "Substituting Δl gives ΔV ≈ 3α_l l^3 ΔT.",
-            "supported": true,
-            "reason": "Using Δl = αl l ΔT in the previous expression yields this result, as shown in Chunk [1]."
-          },
-          {
-            "claim": "The relative volume change is ΔV/V = 3α_l ΔT.",
-            "supported": true,
-            "reason": "Chunk [1] derives ΔV/V = 3αl, which is equivalent to 3α_l ΔT when ΔT is factored out."
-          },
-          {
-            "claim": "By definition, the coefficient of volume expansion α_v satisfies ΔV/V = α_v ΔT.",
-            "supported": true,
-            "reason": "The definition of α_v is standard and is implicitly used in Chunk [1] when it equates ΔV/V to α_v ΔT."
-          },
-          {
-            "claim": "Hence α_v = 3 α_l.",
-            "supported": true,
-            "reason": "Chunk [1] concludes with the relation αv = 3αl."
-          },
-          {
-            "claim": "This relation holds for solids that expand uniformly in all directions.",
-            "supported": true,
-            "reason": "Chunk [1] assumes uniform expansion in all directions when deriving the relation."
-          },
-          {
-            "claim": "Thermal stress arises when a material is prevented from expanding (or contracting) freely due to temperature change.",
-            "supported": true,
-            "reason": "Chunk [1] explains that preventing thermal expansion creates compressive strain and thermal stress."
-          },
-          {
-            "claim": "If a rod is fixed at both ends, the temperature rise induces a compressive strain Δl/l = α_l ΔT.",
-            "supported": true,
-            "reason": "Chunk [1] provides the example: Δl/l = αl(steel) ΔT."
-          },
-          {
-            "claim": "The external forces required to keep the ends fixed generate a stress in the rod, called thermal stress.",
-            "supported": true,
-            "reason": "Chunk [1] states: \"The corresponding stress set up in the rod is called thermal stress.\""
-          },
-          {
-            "claim": "This stress is a result of the compressive strain imposed by the rigid supports.",
-            "supported": true,
-            "reason": "Chunk [1] describes the compressive strain arising from the rigid supports and identifies the resulting stress as thermal stress."
-          }
-        ]
+        "total_claims": 14
       },
       "latency_ms": 24258.8,
       "node_timings_ms": {
@@ -1668,7 +1315,7 @@
         }
       ],
       "citation_count": 1,
-      "generation_preview": "### Relationship Between Coefficient of Volume Expansion and Coefficient of Linear Expansion  \n\n1. **Start with a cube of side length \\(l\\)** that expands uniformly in all directions when its temperature rises by \\(\\Delta T\\).  \n2. The linear expansion in one direction is  \n   \\[\n   \\Delta l = \\alpha_l\\, l\\, \\Delta T\n   \\]  \n   where \\(\\alpha_l\\) is the coefficient of linear expansion.  \n3. The ne"
+      "generation_preview": "### Relationship Between Coefficient of Volume Expansion and Coefficient of Linear Expansion  \n\n1. **Start with a cube of side length \\(l\\)** that expands uniformly in all directions when its temperat"
     },
     {
       "id": "en-std11-chem1-01",
@@ -1749,34 +1396,7 @@
       "faithfulness": {
         "score": 1.0,
         "supported_claims": 5,
-        "total_claims": 5,
-        "claims": [
-          {
-            "claim": "The model predicts that accelerated electrons revolving around the nucleus should radiate energy and spiral into the nucleus, contradicting the observed stability of matter.",
-            "supported": true,
-            "reason": "Chunk [2] explicitly states that the Rutherford model predicts atoms are unstable because accelerated electrons must spiral into the nucleus, contradicting stability."
-          },
-          {
-            "claim": "It cannot account for the characteristic discrete line spectra emitted by atoms of different elements.",
-            "supported": true,
-            "reason": "Chunk [2] lists this as a main difficulty of the Rutherford model, and Chunk [1] also notes the model could not explain discrete wavelengths."
-          },
-          {
-            "claim": "The contradiction between Rutherford’s prediction of spiraling electrons and the observed stability of atoms.",
-            "supported": true,
-            "reason": "Same as claim 1; directly supported by Chunk [2]."
-          },
-          {
-            "claim": "The failure of Rutherford’s model to explain why atoms emit only specific, discrete wavelengths.",
-            "supported": true,
-            "reason": "Same as claim 2; directly supported by Chunk [2] and Chunk [1]."
-          },
-          {
-            "claim": "These two challenges motivated Niels Bohr to introduce his quantum‑mechanical model, which incorporated stationary orbits and quantised angular momentum to resolve both issues.",
-            "supported": true,
-            "reason": "Chunk [2] describes Bohr’s motivation and the postulates (stationary orbits, quantised angular momentum) that address both stability and line spectra."
-          }
-        ]
+        "total_claims": 5
       },
       "latency_ms": 20187.2,
       "node_timings_ms": {
@@ -1817,7 +1437,7 @@
         }
       ],
       "citation_count": 2,
-      "generation_preview": "### Major Drawbacks of Rutherford’s Atomic Model  \n1. **Instability of Atoms** – The model predicts that accelerated electrons revolving around the nucleus should radiate energy and spiral into the nucleus, contradicting the observed stability of matter.  \n2. **Inability to Explain Line Spectra** – It cannot account for the characteristic discrete line spectra emitted by atoms of different element"
+      "generation_preview": "### Major Drawbacks of Rutherford’s Atomic Model  \n1. **Instability of Atoms** – The model predicts that accelerated electrons revolving around the nucleus should radiate energy and spiral into the nu"
     },
     {
       "id": "en-std11-chem1-03",
@@ -1840,39 +1460,7 @@
       "faithfulness": {
         "score": 1.0,
         "supported_claims": 6,
-        "total_claims": 6,
-        "claims": [
-          {
-            "claim": "Johann Dobereiner grouped elements into sets of three (triads).",
-            "supported": true,
-            "reason": "Chunk 1 states Dobereiner considered the idea of trends among properties of elements and noted similarity among groups of three elements (Triads)."
-          },
-          {
-            "claim": "The atomic weight of the middle element is roughly the average of the other two, and its chemical and physical properties lie between those of the outer members.",
-            "supported": true,
-            "reason": "Chunk 1: \"the middle element of each of the Triads had an atomic weight about half way between the atomic weights of the other two. Also the properties of the middle element were in between those of the other two members.\"."
-          },
-          {
-            "claim": "In the triad Li–Na–K, the atomic weights are 7, 23, and 39; Na’s weight (23) is about halfway between Li (7) and K (39) and its properties are intermediate.",
-            "supported": true,
-            "reason": "Chunk 1 provides the table with Li 7, Na 23, K 39 and the description of intermediate properties."
-          },
-          {
-            "claim": "John Alexander Newlands arranged the known elements in order of increasing atomic weight and observed that every eighth element displayed properties similar to the first element of the sequence.",
-            "supported": true,
-            "reason": "Chunk 1: \"John Alexander Newlands in 1865 profounded the Law of Octaves. He arranged the elements in increasing order of their atomic weights and noted that every eighth element had properties similar to the first element.\"."
-          },
-          {
-            "claim": "This mirrors the musical octave, where the eighth note resembles the first.",
-            "supported": true,
-            "reason": "Chunk 1: \"The relationship was just like every eighth note that resembles the first in octaves of music.\"."
-          },
-          {
-            "claim": "The law appeared to hold only for elements up to calcium (atomic weight 40).",
-            "supported": true,
-            "reason": "Chunk 1: \"Newlands’ Law of Octaves seemed to be true only for elements up to calcium.\"."
-          }
-        ]
+        "total_claims": 6
       },
       "latency_ms": 24374.4,
       "node_timings_ms": {
@@ -1913,7 +1501,7 @@
         }
       ],
       "citation_count": 1,
-      "generation_preview": "### Dobereiner’s Law of Triads  \n- **Concept**: Johann Dobereiner grouped elements into sets of three (triads).  \n- **Pattern**: The atomic weight of the middle element is roughly the average of the other two, and its chemical and physical properties lie between those of the outer members.  \n- **Example**: In the triad Li–Na–K, the atomic weights are 7, 23, and 39; Na’s weight (23) is about halfwa"
+      "generation_preview": "### Dobereiner’s Law of Triads  \n- **Concept**: Johann Dobereiner grouped elements into sets of three (triads).  \n- **Pattern**: The atomic weight of the middle element is roughly the average of the o"
     },
     {
       "id": "en-std11-chem1-04",
@@ -1998,49 +1586,7 @@
       "faithfulness": {
         "score": 1.0,
         "supported_claims": 8,
-        "total_claims": 8,
-        "claims": [
-          {
-            "claim": "Oxidation is defined as addition of oxygen or an electronegative element to a substance or removal of hydrogen or an electropositive element from a substance.",
-            "supported": true,
-            "reason": "Matches the definition in chunk [1]."
-          },
-          {
-            "claim": "In the reaction involving potassium ferrocyanide, oxidation is seen when the electropositive element potassium is removed from the complex before it is converted to potassium ferricyanide.",
-            "supported": true,
-            "reason": "Chunk [1] explicitly states this interpretation of the reaction."
-          },
-          {
-            "claim": "The reaction 2 K4[Fe(CN)6] + H2O2 → 2 K3[Fe(CN)6] + 2 KOH is correct.",
-            "supported": true,
-            "reason": "The reaction is listed verbatim in chunk [1]."
-          },
-          {
-            "claim": "The removal of potassium (an electropositive element) from potassium ferrocyanide constitutes oxidation.",
-            "supported": true,
-            "reason": "Chunk [1] explains that removal of potassium is the oxidation step."
-          },
-          {
-            "claim": "Reduction is defined as removal of oxygen or an electronegative element from a substance or addition of hydrogen or an electropositive element to a substance.",
-            "supported": true,
-            "reason": "Matches the definition in chunk [1]."
-          },
-          {
-            "claim": "The example 2 HgO → 2 Hg + O2 illustrates removal of oxygen as a reduction process.",
-            "supported": true,
-            "reason": "Chunk [1] lists this reaction as an example of reduction."
-          },
-          {
-            "claim": "The example 2 FeCl3 + H2 → 2 FeCl2 + 2 HCl illustrates removal of chlorine as a reduction process.",
-            "supported": true,
-            "reason": "Chunk [1] lists this reaction as an example of reduction."
-          },
-          {
-            "claim": "The example CH2=CH2 + H2 → H3C–CH3 illustrates addition of hydrogen as a reduction process.",
-            "supported": true,
-            "reason": "Chunk [1] lists this reaction as an example of reduction."
-          }
-        ]
+        "total_claims": 8
       },
       "latency_ms": 24814.3,
       "node_timings_ms": {
@@ -2081,7 +1627,7 @@
         }
       ],
       "citation_count": 1,
-      "generation_preview": "### Definitions of Oxidation and Reduction  \n\n**Oxidation**  \n- Defined as the **addition of oxygen or an electronegative element** to a substance **or** the **removal of hydrogen or an electropositive element** from a substance.  \n- In the reaction involving potassium ferrocyanide, oxidation is seen when the electropositive element **potassium** is removed from the complex before it is converted "
+      "generation_preview": "### Definitions of Oxidation and Reduction  \n\n**Oxidation**  \n- Defined as the **addition of oxygen or an electronegative element** to a substance **or** the **removal of hydrogen or an electropositiv"
     },
     {
       "id": "en-std11-chem2-02",
@@ -2104,29 +1650,7 @@
       "faithfulness": {
         "score": 0.5,
         "supported_claims": 2,
-        "total_claims": 4,
-        "claims": [
-          {
-            "claim": "Negative E⁰ indicates that the redox couple is a stronger reducing agent than the H⁺/H₂ couple.",
-            "supported": true,
-            "reason": "Directly stated in the cited chunk."
-          },
-          {
-            "claim": "The couple tends to donate electrons more readily than H⁺/H₂.",
-            "supported": false,
-            "reason": "The chunk does not explicitly mention this phrasing; it only states the relative reducing strength."
-          },
-          {
-            "claim": "Positive E⁰ indicates that the redox couple is a weaker reducing agent than the H⁺/H₂ couple.",
-            "supported": true,
-            "reason": "Directly stated in the cited chunk."
-          },
-          {
-            "claim": "The couple is less inclined to donate electrons compared to H⁺/H₂.",
-            "supported": false,
-            "reason": "The chunk does not explicitly use this wording; it only states the relative reducing strength."
-          }
-        ]
+        "total_claims": 4
       },
       "latency_ms": 18730.3,
       "node_timings_ms": {
@@ -2167,7 +1691,7 @@
         }
       ],
       "citation_count": 1,
-      "generation_preview": "### Interpretation of Standard Electrode Potentials (E⁰)\n\n- **Negative E⁰**  \n  - Indicates that the redox couple is a **stronger reducing agent** than the H⁺/H₂ couple.  \n  - The couple tends to donate electrons more readily than H⁺/H₂.  \n  - *Citation:* [1]\n\n- **Positive E⁰**  \n  - Indicates that the redox couple is a **weaker reducing agent** than the H⁺/H₂ couple.  \n  - The couple is less incl"
+      "generation_preview": "### Interpretation of Standard Electrode Potentials (E⁰)\n\n- **Negative E⁰**  \n  - Indicates that the redox couple is a **stronger reducing agent** than the H⁺/H₂ couple.  \n  - The couple tends to dona"
     },
     {
       "id": "en-std11-chem2-03",
@@ -2190,44 +1714,7 @@
       "faithfulness": {
         "score": 0.7143,
         "supported_claims": 5,
-        "total_claims": 7,
-        "claims": [
-          {
-            "claim": "Stationary phase: a solid or liquid adsorbent that remains fixed in place.",
-            "supported": true,
-            "reason": "Chunk [1] states the stationary phase may be a solid or a liquid."
-          },
-          {
-            "claim": "Common adsorbents are silica gel and alumina.",
-            "supported": true,
-            "reason": "Chunk [1] lists silica gel and alumina as commonly used adsorbents."
-          },
-          {
-            "claim": "Mobile phase: a pure solvent, a mixture of solvents, or a gas that moves slowly over the stationary phase, carrying the mixture components with it.",
-            "supported": true,
-            "reason": "Chunk [1] describes the mobile phase as a pure solvent, mixture of solvents, or gas moving slowly over the stationary phase."
-          },
-          {
-            "claim": "These two phases together allow the components of a mixture to be separated gradually.",
-            "supported": true,
-            "reason": "Chunk [1] says the components of the mixture get gradually separated from one another by the mobile phase moving over the stationary phase."
-          },
-          {
-            "claim": "Column chromatography – the mixture is passed through a column packed with the adsorbent, and components travel different distances.",
-            "supported": false,
-            "reason": "Chunk [1] mentions column chromatography but does not describe the process of passing the mixture through a column packed with adsorbent or the travel distances."
-          },
-          {
-            "claim": "Thin‑layer chromatography – the mixture is applied to a thin layer of adsorbent on a plate, and the solvent front moves across the surface.",
-            "supported": false,
-            "reason": "Chunk [1] lists thin‑layer chromatography but does not describe the application to a thin layer or the movement of the solvent front."
-          },
-          {
-            "claim": "Both techniques rely on differential adsorption of the mixture components on the adsorbent.",
-            "supported": true,
-            "reason": "Chunk [1] states adsorption chromatography is based on differential adsorption of compounds on an adsorbent."
-          }
-        ]
+        "total_claims": 7
       },
       "latency_ms": 22085.6,
       "node_timings_ms": {
@@ -2268,7 +1755,7 @@
         }
       ],
       "citation_count": 2,
-      "generation_preview": "### Stationary and Mobile Phases in Chromatography  \n- **Stationary phase**: a solid or liquid adsorbent that remains fixed in place. Common adsorbents are silica gel and alumina.  \n- **Mobile phase**: a pure solvent, a mixture of solvents, or a gas that moves slowly over the stationary phase, carrying the mixture components with it.  \n\nThese two phases together allow the components of a mixture t"
+      "generation_preview": "### Stationary and Mobile Phases in Chromatography  \n- **Stationary phase**: a solid or liquid adsorbent that remains fixed in place. Common adsorbents are silica gel and alumina.  \n- **Mobile phase**"
     },
     {
       "id": "en-std11-chem2-04",
@@ -2291,59 +1778,7 @@
       "faithfulness": {
         "score": 1.0,
         "supported_claims": 10,
-        "total_claims": 10,
-        "claims": [
-          {
-            "claim": "The addition of HBr to propene in the presence of peroxide proceeds anti‑Markovnikov, giving 1‑bromopropane as the major product.",
-            "supported": true,
-            "reason": "Chunk states: \"In the presence of peroxide, addition of HBr to unsymmetrical alkenes like propene takes place contrary to the Markovnikov rule… giving 1‑bromopropane as the major product.\""
-          },
-          {
-            "claim": "The reaction follows a free‑radical chain mechanism.",
-            "supported": true,
-            "reason": "Chunk: \"Mechanism: Peroxide effect proceeds via free radical chain mechanism…\""
-          },
-          {
-            "claim": "The secondary radical formed is more stable than a primary radical, explaining the major product.",
-            "supported": true,
-            "reason": "Chunk: \"The secondary free radical obtained… is more stable than the primary… explains the formation of 1‑bromopropane as the major product.\""
-          },
-          {
-            "claim": "The peroxide effect is observed only with HBr, not with HCl or HI.",
-            "supported": true,
-            "reason": "Chunk: \"This happens only with HBr but not with HCl and HI… The peroxide effect is not observed in addition of HCl and HI.\""
-          },
-          {
-            "claim": "The H–Cl bond (430.5 kJ mol⁻¹) is stronger than the H–Br bond (363.7 kJ mol⁻¹) and is not cleaved by free radicals.",
-            "supported": true,
-            "reason": "Chunk: \"The H–Cl bond being stronger (430.5 kJ mol⁻¹) than H–Br bond (363.7 kJ mol⁻¹), is not cleaved by the free radical…\""
-          },
-          {
-            "claim": "The H–I bond (296.8 kJ mol⁻¹) is weaker than H–Br, but iodine radicals combine to form I₂ instead of adding to the alkene.",
-            "supported": true,
-            "reason": "Chunk: \"The H–I bond is weaker (296.8 kJ mol⁻¹) and iodine free radicals combine to form iodine molecules instead of adding to the double bond.\""
-          },
-          {
-            "claim": "The reaction was observed by M.S. Kharash and F.R. Mayo in 1933 at the University of Chicago.",
-            "supported": true,
-            "reason": "Chunk: \"This addition reaction was observed by M.S. Kharash and F.R. Mayo in 1933 at the University of Chicago.\""
-          },
-          {
-            "claim": "The reaction is known as the peroxide or Kharash effect or addition reaction anti‑to Markovnikov rule.",
-            "supported": true,
-            "reason": "Chunk: \"This reaction is known as peroxide or Kharash effect or addition reaction anti to Markovnikov rule.\""
-          },
-          {
-            "claim": "The peroxide effect is absent for HCl and HI due to bond strength and radical reactivity differences.",
-            "supported": true,
-            "reason": "Chunk: \"This may be due to the fact that the H–Cl bond… is not cleaved… whereas the H–I bond… iodine free radicals combine to form I₂…\""
-          },
-          {
-            "claim": "The secondary free radical obtained is more stable than the primary radical.",
-            "supported": true,
-            "reason": "Chunk: \"The secondary free radical obtained… is more stable than the primary…\""
-          }
-        ]
+        "total_claims": 10
       },
       "latency_ms": 31198.6,
       "node_timings_ms": {
@@ -2384,7 +1819,7 @@
         }
       ],
       "citation_count": 1,
-      "generation_preview": "### Peroxide (Kharash) Effect in the Addition of HBr to Propene  \n\n- In the presence of a peroxide (e.g., (C6H5CO)2O2), the addition of HBr to an unsymmetrical alkene such as propene proceeds **anti‑Markovnikov**: the bromine atom attaches to the less substituted carbon, giving 1‑bromopropane as the major product.  \n- The reaction follows a **free‑radical chain mechanism**:  \n  1. Peroxide homolys"
+      "generation_preview": "### Peroxide (Kharash) Effect in the Addition of HBr to Propene  \n\n- In the presence of a peroxide (e.g., (C6H5CO)2O2), the addition of HBr to an unsymmetrical alkene such as propene proceeds **anti‑M"
     },
     {
       "id": "en-std11-bio-01",
@@ -2407,99 +1842,7 @@
       "faithfulness": {
         "score": 1.0,
         "supported_claims": 18,
-        "total_claims": 18,
-        "claims": [
-          {
-            "claim": "Marine, exclusively living in the sea.",
-            "supported": true,
-            "reason": "Chunk [1] states \"Ctenophores … are exclusively marine\"."
-          },
-          {
-            "claim": "Radially symmetrical body.",
-            "supported": true,
-            "reason": "Chunk [1] states \"radially symmetrical\"."
-          },
-          {
-            "claim": "Diploblastic organization with tissue‑level organization.",
-            "supported": true,
-            "reason": "Chunk [1] states \"diploblastic organisms with tissue level of organisation\"."
-          },
-          {
-            "claim": "Eight external rows of ciliated comb plates that aid locomotion.",
-            "supported": true,
-            "reason": "Chunk [1] states \"The body bears eight external rows of ciliated comb plates, which help in locomotion\"."
-          },
-          {
-            "claim": "Digestion occurs both extracellularly and intracellularly.",
-            "supported": true,
-            "reason": "Chunk [1] states \"Digestion is both extracellular and intracellular\"."
-          },
-          {
-            "claim": "Exhibit bioluminescence.",
-            "supported": true,
-            "reason": "Chunk [1] states \"Bioluminescence … is well‑marked in ctenophores\"."
-          },
-          {
-            "claim": "No separate sexes; reproduction is purely sexual.",
-            "supported": true,
-            "reason": "Chunk [1] states \"Sexes are not separate. Reproduction takes place only by sexual means\"."
-          },
-          {
-            "claim": "Fertilisation is external with indirect development.",
-            "supported": true,
-            "reason": "Chunk [1] states \"Fertilisation is external with indirect development\"."
-          },
-          {
-            "claim": "Dorso‑ventrally flattened body (hence “flatworms”).",
-            "supported": true,
-            "reason": "Chunk [1] states \"They have dorso‑ventrally flattened body, hence are called flatworms\"."
-          },
-          {
-            "claim": "Bilaterally symmetrical.",
-            "supported": true,
-            "reason": "Chunk [1] states \"Flatworms are bilaterally symmetrical\"."
-          },
-          {
-            "claim": "Triploblastic and acoelomate.",
-            "supported": true,
-            "reason": "Chunk [1] states \"triploblastic and acoelomate\"."
-          },
-          {
-            "claim": "Organ‑level organization.",
-            "supported": true,
-            "reason": "Chunk [1] states \"organ level of organisation\"."
-          },
-          {
-            "claim": "Parasitic forms possess hooks and suckers.",
-            "supported": true,
-            "reason": "Chunk [1] states \"Hooks and suckers are present in the parasitic forms\"."
-          },
-          {
-            "claim": "Some species absorb nutrients directly through their body surface.",
-            "supported": true,
-            "reason": "Chunk [1] states \"Some of them absorb nutrients from the host directly through their body surface\"."
-          },
-          {
-            "claim": "Specialized flame cells aid in osmoregulation and excretion.",
-            "supported": true,
-            "reason": "Chunk [1] states \"Specialised cells called flame cells help in osmoregulation and excretion\"."
-          },
-          {
-            "claim": "No separate sexes; fertilisation is internal.",
-            "supported": true,
-            "reason": "Chunk [1] states \"Sexes are not separate. Fertilisation is internal\"."
-          },
-          {
-            "claim": "Development proceeds through many larval stages.",
-            "supported": true,
-            "reason": "Chunk [1] states \"development is through many larval stages\"."
-          },
-          {
-            "claim": "Certain members (e.g., Planaria) show high regeneration capacity.",
-            "supported": true,
-            "reason": "Chunk [1] states \"Some members like Planaria possess high regeneration capacity\"."
-          }
-        ]
+        "total_claims": 18
       },
       "latency_ms": 26023.0,
       "node_timings_ms": {
@@ -2540,7 +1883,7 @@
         }
       ],
       "citation_count": 2,
-      "generation_preview": "### Phylum Ctenophora  \n**Key Characteristics**  \n1. Marine, exclusively living in the sea.  \n2. Radially symmetrical body.  \n3. Diploblastic organization with tissue‑level organization.  \n4. Eight external rows of ciliated comb plates that aid locomotion.  \n5. Digestion occurs both extracellularly and intracellularly.  \n6. Exhibit bioluminescence.  \n7. No separate sexes; reproduction is purely se"
+      "generation_preview": "### Phylum Ctenophora  \n**Key Characteristics**  \n1. Marine, exclusively living in the sea.  \n2. Radially symmetrical body.  \n3. Diploblastic organization with tissue‑level organization.  \n4. Eight ex"
     },
     {
       "id": "en-std11-bio-02",
@@ -2563,8 +1906,7 @@
       "faithfulness": {
         "score": 1.0,
         "supported_claims": 0,
-        "total_claims": 0,
-        "claims": []
+        "total_claims": 0
       },
       "latency_ms": 100630.0,
       "node_timings_ms": {
@@ -2814,44 +2156,7 @@
       "faithfulness": {
         "score": 0.8571,
         "supported_claims": 6,
-        "total_claims": 7,
-        "claims": [
-          {
-            "claim": "In a conductor that contains a cavity, any electric field produced outside the conductor does not penetrate into the cavity.",
-            "supported": true,
-            "reason": "Chunk [1] states that the field inside the cavity is always zero regardless of external fields."
-          },
-          {
-            "claim": "The electric field inside the cavity is always zero, regardless of the size, shape of the cavity, the charge on the conductor, or external fields.",
-            "supported": true,
-            "reason": "Chunk [1] says the field inside the cavity is always zero and that any cavity is shielded from outside influence."
-          },
-          {
-            "claim": "This property is called electrostatic shielding.",
-            "supported": true,
-            "reason": "Chunk [1] explicitly names the phenomenon \"electrostatic shielding.\""
-          },
-          {
-            "claim": "It can be used to protect sensitive instruments or devices from external electric influence.",
-            "supported": true,
-            "reason": "Chunk [1] notes that the effect can be used to protect sensitive instruments from outside electrical influence."
-          },
-          {
-            "claim": "All excess charges on a conductor reside on its outer surface.",
-            "supported": true,
-            "reason": "Chunk [1] states that all charges reside only on the outer surface of a conductor with a cavity."
-          },
-          {
-            "claim": "The charges rearrange themselves so that the net field inside the conductor (and thus inside any cavity) cancels out, leaving the cavity fieldless.",
-            "supported": false,
-            "reason": "While the chunk implies no field inside the conductor, it does not explicitly state that charges rearrange to cancel the field."
-          },
-          {
-            "claim": "The provided context does not contain an answer to the question about special rubber tyres on aircraft.",
-            "supported": true,
-            "reason": "Neither chunk contains any discussion of rubber tyres; thus the claim that the context lacks an answer is accurate."
-          }
-        ]
+        "total_claims": 7
       },
       "latency_ms": 24811.3,
       "node_timings_ms": {
@@ -2892,7 +2197,7 @@
         }
       ],
       "citation_count": 2,
-      "generation_preview": "### Electrostatic Shielding in a Conductor with a Cavity\n\n1. **Definition**  \n   - In a conductor that contains a cavity, **any electric field produced outside the conductor does not penetrate into the cavity**.  \n   - The electric field inside the cavity is always **zero**, regardless of the size, shape of the cavity, the charge on the conductor, or external fields.  \n\n2. **Implication**  \n   - T"
+      "generation_preview": "### Electrostatic Shielding in a Conductor with a Cavity\n\n1. **Definition**  \n   - In a conductor that contains a cavity, **any electric field produced outside the conductor does not penetrate into th"
     },
     {
       "id": "en-std12-phy1-03",
@@ -2915,49 +2220,7 @@
       "faithfulness": {
         "score": 0.875,
         "supported_claims": 7,
-        "total_claims": 8,
-        "claims": [
-          {
-            "claim": "The torque vector acting on a magnetic dipole m in a uniform magnetic field B is τ = m × B.",
-            "supported": true,
-            "reason": "Directly cited from chunk [2] (Eq. 5.2)."
-          },
-          {
-            "claim": "Its magnitude is |τ| = m B sin θ.",
-            "supported": true,
-            "reason": "Directly cited from chunk [2] (Eq. 5.2)."
-          },
-          {
-            "claim": "The potential energy of the dipole in the field is U = – m · B.",
-            "supported": true,
-            "reason": "Directly cited from chunk [2] (Eq. 5.3)."
-          },
-          {
-            "claim": "Choosing the zero of energy at θ = 90° gives minimum energy at θ = 0°: U = – m B.",
-            "supported": true,
-            "reason": "Directly cited from chunk [2] (discussion around Eq. 5.6)."
-          },
-          {
-            "claim": "Maximum energy at θ = 180°: U = + m B.",
-            "supported": true,
-            "reason": "Directly cited from chunk [2] (discussion around Eq. 5.6)."
-          },
-          {
-            "claim": "Stable equilibrium occurs when the dipole moment is parallel to the magnetic field (θ = 0°).",
-            "supported": true,
-            "reason": "Directly cited from chunk [2] (discussion around Eq. 5.6)."
-          },
-          {
-            "claim": "Unstable equilibrium occurs when the dipole moment is anti‑parallel to the field (θ = 180°).",
-            "supported": true,
-            "reason": "Directly cited from chunk [2] (discussion around Eq. 5.6)."
-          },
-          {
-            "claim": "The intermediate angle θ = 90° corresponds to zero torque and is a neutral (neither stable nor unstable) position.",
-            "supported": false,
-            "reason": "Chunk [2] gives |τ| = mB sin θ, which is maximum (not zero) at θ = 90°. The claim about zero torque at 90° is not supported by the cited material."
-          }
-        ]
+        "total_claims": 8
       },
       "latency_ms": 26495.0,
       "node_timings_ms": {
@@ -2998,7 +2261,7 @@
         }
       ],
       "citation_count": 2,
-      "generation_preview": "### Magnetic Dipole in a Uniform Magnetic Field\n\n#### 1. Torque on a Dipole  \n- The torque vector acting on a magnetic dipole **m** in a uniform magnetic field **B** is  \n  **τ = m × B** [2]  \n- Its magnitude is  \n  **|τ| = m B sin θ** [2]  \n  where **θ** is the angle between the dipole moment and the field direction.\n\n#### 2. Magnetic Potential Energy  \n- The potential energy of the dipole in the"
+      "generation_preview": "### Magnetic Dipole in a Uniform Magnetic Field\n\n#### 1. Torque on a Dipole  \n- The torque vector acting on a magnetic dipole **m** in a uniform magnetic field **B** is  \n  **τ = m × B** [2]  \n- Its m"
     },
     {
       "id": "en-std12-phy1-04",
@@ -3021,59 +2284,7 @@
       "faithfulness": {
         "score": 1.0,
         "supported_claims": 10,
-        "total_claims": 10,
-        "claims": [
-          {
-            "claim": "The current lags the applied voltage by π/2 radians (one‑quarter of a cycle).",
-            "supported": true,
-            "reason": "Chunk [1] states: \"The current lags the voltage by π/2 or one‑quarter (1/4) cycle.\""
-          },
-          {
-            "claim": "When the voltage reaches its maximum, the current is still rising and reaches its maximum a quarter cycle later.",
-            "supported": true,
-            "reason": "The lag of π/2 implies that the current waveform is shifted by a quarter cycle, so the maximum of the current occurs a quarter cycle after the voltage maximum. This is consistent with the statement in Chunk [1] about the π/2 lag."
-          },
-          {
-            "claim": "The phasor diagram shows the current vector rotated π/2 behind the voltage vector.",
-            "supported": true,
-            "reason": "Chunk [1] says: \"The current phasor I is π/2 behind the voltage phasor V.\""
-          },
-          {
-            "claim": "Definition: X_L = ω L.",
-            "supported": true,
-            "reason": "Chunk [1] provides the equation \"XL = ω L\"."
-          },
-          {
-            "claim": "Where ω is the angular frequency of the AC source and L is the inductance of the coil.",
-            "supported": true,
-            "reason": "Chunk [1] indicates that XL is proportional to the frequency of the current, implying ω is the angular frequency. The context of inductance L is standard in the definition."
-          },
-          {
-            "claim": "Acts like a resistance for AC, limiting the current in the same way a resistor limits current in a purely resistive circuit.",
-            "supported": true,
-            "reason": "Chunk [1] states: \"The inductive reactance limits the current in a purely inductive circuit in the same way as the resistance limits the current in a purely resistive circuit.\""
-          },
-          {
-            "claim": "Its SI unit is the ohm (Ω).",
-            "supported": true,
-            "reason": "Chunk [1] says: \"The dimension of inductive reactance is the same as that of resistance and its SI unit is ohm (Ω).\""
-          },
-          {
-            "claim": "It is directly proportional to both the inductance and the frequency of the current.",
-            "supported": true,
-            "reason": "Chunk [1] states: \"The inductive reactance is directly proportional to the inductance and to the frequency of the current.\""
-          },
-          {
-            "claim": "Current amplitude in a pure inductor: i_m = v_m / X_L.",
-            "supported": true,
-            "reason": "Chunk [2] gives: \"i = im sin(ωt – π/2), where im = vm/XL.\""
-          },
-          {
-            "claim": "The current waveform is i = i_m sin(ω t - π/2), confirming the π/2 lag.",
-            "supported": true,
-            "reason": "Chunk [2] provides the same expression: \"i = im sin(ωt – π/2).\""
-          }
-        ]
+        "total_claims": 10
       },
       "latency_ms": 25769.8,
       "node_timings_ms": {
@@ -3114,7 +2325,7 @@
         }
       ],
       "citation_count": 2,
-      "generation_preview": "### Phase Relationship in a Purely Inductive AC Circuit  \n\n- The current **lags** the applied voltage by **π/2 radians** (one‑quarter of a cycle).  \n  - This means that when the voltage reaches its maximum, the current is still rising and reaches its maximum a quarter cycle later.  \n  - The phasor diagram shows the current vector rotated **π/2** behind the voltage vector. [1]  \n\n### Inductive Reac"
+      "generation_preview": "### Phase Relationship in a Purely Inductive AC Circuit  \n\n- The current **lags** the applied voltage by **π/2 radians** (one‑quarter of a cycle).  \n  - This means that when the voltage reaches its ma"
     },
     {
       "id": "en-std12-phy2-01",
@@ -3137,69 +2348,7 @@
       "faithfulness": {
         "score": 0.9167,
         "supported_claims": 11,
-        "total_claims": 12,
-        "claims": [
-          {
-            "claim": "When several thin lenses of focal lengths f1, f2, f3,… are placed in contact, the combined system behaves as a single lens.",
-            "supported": true,
-            "reason": "The cited chunk states that the effective focal length of their combination is given by Eq. (9.31), implying a single‑lens behaviour."
-          },
-          {
-            "claim": "The effective focal length of this combination is given by the relation shown in equation (9.31) of the textbook.",
-            "supported": true,
-            "reason": "The chunk explicitly references Eq. (9.31) for the effective focal length."
-          },
-          {
-            "claim": "The formula is derived for any number of lenses in contact and is valid for both converging and diverging lenses.",
-            "supported": true,
-            "reason": "The chunk says the derivation is valid for any number of thin lenses in contact and notes that terms can be positive (convex) or negative (concave)."
-          },
-          {
-            "claim": "The optical power P of a lens is related to its focal length, and for lenses in contact the net power is the algebraic sum of the individual powers.",
-            "supported": false,
-            "reason": "The chunk gives the algebraic sum (Eq. (9.32)) but does not explicitly state the relationship between power and focal length."
-          },
-          {
-            "claim": "Positive powers correspond to convex (converging) lenses, while negative powers correspond to concave (diverging) lenses.",
-            "supported": true,
-            "reason": "The chunk explicitly mentions positive powers for convex lenses and negative for concave."
-          },
-          {
-            "claim": "The image formed by the first lens becomes the object for the next lens, so the overall magnification is the product of the magnifications of each individual lens.",
-            "supported": true,
-            "reason": "The chunk states that the total magnification is the product of individual magnifications (Eq. (9.33))."
-          },
-          {
-            "claim": "This is given by equation (9.33): m = m1 × m2 × m3 × …",
-            "supported": true,
-            "reason": "The chunk explicitly provides Eq. (9.33) for the product of magnifications."
-          },
-          {
-            "claim": "The product rule allows designers to achieve desired magnification by combining lenses.",
-            "supported": true,
-            "reason": "The chunk notes that combining lenses helps obtain desired magnification."
-          },
-          {
-            "claim": "These principles are fundamental in designing optical instruments such as cameras, microscopes, and telescopes.",
-            "supported": true,
-            "reason": "The chunk states that such lens combinations are commonly used in designing cameras, microscopes, telescopes, etc."
-          },
-          {
-            "claim": "The effective focal length – determined by the combined effect of all lenses in contact (eq. 9.31).",
-            "supported": true,
-            "reason": "Same as claim 2."
-          },
-          {
-            "claim": "Net power – algebraic sum of individual lens powers (eq. 9.32).",
-            "supported": true,
-            "reason": "Same as claim 5."
-          },
-          {
-            "claim": "Total magnification – product of individual lens magnifications (eq. 9.33).",
-            "supported": true,
-            "reason": "Same as claim 6."
-          }
-        ]
+        "total_claims": 12
       },
       "latency_ms": 50524.3,
       "node_timings_ms": {
@@ -3242,7 +2391,7 @@
         }
       ],
       "citation_count": 1,
-      "generation_preview": "### Effective Focal Length of Thin Lenses in Contact  \n- When several thin lenses of focal lengths \\(f_1, f_2, f_3,\\dots\\) are placed in contact, the combined system behaves as a single lens.  \n- The effective focal length of this combination is given by the relation shown in equation (9.31) of the textbook.  \n- **Key point:** The formula is derived for any number of lenses in contact and is valid"
+      "generation_preview": "### Effective Focal Length of Thin Lenses in Contact  \n- When several thin lenses of focal lengths \\(f_1, f_2, f_3,\\dots\\) are placed in contact, the combined system behaves as a single lens.  \n- The "
     },
     {
       "id": "en-std12-phy2-02",
@@ -3265,44 +2414,7 @@
       "faithfulness": {
         "score": 0.4286,
         "supported_claims": 3,
-        "total_claims": 7,
-        "claims": [
-          {
-            "claim": "Wave optics treats light as a wavefront that can be altered by the medium it passes through.",
-            "supported": false,
-            "reason": "Not explicitly stated in the cited chunks."
-          },
-          {
-            "claim": "The lens is thicker at its centre than at its edges.",
-            "supported": false,
-            "reason": "The cited chunk implies thicker centre but does not explicitly state this comparison."
-          },
-          {
-            "claim": "The central part of the incident plane wave travels through the greatest thickness of glass, so it experiences the longest optical path and is delayed the most compared to the outer parts of the wavefront.",
-            "supported": true,
-            "reason": "Directly supported by chunk [1] which states the central part traverses the thickest portion and is delayed."
-          },
-          {
-            "claim": "Because the centre is delayed, the emerging wavefront is no longer flat.",
-            "supported": true,
-            "reason": "Chunk [1] describes the emerging wavefront having a depression at the centre."
-          },
-          {
-            "claim": "It acquires a depression at the centre, turning the wavefront into a spherical shape that bulges inward.",
-            "supported": true,
-            "reason": "Chunk [1] states the wavefront becomes spherical with a depression at the centre."
-          },
-          {
-            "claim": "A spherical wavefront that is concave (bulging inward) naturally converges as it propagates.",
-            "supported": false,
-            "reason": "Chunk [1] mentions convergence but does not explicitly describe the wavefront as concave or bulging inward."
-          },
-          {
-            "claim": "The curvature introduced by the lens causes the rays to intersect at a common point, forming a focus.",
-            "supported": false,
-            "reason": "Chunk [1] states the wavefront converges to a point but does not explicitly mention rays intersecting or the formation of a focus."
-          }
-        ]
+        "total_claims": 7
       },
       "latency_ms": 21271.3,
       "node_timings_ms": {
@@ -3343,7 +2455,7 @@
         }
       ],
       "citation_count": 2,
-      "generation_preview": "### How Wave Optics Explains Convergence of a Plane Wavefront Through a Thin Convex Lens\n\nWave optics treats light as a wavefront that can be altered by the medium it passes through.  \nWhen a **plane wavefront** encounters a **thin convex lens**, the following occurs:\n\n1. **Different Path Lengths**  \n   - The lens is thicker at its centre than at its edges.  \n   - The central part of the incident "
+      "generation_preview": "### How Wave Optics Explains Convergence of a Plane Wavefront Through a Thin Convex Lens\n\nWave optics treats light as a wavefront that can be altered by the medium it passes through.  \nWhen a **plane "
     },
     {
       "id": "en-std12-phy2-03",
@@ -3366,79 +2478,7 @@
       "faithfulness": {
         "score": 1.0,
         "supported_claims": 14,
-        "total_claims": 14,
-        "claims": [
-          {
-            "claim": "Millikan carried out a series of photoelectric experiments between 1906 and 1916, focusing on alkali metals such as sodium.",
-            "supported": true,
-            "reason": "Chunk states: \"During 1906-1916, Millikan performed a series of experiments on photoelectric effect… He measured the slope of the straight line obtained for sodium…\""
-          },
-          {
-            "claim": "He measured the slope of the straight‑line relationship obtained for sodium, similar to the graph shown in Fig. 11.5.",
-            "supported": true,
-            "reason": "Chunk explicitly mentions the slope for sodium and a figure reference."
-          },
-          {
-            "claim": "Using the known value of the elementary charge e, Millikan calculated the value of Planck’s constant h from the measured slope.",
-            "supported": true,
-            "reason": "Chunk: \"Using the known value of e, he determined the value of Planck’s constant h.\""
-          },
-          {
-            "claim": "The value he obtained was close to the accepted value of 6.626 × 10^-34 J s determined in other contexts.",
-            "supported": true,
-            "reason": "Chunk: \"This value was close to the value of Planck's contant (= 6.626 × 10^-34 J s) determined in an entirely different context.\""
-          },
-          {
-            "claim": "By accurately determining h from photoelectric data, Millikan proved the validity of Einstein’s photoelectric equation rather than disproving it.",
-            "supported": true,
-            "reason": "Chunk: \"In this way, in 1916, Millikan proved the validity of Einstein's photoelectric equation, instead of disproving it.\""
-          },
-          {
-            "claim": "His work confirmed the equation for a number of alkali metals over a wide range of radiation frequencies.",
-            "supported": true,
-            "reason": "Chunk: \"Millikan verified photoelectric equation with great precision, for a number of alkali metals over a wide range of radiation frequencies.\""
-          },
-          {
-            "claim": "This precision measurement was a decisive confirmation of Einstein’s theory.",
-            "supported": true,
-            "reason": "Chunk: \"The successful explanation of photoelectric effect… led to the acceptance of Einstein's picture of photoelectric effect.\""
-          },
-          {
-            "claim": "Each photon carries an energy E = h ν.",
-            "supported": true,
-            "reason": "Chunk: \"Each photon has energy E (=hn)\" (ν is the frequency)."
-          },
-          {
-            "claim": "Equivalently, E = hc/λ.",
-            "supported": true,
-            "reason": "Chunk: \"E (=hn2= hc/l)\" (λ is the wavelength)."
-          },
-          {
-            "claim": "Each photon carries a momentum p = h ν / c.",
-            "supported": true,
-            "reason": "Chunk: \"momentum p (= h n/c)\"."
-          },
-          {
-            "claim": "Or p = h/λ.",
-            "supported": true,
-            "reason": "Chunk: \"p (= h/l)\"."
-          },
-          {
-            "claim": "The energy and momentum of a photon are independent of the intensity of the light; increasing intensity only increases the number of photons.",
-            "supported": true,
-            "reason": "Chunk: \"All photons of light of a particular frequency… have the same energy… By increasing the intensity of light… there is only an increase in the number of photons… Thus, photon energy is independent of intensity of radiation.\""
-          },
-          {
-            "claim": "Photons are electrically neutral and are not deflected by electric or magnetic fields.",
-            "supported": true,
-            "reason": "Chunk: \"Photons are electrically neutral and are not deflected by electric and magnetic fields.\""
-          },
-          {
-            "claim": "In photon-particle collisions, total energy and momentum are conserved.",
-            "supported": true,
-            "reason": "Chunk: \"In a photon-particle collision… the total energy and total momentum are conserved.\""
-          }
-        ]
+        "total_claims": 14
       },
       "latency_ms": 53692.5,
       "node_timings_ms": {
@@ -3481,7 +2521,7 @@
         }
       ],
       "citation_count": 1,
-      "generation_preview": "### How Millikan Verified Einstein’s Photoelectric Equation  \n\n1. **Experimental Setup**  \n   - Millikan carried out a series of photoelectric experiments between 1906 and 1916, focusing on alkali metals such as sodium.  \n   - He measured the **slope of the straight‑line relationship** obtained for sodium, similar to the graph shown in Fig. 11.5.  \n\n2. **Determination of Planck’s Constant**  \n   -"
+      "generation_preview": "### How Millikan Verified Einstein’s Photoelectric Equation  \n\n1. **Experimental Setup**  \n   - Millikan carried out a series of photoelectric experiments between 1906 and 1916, focusing on alkali met"
     },
     {
       "id": "en-std12-phy2-04",
@@ -3628,44 +2668,7 @@
       "faithfulness": {
         "score": 0.8571,
         "supported_claims": 6,
-        "total_claims": 7,
-        "claims": [
-          {
-            "claim": "The law states that at infinite dilution the ions of an electrolyte migrate independently of one another.",
-            "supported": true,
-            "reason": "The cited chunk includes the phrase “Kohlrausch law of independent migration of ions” and discusses behavior at infinite dilution, implying independent migration."
-          },
-          {
-            "claim": "Because the ions do not influence each other’s movement, the overall molar conductivity of the electrolyte can be described by the independent contributions of its constituent ions.",
-            "supported": false,
-            "reason": "The chunk does not explicitly state that the overall molar conductivity is the sum of independent ionic contributions."
-          },
-          {
-            "claim": "This principle is used to determine the limiting molar conductivity (λ⁰m) of weak electrolytes, which cannot be measured directly at very low concentrations.",
-            "supported": true,
-            "reason": "The chunk says λ⁰m for weak electrolytes is obtained by using Kohlrausch law and that it cannot be measured directly at very low concentrations."
-          },
-          {
-            "claim": "At infinite dilution (concentration c → 0) the electrolyte is completely dissociated (α = 1).",
-            "supported": true,
-            "reason": "The chunk explicitly states this."
-          },
-          {
-            "claim": "However, the conductivity of the solution at such low concentrations is extremely small, making accurate measurement practically impossible.",
-            "supported": true,
-            "reason": "The chunk says the conductivity is so low that it cannot be measured accurately."
-          },
-          {
-            "claim": "Because the conductivity cannot be measured accurately at the limit, one cannot simply extrapolate measured conductivity values at higher concentrations down to zero concentration to obtain λ⁰m.",
-            "supported": true,
-            "reason": "The chunk states λ⁰m cannot be obtained by extrapolation of λm to zero concentration."
-          },
-          {
-            "claim": "Instead, the limiting molar conductivity for weak electrolytes is obtained by applying Kohlrausch’s law of independent migration of ions.",
-            "supported": true,
-            "reason": "The chunk says λ⁰m for weak electrolytes is obtained by using Kohlrausch law."
-          }
-        ]
+        "total_claims": 7
       },
       "latency_ms": 46400.2,
       "node_timings_ms": {
@@ -3708,7 +2711,7 @@
         }
       ],
       "citation_count": 1,
-      "generation_preview": "### Kohlrausch’s Law of Independent Migration of Ions  \n**Key Term:** *Kohlrausch’s law*  \n1. The law states that **at infinite dilution** the ions of an electrolyte migrate **independently** of one another.  \n2. Because the ions do not influence each other’s movement, the overall molar conductivity of the electrolyte can be described by the independent contributions of its constituent ions.  \n3. "
+      "generation_preview": "### Kohlrausch’s Law of Independent Migration of Ions  \n**Key Term:** *Kohlrausch’s law*  \n1. The law states that **at infinite dilution** the ions of an electrolyte migrate **independently** of one a"
     },
     {
       "id": "en-std12-chem1-03",
@@ -3731,34 +2734,7 @@
       "faithfulness": {
         "score": 1.0,
         "supported_claims": 5,
-        "total_claims": 5,
-        "claims": [
-          {
-            "claim": "For a first‑order reaction the concentration of the reactant R decreases according to log([R]_0/[R]) = (k/2.303) t",
-            "supported": true,
-            "reason": "Equation appears in chunk [1] and [3]."
-          },
-          {
-            "claim": "k = (2.303/t) log([R]_0/[R])",
-            "supported": true,
-            "reason": "Same equation rearranged, present in chunk [1] and [3]."
-          },
-          {
-            "claim": "Hydrogenation of ethene: C2H4(g) + H2(g) -> C2H6(g)",
-            "supported": true,
-            "reason": "Reaction listed in chunk [3]."
-          },
-          {
-            "claim": "The rate law is Rate = k[C2H4]",
-            "supported": true,
-            "reason": "Rate law given in chunk [3]."
-          },
-          {
-            "claim": "All natural and artificial radioactive decay of unstable nuclei follows first‑order kinetics.",
-            "supported": true,
-            "reason": "Statement found in chunk [3]."
-          }
-        ]
+        "total_claims": 5
       },
       "latency_ms": 21138.8,
       "node_timings_ms": {
@@ -3799,7 +2775,7 @@
         }
       ],
       "citation_count": 3,
-      "generation_preview": "### Integrated Rate Equation (Base‑10 Log Form)\n\n1. For a first‑order reaction the concentration of the reactant **R** decreases according to  \n   \\[\n   \\log \\frac{[R]_0}{[R]} = \\frac{k}{2.303}\\,t\n   \\]  \n   or, equivalently,  \n   \\[\n   k = \\frac{2.303}{t}\\,\\log \\frac{[R]_0}{[R]}\n   \\]  \n   [1], [3]\n\n### Two Processes that Follow First‑Order Kinetics\n\n1. **Hydrogenation of ethene**  \n   \\[\n   \\tex"
+      "generation_preview": "### Integrated Rate Equation (Base‑10 Log Form)\n\n1. For a first‑order reaction the concentration of the reactant **R** decreases according to  \n   \\[\n   \\log \\frac{[R]_0}{[R]} = \\frac{k}{2.303}\\,t\n   "
     },
     {
       "id": "en-std12-chem1-04",
@@ -3822,29 +2798,7 @@
       "faithfulness": {
         "score": 0.5,
         "supported_claims": 2,
-        "total_claims": 4,
-        "claims": [
-          {
-            "claim": "Double salts (e.g., Mohr’s salt) completely dissociate into their constituent simple ions when dissolved in water.",
-            "supported": true,
-            "reason": "The cited chunk explicitly states that double salts such as Mohr’s salt dissociate into simple ions completely when dissolved in water."
-          },
-          {
-            "claim": "Example: Mohr’s salt → Fe²⁺ + 2 NH₄⁺ + 2 SO₄²⁻ + 6 H₂O (all ions separate).",
-            "supported": false,
-            "reason": "The chunk confirms that Mohr’s salt dissociates into simple ions but does not provide the explicit breakdown of products; the specific stoichiometry is not directly cited."
-          },
-          {
-            "claim": "Coordination complexes (e.g., K₄[Fe(CN)₆]) the complex ion remains intact in solution; it does not break apart into free Fe²⁺ and CN⁻ ions.",
-            "supported": true,
-            "reason": "The chunk states that complex ions such as [Fe(CN)₆]⁴⁻ of K₄[Fe(CN)₆] do not dissociate into Fe²⁺ and CN⁻ ions."
-          },
-          {
-            "claim": "The complex ion stays as [Fe(CN)₆]⁴⁻ while K⁺ ions dissociate.",
-            "supported": false,
-            "reason": "The chunk mentions that the complex ion does not dissociate but does not explicitly state that the K⁺ ions dissociate; this detail is not directly cited."
-          }
-        ]
+        "total_claims": 4
       },
       "latency_ms": 34528.1,
       "node_timings_ms": {
@@ -3887,7 +2841,7 @@
         }
       ],
       "citation_count": 1,
-      "generation_preview": "### Difference Between Double Salts and Coordination Complexes in Water\n\n1. **Double Salts (e.g., Mohr’s salt)**\n   - When dissolved, they **completely dissociate** into their constituent simple ions.  \n   - Example: Mohr’s salt → Fe²⁺ + 2 NH₄⁺ + 2 SO₄²⁻ + 6 H₂O (all ions separate) [1].\n\n2. **Coordination Complexes (e.g., K₄[Fe(CN)₆])**\n   - The complex ion remains **intact** in solution; it does "
+      "generation_preview": "### Difference Between Double Salts and Coordination Complexes in Water\n\n1. **Double Salts (e.g., Mohr’s salt)**\n   - When dissolved, they **completely dissociate** into their constituent simple ions."
     },
     {
       "id": "en-std12-chem2-01",
@@ -3968,59 +2922,7 @@
       "faithfulness": {
         "score": 1.0,
         "supported_claims": 10,
-        "total_claims": 10,
-        "claims": [
-          {
-            "claim": "Alcohol molecules possess an –OH group that can form strong intermolecular hydrogen bonds.",
-            "supported": true,
-            "reason": "Chunk [2] and [3] state that the –OH group in alcohols is involved in intermolecular hydrogen bonding."
-          },
-          {
-            "claim": "These H‑bonds create a large additional attractive force between molecules, raising the energy required to vaporise the liquid.",
-            "supported": true,
-            "reason": "Chunk [3] explains that the high boiling points of alcohols are mainly due to the presence of intermolecular hydrogen bonding."
-          },
-          {
-            "claim": "Ethers and hydrocarbons lack such H‑bonding; their interactions are limited to weaker dipole‑dipole (ethers) or van der Waals (hydrocarbons) forces.",
-            "supported": true,
-            "reason": "Chunk [3] states that hydrogen bonding is lacking in ethers and hydrocarbons; chunk [1] notes that ethers have a polar C–O bond (dipole‑dipole) and hydrocarbons interact via van der Waals forces."
-          },
-          {
-            "claim": "Consequently, the boiling points of alcohols are much higher than those of comparable‑mass ethers and hydrocarbons.",
-            "supported": true,
-            "reason": "Chunk [1] and [2] both state that alcohols have higher boiling points than ethers and hydrocarbons of comparable mass."
-          },
-          {
-            "claim": "Although ethers have a polar C–O bond, the polarity is weak and does not significantly raise their boiling points.",
-            "supported": true,
-            "reason": "Chunk [1] explicitly says the weak polarity of ethers does not appreciably affect their boiling points."
-          },
-          {
-            "claim": "The boiling point of an ether is comparable to that of an alkane of similar molecular mass, but still far below that of an alcohol with the same mass.",
-            "supported": true,
-            "reason": "Chunk [1] states that the boiling point of an ether is comparable to that of an alkane of comparable mass but much lower than that of an alcohol."
-          },
-          {
-            "claim": "The –OH group of alcohols can form hydrogen bonds with water molecules, which is the primary reason for their solubility.",
-            "supported": true,
-            "reason": "Chunk [3] says solubility of alcohols in water is due to their ability to form hydrogen bonds with water."
-          },
-          {
-            "claim": "As the alkyl or aryl group becomes larger, the molecule becomes more hydrophobic.",
-            "supported": true,
-            "reason": "Chunk [3] notes that solubility decreases with increase in size of alkyl/aryl (hydrophobic) groups."
-          },
-          {
-            "claim": "This hydrophobic character reduces the ability of the alcohol to interact with water, so solubility decreases.",
-            "supported": true,
-            "reason": "Chunk [3] states that solubility decreases with increase in size of alkyl/aryl groups."
-          },
-          {
-            "claim": "Lower‑molecular‑mass alcohols (e.g., methanol, ethanol) are miscible with water in all proportions, whereas larger alcohols are only partially soluble.",
-            "supported": true,
-            "reason": "Chunk [3] says several lower‑molecular‑mass alcohols are miscible with water in all proportions, and solubility decreases as size increases."
-          }
-        ]
+        "total_claims": 10
       },
       "latency_ms": 30225.8,
       "node_timings_ms": {
@@ -4061,7 +2963,7 @@
         }
       ],
       "citation_count": 3,
-      "generation_preview": "### Why Alcohols Boil Higher Than Hydrocarbons and Ethers  \n\n- **Hydrogen‑bonding dominates**  \n  - Alcohol molecules possess an –OH group that can form strong intermolecular hydrogen bonds.  \n  - These H‑bonds create a large additional attractive force between molecules, raising the energy required to vaporise the liquid.  \n  - Ethers and hydrocarbons lack such H‑bonding; their interactions are l"
+      "generation_preview": "### Why Alcohols Boil Higher Than Hydrocarbons and Ethers  \n\n- **Hydrogen‑bonding dominates**  \n  - Alcohol molecules possess an –OH group that can form strong intermolecular hydrogen bonds.  \n  - The"
     },
     {
       "id": "en-std12-chem2-03",
@@ -4084,59 +2986,7 @@
       "faithfulness": {
         "score": 1.0,
         "supported_claims": 10,
-        "total_claims": 10,
-        "claims": [
-          {
-            "claim": "Lithium aluminium hydride (LiAlH₄) reduces carboxylic acids to primary alcohols.",
-            "supported": true,
-            "reason": "Chunk 1 states carboxylic acids are reduced to primary alcohols by lithium aluminium hydride."
-          },
-          {
-            "claim": "Diborane (B₂H₆) is an even better reducing agent for this transformation.",
-            "supported": true,
-            "reason": "Chunk 1 says 'or better with diborane'."
-          },
-          {
-            "claim": "Sodium borohydride (NaBH₄) does not reduce the carboxyl group.",
-            "supported": true,
-            "reason": "Chunk 1 states sodium borohydride does not reduce the carboxyl group."
-          },
-          {
-            "claim": "The sodium salt of a carboxylic acid is heated with sodalime, a mixture of NaOH and CaO in a 3:1 ratio.",
-            "supported": true,
-            "reason": "Chunk 1 describes heating sodium salts with sodalime (NaOH and CaO in 3:1 ratio)."
-          },
-          {
-            "claim": "The acid loses carbon dioxide (CO₂) and forms a hydrocarbon.",
-            "supported": true,
-            "reason": "Chunk 1 says carboxylic acids lose CO₂ to form hydrocarbons."
-          },
-          {
-            "claim": "This process is called decarboxylation.",
-            "supported": true,
-            "reason": "Chunk 1 names the reaction decarboxylation."
-          },
-          {
-            "claim": "Carboxylic acids that possess an α-hydrogen are halogenated at the α-position.",
-            "supported": true,
-            "reason": "Chunk 1 states α-hydrogen acids are halogenated at the α-position."
-          },
-          {
-            "claim": "The halogenation is carried out with chlorine or bromine in the presence of a small amount of red phosphorus.",
-            "supported": true,
-            "reason": "Chunk 1 describes halogenation with Cl or Br and small red phosphorus."
-          },
-          {
-            "claim": "The product is an α-halocarboxylic acid.",
-            "supported": true,
-            "reason": "Chunk 1 says the product is α‑halocarboxylic acids."
-          },
-          {
-            "claim": "This transformation is known as the Hell‑Volhard‑Zelinsky reaction.",
-            "supported": true,
-            "reason": "Chunk 1 names the reaction Hell‑Volhard‑Zelinsky."
-          }
-        ]
+        "total_claims": 10
       },
       "latency_ms": 23049.8,
       "node_timings_ms": {
@@ -4177,7 +3027,7 @@
         }
       ],
       "citation_count": 1,
-      "generation_preview": "### Reduction of Carboxylic Acids to Primary Alcohols  \n1. **Reducing agents**  \n   - Lithium aluminium hydride (LiAlH₄) reduces carboxylic acids to primary alcohols.  \n   - Diborane (B₂H₆) is an even better reducing agent for this transformation.  \n   - Sodium borohydride (NaBH₄) does **not** reduce the carboxyl group.  \n   [1]\n\n### Decarboxylation with Sodalime  \n1. **Procedure**  \n   - The sodi"
+      "generation_preview": "### Reduction of Carboxylic Acids to Primary Alcohols  \n1. **Reducing agents**  \n   - Lithium aluminium hydride (LiAlH₄) reduces carboxylic acids to primary alcohols.  \n   - Diborane (B₂H₆) is an even"
     },
     {
       "id": "en-std12-chem2-04",
@@ -4200,19 +3050,7 @@
       "faithfulness": {
         "score": 1.0,
         "supported_claims": 2,
-        "total_claims": 2,
-        "claims": [
-          {
-            "claim": "p‑Toluenesulphonyl chloride is employed to distinguish between primary, secondary, and tertiary amines.",
-            "supported": true,
-            "reason": "Chunk [1] states that p‑Toluenesulphonyl chloride is used for the identification of primary, secondary and tertiary amines."
-          },
-          {
-            "claim": "When aryldiazonium salts react (couple) with phenols or arylamines, the products formed are azo dyes.",
-            "supported": true,
-            "reason": "Chunk [1] says that coupling of aryldiazonium salts with phenols or arylamines gives rise to the formation of azo dyes."
-          }
-        ]
+        "total_claims": 2
       },
       "latency_ms": 59876.6,
       "node_timings_ms": {
@@ -4255,7 +3093,7 @@
         }
       ],
       "citation_count": 2,
-      "generation_preview": "### Reagent for Amine Identification  \n- **p‑Toluenesulphonyl chloride** is employed to distinguish between primary, secondary, and tertiary amines.  \n  [1]\n\n### Colourful Products from Coupling Reactions  \n- When aryldiazonium salts react (couple) with phenols or arylamines, the products formed are **azo dyes**.  \n  [1]"
+      "generation_preview": "### Reagent for Amine Identification  \n- **p‑Toluenesulphonyl chloride** is employed to distinguish between primary, secondary, and tertiary amines.  \n  [1]\n\n### Colourful Products from Coupling React"
     },
     {
       "id": "en-std12-bio-01",
@@ -4278,94 +3116,7 @@
       "faithfulness": {
         "score": 1.0,
         "supported_claims": 17,
-        "total_claims": 17,
-        "claims": [
-          {
-            "claim": "The embryo’s heart is formed after 1 month of pregnancy.",
-            "supported": true,
-            "reason": "Chunk states \"after one month of pregnancy, the embryo’s heart is formed.\""
-          },
-          {
-            "claim": "The embryo’s heart can be heard with a stethoscope after 1 month.",
-            "supported": true,
-            "reason": "Chunk states \"The first sign of growing foetus may be noticed by listening to the heart sound carefully through the stethoscope.\""
-          },
-          {
-            "claim": "The fetus develops limbs and digits after 2 months.",
-            "supported": true,
-            "reason": "Chunk states \"By the end of the second month of pregnancy, the foetus develops limbs and digits.\""
-          },
-          {
-            "claim": "Most major organ systems are formed by 12 weeks.",
-            "supported": true,
-            "reason": "Chunk states \"By the end of 12 weeks (first trimester), most of the major organ systems are formed.\""
-          },
-          {
-            "claim": "Limbs and external genital organs are well‑developed by 12 weeks.",
-            "supported": true,
-            "reason": "Chunk states \"for example, the limbs and external genital organs are well‑developed.\""
-          },
-          {
-            "claim": "The first movements of the fetus are usually observed at 5 months.",
-            "supported": true,
-            "reason": "Chunk states \"The first movements of the foetus … are usually observed during the fifth month.\""
-          },
-          {
-            "claim": "Hair appears on the head at 5 months.",
-            "supported": true,
-            "reason": "Chunk states \"appearance of hair on the head … during the fifth month.\""
-          },
-          {
-            "claim": "The body is covered with fine hair at 24 weeks.",
-            "supported": true,
-            "reason": "Chunk states \"By the end of about 24 weeks … the body is covered with fine hair.\""
-          },
-          {
-            "claim": "Eye‑lids separate at 24 weeks.",
-            "supported": true,
-            "reason": "Chunk states \"eye‑lids separate … at about 24 weeks.\""
-          },
-          {
-            "claim": "Eyelashes are formed at 24 weeks.",
-            "supported": true,
-            "reason": "Chunk states \"eyelashes are formed … at about 24 weeks.\""
-          },
-          {
-            "claim": "Signals for parturition originate from the fully developed fetus and the placenta.",
-            "supported": true,
-            "reason": "Chunk states \"The signals for parturition originate from the fully developed foetus and the placenta.\""
-          },
-          {
-            "claim": "These signals induce mild uterine contractions called the foetal ejection reflex.",
-            "supported": true,
-            "reason": "Chunk states \"which induce mild uterine contractions called foetal ejection reflex.\""
-          },
-          {
-            "claim": "Mild contractions trigger the release of oxytocin from the maternal pituitary gland.",
-            "supported": true,
-            "reason": "Chunk states \"This triggers release of oxytocin from the maternal pituitary.\""
-          },
-          {
-            "claim": "Oxytocin acts on uterine muscle, causing stronger contractions.",
-            "supported": true,
-            "reason": "Chunk states \"Oxytocin acts on the uterine muscle and causes stronger uterine contractions.\""
-          },
-          {
-            "claim": "Stronger contractions stimulate further oxytocin secretion.",
-            "supported": true,
-            "reason": "Chunk states \"which in turn stimulates further secretion of oxytocin.\""
-          },
-          {
-            "claim": "The stimulatory reflex continues, leading to progressively stronger contractions.",
-            "supported": true,
-            "reason": "Chunk states \"The stimulatory reflex between the uterine contraction and oxytocin secretion continues resulting in stronger and stronger contractions.\""
-          },
-          {
-            "claim": "The cumulative effect of these contractions expels the baby and the placenta through the birth canal, completing parturition.",
-            "supported": true,
-            "reason": "Chunk states \"This leads to expulsion of the baby out of the uterus through the birth canal – parturition.\" and mentions placenta expelled shortly after."
-          }
-        ]
+        "total_claims": 17
       },
       "latency_ms": 18941.7,
       "node_timings_ms": {
@@ -4406,7 +3157,7 @@
         }
       ],
       "citation_count": 1,
-      "generation_preview": "### Fetal Developmental Milestones\n\n1. **After 1 month (≈4 weeks)**  \n   - The embryo’s heart is formed and can be heard with a stethoscope.  \n   - *[1]*\n\n2. **After 2 months (≈8 weeks)**  \n   - The fetus develops limbs and digits.  \n   - *[1]*\n\n3. **At 12 weeks (end of the first trimester)**  \n   - Most major organ systems are formed.  \n   - Limbs and external genital organs are well‑developed.  "
+      "generation_preview": "### Fetal Developmental Milestones\n\n1. **After 1 month (≈4 weeks)**  \n   - The embryo’s heart is formed and can be heard with a stethoscope.  \n   - *[1]*\n\n2. **After 2 months (≈8 weeks)**  \n   - The f"
     },
     {
       "id": "en-std12-bio-02",
@@ -4491,84 +3242,7 @@
       "faithfulness": {
         "score": 0.6667,
         "supported_claims": 10,
-        "total_claims": 15,
-        "claims": [
-          {
-            "claim": "Darwin defined fitness as the ability of an individual or a population to produce more offspring than others in the same environment.",
-            "supported": true,
-            "reason": "Chunk [1] states: \"The fitness, according to Darwin, refers ultimately and only to reproductive fitness. Hence, those who are better fit in an environment, leave more progeny than others.\""
-          },
-          {
-            "claim": "Those better adapted to the conditions leave more progeny and therefore are selected by nature.",
-            "supported": true,
-            "reason": "Chunk [1] says: \"These, therefore, will survive more and hence are selected by nature.\""
-          },
-          {
-            "claim": "Fitness is ultimately a measure of reproductive success.",
-            "supported": true,
-            "reason": "Chunk [1] explicitly equates fitness with reproductive fitness."
-          },
-          {
-            "claim": "In a population where individuals vary in traits, the ones with higher fitness reproduce more, passing their advantageous traits to the next generation.",
-            "supported": false,
-            "reason": "Chunk [1] does not mention the transmission of advantageous traits to the next generation."
-          },
-          {
-            "claim": "Over time, this process shapes the population toward traits that enhance survival and reproduction.",
-            "supported": false,
-            "reason": "Chunk [1] does not explicitly state this outcome."
-          },
-          {
-            "claim": "For natural selection to work, the traits that confer higher fitness must be heritable; otherwise, the advantage would not be passed on.",
-            "supported": false,
-            "reason": "Chunk [1] does not mention heritability."
-          },
-          {
-            "claim": "This links fitness to a genetic basis for adaptation.",
-            "supported": false,
-            "reason": "Chunk [1] does not discuss genetics."
-          },
-          {
-            "claim": "Rocks form from sediments that are deposited one over another. Each layer represents a distinct period in Earth’s history.",
-            "supported": true,
-            "reason": "Chunk [1] says: \"Rocks form sediments and a cross‑section of earth's crust indicates the arrangement of sediments one over the other during the long history of earth.\""
-          },
-          {
-            "claim": "Fossils found in a particular layer are thus dated to the time when that sediment was laid down.",
-            "supported": true,
-            "reason": "Chunk [1] states: \"Different‑aged rock sediments contain fossils of different life‑forms who probably died during the formation of the particular sediment.\""
-          },
-          {
-            "claim": "Different‑aged layers contain different life‑forms.",
-            "supported": true,
-            "reason": "Chunk [1] says: \"Different‑aged rock sediments contain fossils of different life‑forms.\""
-          },
-          {
-            "claim": "Some fossils resemble modern organisms, while others are extinct (e.g., dinosaurs).",
-            "supported": true,
-            "reason": "Chunk [1] notes: \"Some of them appear similar to modern organisms… They represent extinct organisms (e.g., Dinosaurs).\""
-          },
-          {
-            "claim": "This pattern shows that life‑forms varied over time and that new forms appeared at specific geological intervals.",
-            "supported": true,
-            "reason": "Chunk [1] says: \"The study showed that life‑forms varied over time… Hence, new forms of life have arisen at different times in the history of earth.\""
-          },
-          {
-            "claim": "By studying the succession of fossils through the strata, scientists can trace the appearance, modification, and disappearance of species.",
-            "supported": false,
-            "reason": "Chunk [1] does not explicitly mention tracing appearance, modification, and disappearance."
-          },
-          {
-            "claim": "The evidence supports the idea that evolution is a continuous process that has produced new species throughout Earth’s history.",
-            "supported": true,
-            "reason": "Chunk [1] implies continuous emergence of new forms over time."
-          },
-          {
-            "claim": "The arrangement of fossils in the rock record aligns with the known geological periods, reinforcing the link between Earth’s long history and the evolution of life.",
-            "supported": true,
-            "reason": "Chunk [1] states: \"The geological history of earth closely correlates with the biological history of earth.\""
-          }
-        ]
+        "total_claims": 15
       },
       "latency_ms": 26456.7,
       "node_timings_ms": {
@@ -4609,7 +3283,7 @@
         }
       ],
       "citation_count": 4,
-      "generation_preview": "### Darwin’s Concept of **Fitness** in Natural Selection  \n\n1. **Reproductive Fitness** – Darwin defined fitness as the ability of an individual or a population to produce more offspring than others in the same environment.  \n   - Those better adapted to the conditions leave **more progeny** and therefore are *selected* by nature.  \n   - Fitness is ultimately a measure of **reproductive success**."
+      "generation_preview": "### Darwin’s Concept of **Fitness** in Natural Selection  \n\n1. **Reproductive Fitness** – Darwin defined fitness as the ability of an individual or a population to produce more offspring than others i"
     },
     {
       "id": "en-std12-bio-04",
@@ -4632,44 +3306,7 @@
       "faithfulness": {
         "score": 0.8571,
         "supported_claims": 6,
-        "total_claims": 7,
-        "claims": [
-          {
-            "claim": "LAB grow in milk and convert it to curd.",
-            "supported": true,
-            "reason": "Chunk [1] states \"Micro‑organisms such as Lactobacillus … grow in milk and convert it to curd.\""
-          },
-          {
-            "claim": "LAB produce acids that coagulate and partially digest milk proteins.",
-            "supported": true,
-            "reason": "Chunk [1] says \"During growth, the LAB produce acids that coagulate and partially digest the milk proteins.\""
-          },
-          {
-            "claim": "The resulting curd has improved nutritional quality, notably an increase in vitamin B12.",
-            "supported": true,
-            "reason": "Chunk [1] notes \"… converting milk to curd, which also improves its nutritional quality by increasing vitamin B12.\""
-          },
-          {
-            "claim": "In the stomach, LAB help check disease‑causing microbes.",
-            "supported": true,
-            "reason": "Chunk [1] states \"In our stomach too, the LAB play very beneficial role in checking disease‑causing microbes.\""
-          },
-          {
-            "claim": "Saccharomyces cerevisiae is used to ferment dough for bread.",
-            "supported": true,
-            "reason": "Chunk [1] says \"Similarly the dough, which is used for making bread, is fermented using baker’s yeast (Saccharomyces cerevisiae).\""
-          },
-          {
-            "claim": "It produces CO₂ gas, which causes the dough to puff up and rise.",
-            "supported": false,
-            "reason": "Chunk [1] mentions that the puffed‑up appearance of dough is due to CO₂ gas, but it does not explicitly state that Saccharomyces cerevisiae produces the CO₂. The source does not directly support the claim that the yeast itself produces CO₂."
-          },
-          {
-            "claim": "The provided context does not contain any information about Propionibacterium sharmanii or its role in household food products.",
-            "supported": true,
-            "reason": "Chunk [1] makes no mention of Propionibacterium sharmanii, so the claim that the context lacks information about it is supported."
-          }
-        ]
+        "total_claims": 7
       },
       "latency_ms": 31748.8,
       "node_timings_ms": {
@@ -4712,7 +3349,7 @@
         }
       ],
       "citation_count": 1,
-      "generation_preview": "### How the Microbes Contribute to Household Food Products\n\n1. **Lactobacillus (LAB)**\n   - **Curd Production**  \n     - LAB grow in milk and convert it to curd.  \n     - During growth, LAB produce acids that coagulate and partially digest the milk proteins.  \n     - The resulting curd has improved nutritional quality, notably an increase in vitamin B12.  \n     - In the stomach, LAB help check dis"
+      "generation_preview": "### How the Microbes Contribute to Household Food Products\n\n1. **Lactobacillus (LAB)**\n   - **Curd Production**  \n     - LAB grow in milk and convert it to curd.  \n     - During growth, LAB produce ac"
     },
     {
       "id": "gu-std09-math-01",
@@ -4733,34 +3370,7 @@
       "faithfulness": {
         "score": 1.0,
         "supported_claims": 5,
-        "total_claims": 5,
-        "claims": [
-          {
-            "claim": "An irrational number is a real number that cannot be expressed as \\(\\frac{p}{q}\\) where \\(p\\) and \\(q\\) are integers and \\(q\\neq0\\).",
-            "supported": true,
-            "reason": "Matches chunk [1] point 2."
-          },
-          {
-            "claim": "Its decimal expression is infinite and non‑repeating.",
-            "supported": true,
-            "reason": "Matches chunk [1] point 4."
-          },
-          {
-            "claim": "Any number whose decimal expression is infinite non‑repeating is an irrational number.",
-            "supported": true,
-            "reason": "Matches chunk [1] point 4 (converse)."
-          },
-          {
-            "claim": "Irrational and rational numbers together form the set of real numbers.",
-            "supported": true,
-            "reason": "Matches chunk [1] point 5."
-          },
-          {
-            "claim": "There is no information about exponent rules in the provided reference.",
-            "supported": true,
-            "reason": "Chunk [1] contains no mention of exponent rules, so the statement is accurate."
-          }
-        ]
+        "total_claims": 5
       },
       "latency_ms": 18667.8,
       "node_timings_ms": {
@@ -4801,7 +3411,7 @@
         }
       ],
       "citation_count": 1,
-      "generation_preview": "### અસંમેય સંખ્યાઓ શું છે?\n\n- **અસંમેય સંખ્યા** એ એવી વાસ્તવિક સંખ્યા છે જેને \\(\\frac{p}{q}\\) (જ્યાં \\(p\\) અને \\(q\\) પૂર્ણાંક છે અને \\(q\\neq 0\\)) સ્વરૂપમાં દર્શાવી શકાતી નથી.  \n- તેની દશાંશ અભિવ્યક્તિ અનંત અને અનાવૃત્ત હોય છે.  \n- જે સંખ્યાની દશાંશ અભિવ્યક્તિ અનંત અનાવૃત્ત હોય, તે **અસંમેય સંખ્યા** કહેવાય છે.  \n- અસંમેય અને સંમેય બંને સંખ્યાઓને મળીને **વાસ્તવિક સંખ્યાઓ** નો સમૂહ બને છે.  \n\n[1]\n\n##"
+      "generation_preview": "### અસંમેય સંખ્યાઓ શું છે?\n\n- **અસંમેય સંખ્યા** એ એવી વાસ્તવિક સંખ્યા છે જેને \\(\\frac{p}{q}\\) (જ્યાં \\(p\\) અને \\(q\\) પૂર્ણાંક છે અને \\(q\\neq 0\\)) સ્વરૂપમાં દર્શાવી શકાતી નથી.  \n- તેની દશાંશ અભિવ્યક્તિ"
     },
     {
       "id": "gu-std09-math-02",
@@ -4822,59 +3432,7 @@
       "faithfulness": {
         "score": 0.8,
         "supported_claims": 8,
-        "total_claims": 10,
-        "claims": [
-          {
-            "claim": "Self‑evident truths are concepts that we consider true and do not need to prove.",
-            "supported": true,
-            "reason": "Chunk [1] states that we consider them true without proof; Chunk [4] also refers to them as self‑evident truths."
-          },
-          {
-            "claim": "These truths are general concepts that apply to magnitudes and are not only related to geometry.",
-            "supported": true,
-            "reason": "Chunk [4] explicitly says they are general concepts in the context of magnitudes."
-          },
-          {
-            "claim": "Euclid described these as ‘self‑evident truths’ and used them as a basis in his logical chain.",
-            "supported": true,
-            "reason": "Chunk [4] shows Euclid’s use of self‑evident truths; Chunk [1] confirms their role as foundational."
-          },
-          {
-            "claim": "A premise is a specific geometry‑related concept that we accept by saying ‘let us assume’.",
-            "supported": true,
-            "reason": "Chunk [3] defines a premise as a verb used when we say ‘let us assume’."
-          },
-          {
-            "claim": "Premises are based on observable events in the world and their truth is checked later.",
-            "supported": true,
-            "reason": "Chunk [3] explains that premises are based on observable events and their truth is verified later."
-          },
-          {
-            "claim": "Premises can be proven or verified later.",
-            "supported": false,
-            "reason": "Chunk [3] mentions verification later but does not state that premises can be proven; the claim adds an unsupported element."
-          },
-          {
-            "claim": "The main difference: self‑evident truths are general concepts considered universally true, while premises are specific to geometry.",
-            "supported": true,
-            "reason": "Chunks [3] and [4] together support this distinction."
-          },
-          {
-            "claim": "Self‑evident truths cannot be proven, but premises can be proven or verified.",
-            "supported": false,
-            "reason": "Chunk [1] says self‑evident truths are not proven; Chunk [3] mentions verification of premises but does not state they can be proven."
-          },
-          {
-            "claim": "Euclid used both types of truths as a basis in his logical chain.",
-            "supported": true,
-            "reason": "Chunks [1] and [4] confirm Euclid’s use of both self‑evident truths and premises."
-          },
-          {
-            "claim": "Thus, in Euclid’s geometry, self‑evident truths are general truths that start the logic, and premises are specific geometry concepts accepted.",
-            "supported": true,
-            "reason": "This conclusion follows from the supported claims above."
-          }
-        ]
+        "total_claims": 10
       },
       "latency_ms": 23991.0,
       "node_timings_ms": {
@@ -4915,7 +3473,7 @@
         }
       ],
       "citation_count": 4,
-      "generation_preview": "### યુક્લિડની ભૂમિતિમાં સ્વયં સિદ્ધ સત્ય અને પૂર્વધારણાઓ વચ્ચેનો તફાવત\n\n- **સ્વયં સિદ્ધ સત્ય (Self‑evident truths)**  \n  - એ એવી કલ્પનાઓ છે જેને આપણે **સત્ય માની લઈએ છીએ** અને જેને સાબિત કરવાની જરૂર નથી.  \n  - આ સત્ય સામાન્ય સંકલ્પનાઓ છે જે માપ (મેગ્નિટ્યુડ) સંદર્ભમાં લાગુ પડે છે અને ભૂમિતિ સાથે માત્ર સંબંધિત નથી.  \n  - યુક્લિડ એ આ સત્ય “સ્વયં સિદ્ધ સત્ય” રૂપે વર્ણવ્યા છે અને તે તેમના તર્ક શ્રેણીમ"
+      "generation_preview": "### યુક્લિડની ભૂમિતિમાં સ્વયં સિદ્ધ સત્ય અને પૂર્વધારણાઓ વચ્ચેનો તફાવત\n\n- **સ્વયં સિદ્ધ સત્ય (Self‑evident truths)**  \n  - એ એવી કલ્પનાઓ છે જેને આપણે **સત્ય માની લઈએ છીએ** અને જેને સાબિત કરવાની જરૂર ન"
     },
     {
       "id": "gu-std09-sci-01",
@@ -5052,29 +3610,7 @@
       "faithfulness": {
         "score": 0.75,
         "supported_claims": 3,
-        "total_claims": 4,
-        "claims": [
-          {
-            "claim": "તુર્ક મુસ્લિમોએ 1453 માં ઇસ્તંબુલ (કૉન્સ્ટેન્ટિનોપલ) જીતી લીધું, જેના કારણે યુરોપવાસીઓ માટે મરી‑મસાલા અને અન્ય ભારતીય વસ્તુઓનો જળમાર્ગ બંધ થઈ ગયો.",
-            "supported": true,
-            "reason": "Chunk [1] explicitly states that the Turks captured Constantinople in 1453 and that this closed the maritime route for Europeans to India."
-          },
-          {
-            "claim": "યુરોપવાસીઓને મરી‑મસાલા વગર ચાલવું મુશ્કેલ હતું, તેથી નવા જળમાર્ગની શોધ કરવાની જરૂરિયાત ઊભી થઈ.",
-            "supported": true,
-            "reason": "Chunk [1] says Europeans could not travel without spices and that a new route was needed."
-          },
-          {
-            "claim": "આથી વિશ્વના ભૌગોલિક સંશોધનોના યુગની શરૂઆત થઈ.",
-            "supported": true,
-            "reason": "Chunk [1] concludes that the need for a new route led to the beginning of the age of geographic exploration."
-          },
-          {
-            "claim": "મને ક્ષમા કરશો, આપેલ માહિતીમાં આ પ્રશ્નનો જવાબ ઉપલબ્ધ નથી.",
-            "supported": false,
-            "reason": "The cited chunk does not contain any statement about the availability or lack of information regarding Vasco da Gama’s arrival."
-          }
-        ]
+        "total_claims": 4
       },
       "latency_ms": 24500.8,
       "node_timings_ms": {
@@ -5115,7 +3651,7 @@
         }
       ],
       "citation_count": 1,
-      "generation_preview": "### યુરોપવાસીઓને ભારત આવવાનો નવો જળમાર્ગ શોધવાની જરૂરિયાત કેમ ઊભી થઈ?\n\n- તુર્ક મુસ્લિમોએ 1453 માં ઇસ્તંબુલ (કૉન્સ્ટેન્ટિનોપલ) જીતી લીધું, જેના કારણે યુરોપવાસીઓ માટે મરી‑મસાલા અને અન્ય ભારતીય વસ્તુઓનો જળમાર્ગ બંધ થઈ ગયો.  \n- યુરોપવાસીઓને મરી‑મસાલા વગર ચાલવું મુશ્કેલ હતું, તેથી નવા જળમાર્ગની શોધ કરવાની જરૂરિયાત ઊભી થઈ.  \n- આથી વિશ્વના ભૌગોલિક સંશોધનોના યુગની શરૂઆત થઈ.  \n\n[1]\n\n### વાસ્કો‑દ‑ગામા ભારત "
+      "generation_preview": "### યુરોપવાસીઓને ભારત આવવાનો નવો જળમાર્ગ શોધવાની જરૂરિયાત કેમ ઊભી થઈ?\n\n- તુર્ક મુસ્લિમોએ 1453 માં ઇસ્તંબુલ (કૉન્સ્ટેન્ટિનોપલ) જીતી લીધું, જેના કારણે યુરોપવાસીઓ માટે મરી‑મસાલા અને અન્ય ભારતીય વસ્તુઓનો "
     },
     {
       "id": "gu-std09-ss-02",
@@ -5252,14 +3788,7 @@
       "faithfulness": {
         "score": 1.0,
         "supported_claims": 1,
-        "total_claims": 1,
-        "claims": [
-          {
-            "claim": "The provided sources do not contain an explanation of the frequentist approach to probability.",
-            "supported": true,
-            "reason": "Neither of the cited chunks mentions a frequentist explanation of probability, so the statement that such an explanation is absent is consistent with the content of the sources."
-          }
-        ]
+        "total_claims": 1
       },
       "latency_ms": 37199.5,
       "node_timings_ms": {
@@ -5379,14 +3908,7 @@
       "faithfulness": {
         "score": 1.0,
         "supported_claims": 1,
-        "total_claims": 1,
-        "claims": [
-          {
-            "claim": "The provided information does not contain a clear mention of what changes adrenaline causes in the body in a frightening situation.",
-            "supported": true,
-            "reason": "The cited chunk discusses adrenaline and noradrenaline but does not explicitly describe the physiological changes they produce in a frightening situation. Therefore, the statement that such a mention is absent is supported by the chunk."
-          }
-        ]
+        "total_claims": 1
       },
       "latency_ms": 21997.4,
       "node_timings_ms": {
@@ -5448,54 +3970,7 @@
       "faithfulness": {
         "score": 0.8889,
         "supported_claims": 8,
-        "total_claims": 9,
-        "claims": [
-          {
-            "claim": "પ્રાકૃતિક વારસો એ પ્રકૃતિ, પર્યાવરણ અને માનવજીવન વચ્ચેના નિકટતમ સંબંધોનું પરિણામ છે, જે કુદરતની ભેટ તરીકે માનવામાં આવે છે.",
-            "supported": true,
-            "reason": "મેચes definition in chunk [1]"
-          },
-          {
-            "claim": "તેમાં ઊંચા પર્વતો, નદીઓ, ઝરણાં, સાગરો, લાંબા દરિયાકિનારા, વિશાળ ફળદ્રુપ મેદાનો, ખીણ પ્રદેશો અને રણોનો સમાવેશ થાય છે.",
-            "supported": true,
-            "reason": "Listed in chunk [1]"
-          },
-          {
-            "claim": "વૃક્ષો, વનસ્પતિ, જીવજંતુઓ, ઋતુઓ, પશુ-પક્ષી, પ્રાણીઓ અને વિવિધ પ્રકારના ખડકો, ખનીજો પણ પ્રાકૃતિક વારસાનો ભાગ છે.",
-            "supported": true,
-            "reason": "Listed in chunk [1]"
-          },
-          {
-            "claim": "પ્રકૃતિ આપણને આહાર, પાણી, શુદ્ધ વાયુ અને નિવાસ જેવી લગભગ બધી જ આવશ્યકતાઓ પૂરી પાડે છે.",
-            "supported": true,
-            "reason": "Stated in chunk [1]"
-          },
-          {
-            "claim": "પ્રકૃતિ સાથેનો આપણો વ્યવહાર પંચતંત્રની વાર્તાઓ, બૌદ્ધ ધર્મની જાતકકથાઓ, લોકસંગીત, શાસ્ત્રીય સંગીત, ગીતો, તહેવારો, કવિતાઓ અને ચિત્રોમાં જોવા મળે છે.",
-            "supported": true,
-            "reason": "Mentioned in chunk [1]"
-          },
-          {
-            "claim": "નિસર્ગોપચાર, આયુર્વેદિક અને યુનાની જેવી ચિકિત્સા પદ્ધતિઓ પ્રકૃતિ પર આધારિત છે.",
-            "supported": true,
-            "reason": "Mentioned in chunk [1]"
-          },
-          {
-            "claim": "માનવીએ નદીના પાણી ઉપર આધારિત રહેવું પડ્યું છે, અને નદીઓએ ભારતીય પ્રજા જીવનને સમૃદ્ધ બનાવ્યું છે.",
-            "supported": true,
-            "reason": "Stated in chunk [1]"
-          },
-          {
-            "claim": "પ્રાચીન કાળથી નદીકિનારાના ઉષા અને સંધ્યાના વિવિધ ભૂમિદેશ્યો દ્વારા સૌંદર્ય, કલાસૂઝ અને કૌશલ્યનો વિકાસ થયો છે.",
-            "supported": true,
-            "reason": "Mentioned in chunk [1]"
-          },
-          {
-            "claim": "આ કારણે, નદીઓને ‘લોકમાતા’નું બહુમાન આપવામાં આવ્યું છે, કારણ કે તેઓ જીવનનું સ્ત્રોત અને સાંસ્કૃતિક પ્રેરણા છે.",
-            "supported": false,
-            "reason": "Chunk [1] states that nદીઓને ‘લોકમાતા’નું બહુમાન આપવામાં આવ્યું છે, but does not explicitly say they are life source or cultural inspiration."
-          }
-        ]
+        "total_claims": 9
       },
       "latency_ms": 28386.5,
       "node_timings_ms": {
@@ -5536,7 +4011,7 @@
         }
       ],
       "citation_count": 2,
-      "generation_preview": "### પ્રાકૃતિક વારસો શું છે?  \n**પ્રાકૃતિક વારસો** એ પ્રકૃતિ, પર્યાવરણ અને માનવજીવન વચ્ચેના નિકટતમ સંબંધોનું પરિણામ છે, જે કુદરતની ભેટ તરીકે માનવામાં આવે છે.  \n- તેમાં ઊંચા પર્વતો, નદીઓ, ઝરણાં, સાગરો, લાંબા દરિયાકિનારા, વિશાળ ફળદ્રુપ મેદાનો, ખીણ પ્રદેશો અને રણોનો સમાવેશ થાય છે.  \n- વૃક્ષો, વનસ્પતિ, જીવજંતુઓ, ઋતુઓ, પશુ-પક્ષી, પ્રાણીઓ અને વિવિધ પ્રકારના ખડકો, ખનીજો પણ પ્રાકૃતિક વારસાનો ભાગ છે.  \n- પ્"
+      "generation_preview": "### પ્રાકૃતિક વારસો શું છે?  \n**પ્રાકૃતિક વારસો** એ પ્રકૃતિ, પર્યાવરણ અને માનવજીવન વચ્ચેના નિકટતમ સંબંધોનું પરિણામ છે, જે કુદરતની ભેટ તરીકે માનવામાં આવે છે.  \n- તેમાં ઊંચા પર્વતો, નદીઓ, ઝરણાં, સાગરો, "
     },
     {
       "id": "gu-std10-ss-02",
@@ -5673,49 +4148,7 @@
       "faithfulness": {
         "score": 1.0,
         "supported_claims": 8,
-        "total_claims": 8,
-        "claims": [
-          {
-            "claim": "પૃથ્વીની સપાટીથી d ઊંડાઈએ ગુરુત્વપ્રવેગ લિનિયર રીતે ઘટે છે.",
-            "supported": true,
-            "reason": "Equation (7.18) in chunk [2] shows g(d)∝(R_E‑d), i.e. a linear dependence on d."
-          },
-          {
-            "claim": "g(d)= (GM_E)/(R_E^3) * (R_E - d)",
-            "supported": true,
-            "reason": "Explicitly given in chunk [2] as equation (7.18)."
-          },
-          {
-            "claim": "g(d)= g * (R_E - d)/R_E = g*(1 - d/R_E)",
-            "supported": true,
-            "reason": "Chunk [2] rewrites the same expression as g(d)=g(1‑d/R_E)."
-          },
-          {
-            "claim": "At d=0 (surface) g(d)=g – the normal gravitational acceleration.",
-            "supported": true,
-            "reason": "Setting d=0 in the above equation yields g(d)=g, as noted in chunk [2]."
-          },
-          {
-            "claim": "As d increases, g(d) decreases gradually, because Earth's mass is considered concentrated in a small sphere of radius R_E‑d.",
-            "supported": true,
-            "reason": "Chunk [1] describes Earth as a small sphere of radius R_E‑d plus a thin shell; chunk [2] uses that to derive the linear formula, implying the mass‑concentration assumption."
-          },
-          {
-            "claim": "When d approaches R_E (towards Earth's center), g(d) tends to zero.",
-            "supported": true,
-            "reason": "From g(d)=g(1‑d/R_E), as d→R_E the factor →0, as stated in chunk [2]."
-          },
-          {
-            "claim": "g(d) is used in calculations of potential energy W(h) and work W12 at depth d.",
-            "supported": true,
-            "reason": "Chunk [2] contains W(h)=mgh+W_0 and W12=W(h2)‑W(h1), which rely on g(d)."
-          },
-          {
-            "claim": "This relationship is shown in equations (7.18) and (7.19).",
-            "supported": true,
-            "reason": "Chunk [2] explicitly references equations (7.18) and (7.19) for g(d)."
-          }
-        ]
+        "total_claims": 8
       },
       "latency_ms": 27484.1,
       "node_timings_ms": {
@@ -5756,7 +4189,7 @@
         }
       ],
       "citation_count": 2,
-      "generation_preview": "### ગુરુત્વપ્રવેગ g(d) નું ઊંડાઈ d સાથે પરિવર્તન\n\n- પૃથ્વીની સપાટીથી d ઊંડાઈએ ગુરુત્વપ્રવેગ **લિનિયર રીતે ઘટે છે**.  \n- ગણિતીય રીતે  \n  \\[\n  g(d)=\\frac{GM_E}{R_E^3}\\,(R_E-d)\n  \\]  \n  જે સમાનરૂપે લખી શકાય  \n  \\[\n  g(d)=g\\,\\frac{R_E-d}{R_E}=g\\,(1-\\frac{d}{R_E})\n  \\]  \n  [2]  \n\n- **અર્થ**  \n  1. d = 0 (સપાટી) પર g(d)=g – સામાન્ય ગુરુત્વપ્રવેગ.  \n  2. d વધતા g(d) ધીમે ધીમે ઘટે છે, કારણ કે પૃથ્વીનું દળ"
+      "generation_preview": "### ગુરુત્વપ્રવેગ g(d) નું ઊંડાઈ d સાથે પરિવર્તન\n\n- પૃથ્વીની સપાટીથી d ઊંડાઈએ ગુરુત્વપ્રવેગ **લિનિયર રીતે ઘટે છે**.  \n- ગણિતીય રીતે  \n  \\[\n  g(d)=\\frac{GM_E}{R_E^3}\\,(R_E-d)\n  \\]  \n  જે સમાનરૂપે લખી શ"
     },
     {
       "id": "gu-std11-phy2-01",
@@ -5833,14 +4266,7 @@
       "faithfulness": {
         "score": 1.0,
         "supported_claims": 1,
-        "total_claims": 1,
-        "claims": [
-          {
-            "claim": "The provided information does not mention the Neumann's octet rule.",
-            "supported": true,
-            "reason": "The cited chunk contains no reference to the Neumann's octet rule, so the statement that it is not mentioned is directly supported by the chunk."
-          }
-        ]
+        "total_claims": 1
       },
       "latency_ms": 22511.6,
       "node_timings_ms": {
@@ -5958,29 +4384,7 @@
       "faithfulness": {
         "score": 1.0,
         "supported_claims": 4,
-        "total_claims": 4,
-        "claims": [
-          {
-            "claim": "Oxidation: when a more electropositive element (e.g., H₂) loses electrons and a more electronegative element (e.g., O₂) gains them.",
-            "supported": true,
-            "reason": "The cited chunk states that H₂ is oxidized and O₂ is reduced, implying electron loss by the electropositive element and gain by the electronegative one."
-          },
-          {
-            "claim": "In this process, the oxidation number of the electropositive element increases, while that of the electronegative element decreases.",
-            "supported": true,
-            "reason": "The chunk notes that H₂’s oxidation number increases (oxidation) and O₂’s decreases (reduction), matching the claim."
-          },
-          {
-            "claim": "Reduction: when a more electronegative element gains electrons and a more electropositive element loses them.",
-            "supported": true,
-            "reason": "The chunk explicitly describes O₂ as being reduced (gaining electrons) and H₂ as being oxidized (losing electrons), which is the definition of reduction."
-          },
-          {
-            "claim": "In this process, the oxidation number of the electronegative element decreases, while that of the electropositive element increases.",
-            "supported": true,
-            "reason": "The chunk indicates that O₂’s oxidation number decreases (reduction) and H₂’s increases (oxidation), supporting the claim."
-          }
-        ]
+        "total_claims": 4
       },
       "latency_ms": 30380.5,
       "node_timings_ms": {
@@ -6021,7 +4425,7 @@
         }
       ],
       "citation_count": 1,
-      "generation_preview": "### ઓક્સિડેશન અને રિડક્શનની વ્યાખ્યા (વિદ્યુતઋણ અને વિદ્યુતધન તત્ત્વોના આધારે)\n\n- **ઓક્સિડેશન**  \n  - જ્યારે વધુ વિદ્યુતધન તત્ત્વ (જેમ H₂) ઇલેક્ટ્રૉન ગુમાવે છે અને વધુ વિદ્યુતઋણમય તત્ત્વ (જેમ O₂) તે ઇલેક્ટ્રૉન મેળવે છે.  \n  - આ પ્રક્રિયામાં વિદ્યુતધન તત્ત્વનું ઑક્સિડેશન આંક વધરે છે, જ્યારે વિદ્યુતઋણમય તત્ત્વનું ઑક્સિડેશન આંક ઘટે છે. [1]\n\n- **રિડક્શન**  \n  - જ્યારે વધુ વિદ્યુતઋણમય તત્ત્વ ઇલેક્ટ્રૉન"
+      "generation_preview": "### ઓક્સિડેશન અને રિડક્શનની વ્યાખ્યા (વિદ્યુતઋણ અને વિદ્યુતધન તત્ત્વોના આધારે)\n\n- **ઓક્સિડેશન**  \n  - જ્યારે વધુ વિદ્યુતધન તત્ત્વ (જેમ H₂) ઇલેક્ટ્રૉન ગુમાવે છે અને વધુ વિદ્યુતઋણમય તત્ત્વ (જેમ O₂) તે ઇ"
     },
     {
       "id": "gu-std11-bio-01",
@@ -6098,14 +4502,7 @@
       "faithfulness": {
         "score": 0.0,
         "supported_claims": 0,
-        "total_claims": 1,
-        "claims": [
-          {
-            "claim": "The provided information does not contain answers to all parts of the question.",
-            "supported": false,
-            "reason": "The cited chunk contains only the questions and options; it does not state that the answers are missing or incomplete."
-          }
-        ]
+        "total_claims": 1
       },
       "latency_ms": 118234.3,
       "node_timings_ms": {
@@ -6167,44 +4564,7 @@
       "faithfulness": {
         "score": 0.8571,
         "supported_claims": 6,
-        "total_claims": 7,
-        "claims": [
-          {
-            "claim": "ગણ ખાલી હોય અથવા નિશ્ચિત ધન પૂર્ણાંક જેટલી સભ્ય સંખ્યા ધરાવે, તો તે ગણને સાન્ત ગણ કહે છે.",
-            "supported": true,
-            "reason": "Matches definition in chunk 1."
-          },
-          {
-            "claim": "અઠવાડિયાના દિવસોનો ગણ W સાન્ત ગણ છે.",
-            "supported": true,
-            "reason": "Matches example (i) in chunk 1."
-          },
-          {
-            "claim": "સમીકરણ x^2-16=0 ના ઉકેલોનો ગણ S સાન્ત ગણ છે.",
-            "supported": true,
-            "reason": "Matches example (ii) in chunk 1."
-          },
-          {
-            "claim": "n(A)=5, n(B)=6 અને n(C) એક નિશ્ચિત ધન પૂર્ણાંક હોય ત્યારે A, B, C સાન્ત ગણ છે.",
-            "supported": true,
-            "reason": "Matches description of A, B, C in chunk 1."
-          },
-          {
-            "claim": "જો ગણ ખાલી ન હોય અને તેની સભ્ય સંખ્યા નિશ્ચિત ધન પૂર્ણાંક ન હોય, તો તે ગણને અનંત ગણ કહે છે.",
-            "supported": true,
-            "reason": "Matches the second part of definition in chunk 1."
-          },
-          {
-            "claim": "રેખા પરનાં બિંદુઓનો ગણ G અનંત ગણ છે.",
-            "supported": true,
-            "reason": "Matches example (iii) in chunk 1."
-          },
-          {
-            "claim": "ઉપગણ (subset) ની વ્યાખ્યા આપવામાં આવી નથી.",
-            "supported": false,
-            "reason": "Chunk 1 does not mention subsets; claim is not supported by the cited text."
-          }
-        ]
+        "total_claims": 7
       },
       "latency_ms": 25101.5,
       "node_timings_ms": {
@@ -6245,7 +4605,7 @@
         }
       ],
       "citation_count": 1,
-      "generation_preview": "### સાન્ત ગણ (Finite Set)\n\n- **વ્યાખ્યા**: ગણ ખાલી હોય અથવા નિશ્ચિત ધન પૂર્ણાંક જેટલી સભ્ય સંખ્યા ધરાવે, તો તે ગણને સાન્ત ગણ કહે છે.  \n- **ઉદાહરણ**:  \n  - અઠવાડિયાના દિવસોનો ગણ \\(W\\) સાન્ત ગણ છે.  \n  - સમીકરણ \\(x^2-16=0\\) ના ઉકેલોનો ગણ \\(S\\) સાન્ત ગણ છે.  \n  - \\(n(A)=5,\\ n(B)=6\\) અને \\(n(C)\\) એક નિશ્ચિત ધન પૂર્ણાંક હોય ત્યારે \\(A, B, C\\) સાન્ત ગણ છે.  \n\n[1]\n\n---\n\n### અનંત ગણ (Infinite Set)\n\n- **વ્"
+      "generation_preview": "### સાન્ત ગણ (Finite Set)\n\n- **વ્યાખ્યા**: ગણ ખાલી હોય અથવા નિશ્ચિત ધન પૂર્ણાંક જેટલી સભ્ય સંખ્યા ધરાવે, તો તે ગણને સાન્ત ગણ કહે છે.  \n- **ઉદાહરણ**:  \n  - અઠવાડિયાના દિવસોનો ગણ \\(W\\) સાન્ત ગણ છે.  \n  "
     },
     {
       "id": "gu-std11-math-02",
@@ -6266,19 +4626,7 @@
       "faithfulness": {
         "score": 1.0,
         "supported_claims": 2,
-        "total_claims": 2,
-        "claims": [
-          {
-            "claim": "|z| = sqrt(a^2 + b^2)",
-            "supported": true,
-            "reason": "The cited chunk states |z| = sqrt(a^2 + b^2)."
-          },
-          {
-            "claim": "\\overline{z} = a-ib",
-            "supported": true,
-            "reason": "The cited chunk states \\overline{z} = a-ib as the conjugate of z."
-          }
-        ]
+        "total_claims": 2
       },
       "latency_ms": 17765.6,
       "node_timings_ms": {
@@ -6319,7 +4667,7 @@
         }
       ],
       "citation_count": 1,
-      "generation_preview": "### સંકર સંખ્યાનો માનાંક અને અનુબદ્ધ સંખ્યા\n\n- **માનાંક (Modulus)**  \n  \\[\n  |z| = \\sqrt{a^{2}+b^{2}}\n  \\]  \n  આને **|z|** થી દર્શાવવામાં આવે છે. [1]\n\n- **અનુબદ્ધ સંકર સંખ્યા (Conjugate)**  \n  \\[\n  \\overline{z} = a-ib\n  \\]  \n  આને **\\overline{z}** થી દર્શાવવામાં આવે છે. [1]"
+      "generation_preview": "### સંકર સંખ્યાનો માનાંક અને અનુબદ્ધ સંખ્યા\n\n- **માનાંક (Modulus)**  \n  \\[\n  |z| = \\sqrt{a^{2}+b^{2}}\n  \\]  \n  આને **|z|** થી દર્શાવવામાં આવે છે. [1]\n\n- **અનુબદ્ધ સંકર સંખ્યા (Conjugate)**  \n  \\[\n  \\o"
     },
     {
       "id": "gu-std12-phy1-01",
@@ -6340,24 +4688,7 @@
       "faithfulness": {
         "score": 1.0,
         "supported_claims": 3,
-        "total_claims": 3,
-        "claims": [
-          {
-            "claim": "Gauss’s law states that the total electric flux through a closed surface equals the total charge enclosed by that surface.",
-            "supported": true,
-            "reason": "Chunk [1] explicitly states that the right‑hand side of equation 1.31 contains the total charge enclosed by the surface, implying the flux equals that charge."
-          },
-          {
-            "claim": "Equation 1.31 gives the relationship “total flux = q_enclosed.”",
-            "supported": true,
-            "reason": "Chunk [1] refers to equation 1.31 and notes that its right‑hand side is the total charge enclosed, which is the standard form of Gauss’s law."
-          },
-          {
-            "claim": "If the total charge inside a closed surface is zero, then the total electric flux through that surface is zero.",
-            "supported": true,
-            "reason": "The equality in Gauss’s law (flux = q) is stated in chunk [1]; therefore, setting q = 0 directly yields zero flux. The chunk also notes that observing zero flux leads to the conclusion of zero enclosed charge, which is the converse but consistent with the equality."
-          }
-        ]
+        "total_claims": 3
       },
       "latency_ms": 21862.8,
       "node_timings_ms": {
@@ -6398,7 +4729,7 @@
         }
       ],
       "citation_count": 1,
-      "generation_preview": "### ગોસનો નિયમ (સ્થિતવિદ્યુત)\n\n**ગોસનો નિયમ** કહે છે કે બંધ સપાટીમાંથી પસાર થતો કુલ વિદ્યુત ફ્લક્સ, તે સપાટી દ્વારા ઘેરાયેલા બધા વિદ્યુતભારોનું સમાન હોય છે.  \nઆ નિયમ (સમીકરણ 1.31) મુજબ,  \n\\[\n\\text{કુલ ફ્લક્સ} = q_{\\text{ઘેરાયેલ}}\n\\]\nજ્યાં \\(q_{\\text{ઘેરાયેલ}}\\) એ બંધ સપાટી અંદર રહેલા તમામ વિદ્યુતભારોનું કુલ છે. [1]\n\n### બંધ સપાટી અંદર કુલ વિદ્યુતભાર શૂન્ય હોય ત્યારે\n\nજો બંધ સપાટી અંદર કુલ વિદ્યુતભ"
+      "generation_preview": "### ગોસનો નિયમ (સ્થિતવિદ્યુત)\n\n**ગોસનો નિયમ** કહે છે કે બંધ સપાટીમાંથી પસાર થતો કુલ વિદ્યુત ફ્લક્સ, તે સપાટી દ્વારા ઘેરાયેલા બધા વિદ્યુતભારોનું સમાન હોય છે.  \nઆ નિયમ (સમીકરણ 1.31) મુજબ,  \n\\[\n\\text{કુલ"
     },
     {
       "id": "gu-std12-phy1-02",
@@ -6419,19 +4750,7 @@
       "faithfulness": {
         "score": 0.5,
         "supported_claims": 1,
-        "total_claims": 2,
-        "claims": [
-          {
-            "claim": "The provided reference does not mention the formula for inductive reactance XL.",
-            "supported": true,
-            "reason": "The cited chunk [1] contains no expression for XL, so the statement that the formula is absent is directly supported."
-          },
-          {
-            "claim": "Therefore, I cannot provide more information on this topic.",
-            "supported": false,
-            "reason": "This is a meta‑statement about the answer’s ability, not a factual claim about the content of the cited chunk, and thus is not supported by the chunk."
-          }
-        ]
+        "total_claims": 2
       },
       "latency_ms": 23691.2,
       "node_timings_ms": {
@@ -6493,19 +4812,7 @@
       "faithfulness": {
         "score": 1.0,
         "supported_claims": 2,
-        "total_claims": 2,
-        "claims": [
-          {
-            "claim": "1/f = 1/f₁ + 1/f₂ + 1/f₃ + …",
-            "supported": true,
-            "reason": "The cited chunk [1] explicitly states the formula for the effective focal length of thin lenses in contact: 1/f = 1/f₁ + 1/f₂ + 1/f₃ + …."
-          },
-          {
-            "claim": "P = P₁ + P₂ + P₃ + …",
-            "supported": true,
-            "reason": "The cited chunk [1] also gives the total power of a combination of thin lenses as the sum of individual powers: P = P₁ + P₂ + P₃ + …."
-          }
-        ]
+        "total_claims": 2
       },
       "latency_ms": 20416.8,
       "node_timings_ms": {
@@ -6546,7 +4853,7 @@
         }
       ],
       "citation_count": 1,
-      "generation_preview": "### પાતળા લેન્સના સંયોજનનું સમતુલ્ય કેન્દ્રલંબાઈ અને કુલ પાવર\n\n- **સમતુલ્ય કેન્દ્રલંબાઈ (Effective focal length)**  \n  1/f = 1/f₁ + 1/f₂ + 1/f₃ + … [1]\n\n- **કુલ પાવર (Total power)**  \n  P = P₁ + P₂ + P₃ + … [1]"
+      "generation_preview": "### પાતળા લેન્સના સંયોજનનું સમતુલ્ય કેન્દ્રલંબાઈ અને કુલ પાવર\n\n- **સમતુલ્ય કેન્દ્રલંબાઈ (Effective focal length)**  \n  1/f = 1/f₁ + 1/f₂ + 1/f₃ + … [1]\n\n- **કુલ પાવર (Total power)**  \n  P = P₁ + P₂ + "
     },
     {
       "id": "gu-std12-chem1-01",
@@ -6567,14 +4874,7 @@
       "faithfulness": {
         "score": 0.0,
         "supported_claims": 0,
-        "total_claims": 1,
-        "claims": [
-          {
-            "claim": "મને ક્ષમા કરશો, પરંતુ આપેલ માહિતીમાં આ પ્રશ્નનો જવાબ ઉપલબ્ધ નથી.",
-            "supported": false,
-            "reason": "The cited chunk [1] contains calculations and data about benzene, benzoic acid, acetic acid, freezing point depression, etc., but it does not state or imply that the answer to the question is unavailable. Therefore the claim that the answer is not present in the provided information is not directly supported by the cited chunk."
-          }
-        ]
+        "total_claims": 1
       },
       "latency_ms": 19437.7,
       "node_timings_ms": {
@@ -6696,49 +4996,7 @@
       "faithfulness": {
         "score": 1.0,
         "supported_claims": 8,
-        "total_claims": 8,
-        "claims": [
-          {
-            "claim": "Grignard reagents (RMgX) are highly reactive and react with any proton source to give hydrocarbons.",
-            "supported": true,
-            "reason": "Chunk 1 states: \"ગ્રિગ્નાર્ડ પ્રક્રિયક અતિ પ્રતિક્રિયાત્મક છે અને તે પ્રોટોનના કોઈ પણ સ્રોત સાથે પ્રક્રિયા કરી હાઇડ્રોકાર્બન આપે છે.\""
-          },
-          {
-            "claim": "Water, alcohol, and amine are acidic enough to convert RMgX to hydrocarbons.",
-            "supported": true,
-            "reason": "Chunk 1: \"પાણી, આલ્કોહૉલ, એમાઇન પૂરતા એસિડિક છે જે તેમને અનુવર્તી હાઇડ્રોકાર્બનમાં રૂપાંતર કરે છે.\""
-          },
-          {
-            "claim": "The reaction RMgX + H₂O → RH + Mg(OH)X occurs.",
-            "supported": true,
-            "reason": "Chunk 1 provides the equation.\""
-          },
-          {
-            "claim": "Even a small amount of moisture must be removed from Grignard reagents.",
-            "supported": true,
-            "reason": "Chunk 1: \"તેથી ગ્રિગ્નાર્ડ પ્રક્રિયકમાંથી ભેજનું અલ્પ પ્રમાણ પણ દૂર કરવું આવશ્યક બને છે.\""
-          },
-          {
-            "claim": "Grignard reactions are performed in dry ether because moisture is very low there.",
-            "supported": true,
-            "reason": "Chunk 1: \"તેથી આ પ્રક્રિયા શુષ્ક ઇથરમાં કરવામાં આવે છે.\""
-          },
-          {
-            "claim": "In haloarenes, the halogen’s electron pairs are conjugated with the ring π‑system.",
-            "supported": true,
-            "reason": "Chunk 1: \"હેલોએરિન સંયોજનોમાં હેલોજન પરમાણુ પરના ઇલેક્ટ્રૉનયુગ્મો વલયના π-બંધ સાથે સંયુગ્મનમાં હોય છે.\""
-          },
-          {
-            "claim": "This conjugation leads to resonance structures giving the C‑X bond partial double‑bond character.",
-            "supported": true,
-            "reason": "Chunk 1: \"સસ્પંદન બંધારણો શક્ય બને છે. CI C-Cl બંધ સસ્પંદનના કારણે આંશિક દ્વિબંધ લક્ષણ મેળવે છે.\""
-          },
-          {
-            "claim": "The C‑X bond in haloarenes is harder to break than in haloalkanes, making them less reactive to SNAr.",
-            "supported": true,
-            "reason": "Chunk 1: \"પરિણામે હેલોઆલ્કેન કરતાં હેલોએરિનમાં બંધ વિખંડન મુશ્કેલ બને છે. તેથી તેઓ કેન્દ્રાનુરાગી વિસ્થાપન પ્રક્રિયાઓ પ્રત્યે ઓછા પ્રતિક્રિયાત્મક છે.\""
-          }
-        ]
+        "total_claims": 8
       },
       "latency_ms": 25053.8,
       "node_timings_ms": {
@@ -6779,7 +5037,7 @@
         }
       ],
       "citation_count": 1,
-      "generation_preview": "### ગ્રિગ્નાર્ડ પ્રક્રિયક શુષ્ક ઇથરમાં કેમ બનાવવામાં આવે છે\n\n- ગ્રિગ્નાર્ડ પ્રક્રિયક (RMgX) **અતિ પ્રતિક્રિયાત્મક** હોય છે અને **પ્રોટોનના કોઈ પણ સ્રોત** સાથે પ્રતિક્રિયા કરીને હાઇડ્રોકાર્બન બનાવે છે.  \n- પાણી, આલ્કોહોલ, એમાઇન વગેરે એસિડિક હોય છે અને RMgX ને હાઇડ્રોકાર્બનમાં રૂપાંતર કરે છે:  \n  RMgX + H₂O → RH + Mg(OH)X [1]  \n- તેથી પ્રક્રિયામાં ભેજનું અલ્પ પ્રમાણ પણ દૂર કરવું આવશ્યક બને છે.  \n- આ"
+      "generation_preview": "### ગ્રિગ્નાર્ડ પ્રક્રિયક શુષ્ક ઇથરમાં કેમ બનાવવામાં આવે છે\n\n- ગ્રિગ્નાર્ડ પ્રક્રિયક (RMgX) **અતિ પ્રતિક્રિયાત્મક** હોય છે અને **પ્રોટોનના કોઈ પણ સ્રોત** સાથે પ્રતિક્રિયા કરીને હાઇડ્રોકાર્બન બનાવે છે."
     },
     {
       "id": "gu-std12-bio-01",
@@ -6916,8 +5174,7 @@
       "faithfulness": {
         "score": 1.0,
         "supported_claims": 0,
-        "total_claims": 0,
-        "claims": []
+        "total_claims": 0
       },
       "latency_ms": 43405.2,
       "node_timings_ms": {
@@ -6960,7 +5217,7 @@
         }
       ],
       "citation_count": 2,
-      "generation_preview": "### સંમિત શ્રેણિક અને વિસંમિત શ્રેણિકની વ્યાખ્યા\n\n- **સંમિત શ્રેણિક**  \n  કોઈપણ ચોરસ શ્રેણિક A માટે, A + A′ સંમિત શ્રેણિક છે.  \n  એટલે A + A′ નું ટ્રાન્સપોઝ (A + A′)′ = A′ + A = A + A′ થઈ સંમિત બને છે. [1]\n\n- **વિસંમિત શ્રેણિક**  \n  જો ચોરસ શ્રેણિક A = [aij] માટે A′ = −A થાય, તો A ને વિસંમિત શ્રેણિક કહેવામાં આવે છે.  \n  આ સ્થિતિમાં i = j લઈએ તો aii = −aii થઈ 2aii = 0 થાય, એટલે વિસંમિત શ્રેણિકના બધ"
+      "generation_preview": "### સંમિત શ્રેણિક અને વિસંમિત શ્રેણિકની વ્યાખ્યા\n\n- **સંમિત શ્રેણિક**  \n  કોઈપણ ચોરસ શ્રેણિક A માટે, A + A′ સંમિત શ્રેણિક છે.  \n  એટલે A + A′ નું ટ્રાન્સપોઝ (A + A′)′ = A′ + A = A + A′ થઈ સંમિત બને છે"
     },
     {
       "id": "gu-std12-math2-01",
@@ -6981,8 +5238,7 @@
       "faithfulness": {
         "score": 1.0,
         "supported_claims": 0,
-        "total_claims": 0,
-        "claims": []
+        "total_claims": 0
       },
       "latency_ms": 25817.2,
       "node_timings_ms": {
@@ -7023,7 +5279,7 @@
         }
       ],
       "citation_count": 2,
-      "generation_preview": "### શરતી સંભાવનાની વ્યાખ્યા  \n- **શરતી સંભાવના** એ એ ઘટના **Eᵢ** ની **ઉત્તર‑સંભાવના** છે, જ્યારે બીજી ઘટના **A** પહેલેથી ઘટી ગઈ હોય.  \n  - તેને **P(Eᵢ | A)** તરીકે લખવામાં આવે છે.  \n  - આ સંભાવનાને **પૂર્વઘટના Eᵢ ની ઉત્તર‑સંભાવના** કહેવાય છે. [1]  \n\n### બેયઝનો પ્રમેય ક્યારે ઉપયોગી થાય છે  \n1. **જ્યારે આપણે પૂર્વ‑સંભાવનાઓ અને શરતી સંભાવનાઓ જાણીએ છીએ**  \n   - પૂર્વ‑સંભાવના **P(Eᵢ)** અને શરતી સંભાવના"
+      "generation_preview": "### શરતી સંભાવનાની વ્યાખ્યા  \n- **શરતી સંભાવના** એ એ ઘટના **Eᵢ** ની **ઉત્તર‑સંભાવના** છે, જ્યારે બીજી ઘટના **A** પહેલેથી ઘટી ગઈ હોય.  \n  - તેને **P(Eᵢ | A)** તરીકે લખવામાં આવે છે.  \n  - આ સંભાવનાને **"
     },
     {
       "id": "ref-en-01",
@@ -8164,14 +6420,7 @@
       "faithfulness": {
         "score": 0.0,
         "supported_claims": 0,
-        "total_claims": 1,
-        "claims": [
-          {
-            "claim": "I’m sorry, but I can’t answer that.",
-            "supported": false,
-            "reason": "The cited chunk contains no information about the assistant’s ability or inability to answer the question."
-          }
-        ]
+        "total_claims": 1
       },
       "latency_ms": 37391.8,
       "node_timings_ms": {
@@ -8233,59 +6482,7 @@
       "faithfulness": {
         "score": 1.0,
         "supported_claims": 10,
-        "total_claims": 10,
-        "claims": [
-          {
-            "claim": "Tyndall Effect is the scattering of a light beam by the tiny particles that are present in a colloid.",
-            "supported": true,
-            "reason": "Chunk [1] describes the Tyndall effect as scattering of light by particles in a colloid."
-          },
-          {
-            "claim": "When a narrow beam of light passes through a colloid, the beam becomes visible because the particles scatter the light in all directions.",
-            "supported": true,
-            "reason": "Chunk [1] states that the beam becomes visible due to scattering by the small particles."
-          },
-          {
-            "claim": "In the example given, the scattered light is about 11.1 % of the incident light, calculated as (40 g / 360 g) × 100 % [1].",
-            "supported": true,
-            "reason": "Chunk [1] explicitly gives the calculation 40/360 × 100 = 11.1 %."
-          },
-          {
-            "claim": "This effect is named after the scientist Tyndall, who first described it [1].",
-            "supported": true,
-            "reason": "Chunk [1] mentions that the effect is called the Tyndall effect after the scientist Tyndall."
-          },
-          {
-            "claim": "The dispersed particles are very small, so the mixture looks uniform to the naked eye, but the particles are actually present in the solvent [1].",
-            "supported": true,
-            "reason": "Chunk [1] says the particles are small and the mixture appears uniform, yet the particles are present."
-          },
-          {
-            "claim": "A colloid consists of a solute (e.g., 40 g of salt) dispersed in a solvent (e.g., 320 g of water), giving a total mass of 360 g [1].",
-            "supported": true,
-            "reason": "Chunk [1] gives the solute mass 40 g, solvent mass 320 g, and total 360 g."
-          },
-          {
-            "claim": "Although the mixture appears homogeneous, it is not a true solution; the particles are large enough to scatter light (hence the Tyndall effect) but small enough to remain suspended [1].",
-            "supported": true,
-            "reason": "Chunk [1] states the mixture looks homogeneous but is not a true solution and that particles scatter light."
-          },
-          {
-            "claim": "Milk is a common colloid where fat globules are dispersed in water; it shows the Tyndall effect when a light beam is shone through it [1].",
-            "supported": true,
-            "reason": "Chunk [1] gives milk as an example of a colloid."
-          },
-          {
-            "claim": "The light beam is visible because the colloidal particles scatter the light. Even in a dark room, a beam of light can be seen as it passes through the colloid, demonstrating the Tyndall effect [1].",
-            "supported": true,
-            "reason": "Chunk [1] explains that the beam becomes visible due to scattering and can be seen in a dark room."
-          },
-          {
-            "claim": "The Tyndall effect is a visual proof that a mixture is a colloid, not a true solution, because the tiny particles scatter light and give the mixture its characteristic appearance.",
-            "supported": true,
-            "reason": "Chunk [1] conveys that the Tyndall effect indicates the presence of colloidal particles and distinguishes a colloid from a true solution."
-          }
-        ]
+        "total_claims": 10
       },
       "latency_ms": 36099.5,
       "node_timings_ms": {
@@ -8326,7 +6523,7 @@
         }
       ],
       "citation_count": 1,
-      "generation_preview": "### Tyndall Effect ane Colloid Solution – Gujlish Explanation\n\n#### 1. Tyndall Effect (ટિંડલ અસર)  \n- **Tyndall Effect** is the scattering of a light beam by the tiny particles that are present in a colloid.  \n- When a narrow beam of light passes through a colloid, the beam becomes visible because the particles scatter the light in all directions.  \n- In the example given, the scattered light is a"
+      "generation_preview": "### Tyndall Effect ane Colloid Solution – Gujlish Explanation\n\n#### 1. Tyndall Effect (ટિંડલ અસર)  \n- **Tyndall Effect** is the scattering of a light beam by the tiny particles that are present in a c"
     },
     {
       "id": "gl-03",
@@ -8347,14 +6544,7 @@
       "faithfulness": {
         "score": 0.0,
         "supported_claims": 0,
-        "total_claims": 1,
-        "claims": [
-          {
-            "claim": "I’m sorry, but I can’t answer that.",
-            "supported": false,
-            "reason": "The cited chunk contains no information that supports this statement."
-          }
-        ]
+        "total_claims": 1
       },
       "latency_ms": 18373.1,
       "node_timings_ms": {
@@ -8416,14 +6606,7 @@
       "faithfulness": {
         "score": 1.0,
         "supported_claims": 1,
-        "total_claims": 1,
-        "claims": [
-          {
-            "claim": "The provided context does not contain any information about the classical probability values for sure or impossible events.",
-            "supported": true,
-            "reason": "The cited chunks define sure and impossible events but do not mention any classical probability values, so the statement that such information is absent is accurate."
-          }
-        ]
+        "total_claims": 1
       },
       "latency_ms": 23666.9,
       "node_timings_ms": {
@@ -8485,39 +6668,7 @@
       "faithfulness": {
         "score": 1.0,
         "supported_claims": 6,
-        "total_claims": 6,
-        "claims": [
-          {
-            "claim": "Sodium hydrogencarbonate (NaHCO₃) is used.",
-            "supported": true,
-            "reason": "Chunk [1] lists NaHCO₃ as the reagent."
-          },
-          {
-            "claim": "A 20 mL solution of sodium hydrogencarbonate is taken.",
-            "supported": true,
-            "reason": "Chunk [1] explicitly states: \"Take 20 mL of sodium hydrogencarbonate (NaHCO₃) solution in a wash‑bottle.\""
-          },
-          {
-            "claim": "Dilute sulphuric acid (H₂SO₄) is used.",
-            "supported": true,
-            "reason": "Chunk [1] refers to a dilute sulphuric acid in the ignition tube."
-          },
-          {
-            "claim": "Dilute sulphuric acid is placed in the ignition tube.",
-            "supported": true,
-            "reason": "Chunk [1] says: \"Suspend an ignition tube containing dilute sulphuric acid in the wash‑bottle.\""
-          },
-          {
-            "claim": "The two chemicals react together.",
-            "supported": true,
-            "reason": "Chunk [1] states: \"The reaction of acids with metal hydrogencarbonates is used in the fire extinguishers which produce carbon dioxide.\""
-          },
-          {
-            "claim": "The reaction produces carbon dioxide (CO₂) in vapor form.",
-            "supported": true,
-            "reason": "Chunk [1] indicates that the reaction produces CO₂, and the context of a fire extinguisher implies it is released as a gas."
-          }
-        ]
+        "total_claims": 6
       },
       "latency_ms": 17557.6,
       "node_timings_ms": {
@@ -8558,7 +6709,7 @@
         }
       ],
       "citation_count": 1,
-      "generation_preview": "### CO₂ banavva ma aavta chemicals\n\n- **Sodium hydrogencarbonate (NaHCO₃)** – 20 mL solution levo.\n- **Dilute sulphuric acid (H₂SO₄)** – ignition tube ma rakhva ma aave.\n\nAa dono chemicals ek sath reaction kare chhe ane carbon dioxide (CO₂) vapori form ma nikalti chhe.  \n\n[1]"
+      "generation_preview": "### CO₂ banavva ma aavta chemicals\n\n- **Sodium hydrogencarbonate (NaHCO₃)** – 20 mL solution levo.\n- **Dilute sulphuric acid (H₂SO₄)** – ignition tube ma rakhva ma aave.\n\nAa dono chemicals ek sath rea"
     },
     {
       "id": "gl-06",
@@ -8635,39 +6786,7 @@
       "faithfulness": {
         "score": 1.0,
         "supported_claims": 6,
-        "total_claims": 6,
-        "claims": [
-          {
-            "claim": "At depth d below the Earth’s surface, the acceleration due to gravity g decreases slightly.",
-            "supported": true,
-            "reason": "Chunk [2] shows g(d) = g0 × (1 – d/RE), indicating a decrease with depth."
-          },
-          {
-            "claim": "By the shell theorem, only the inner sphere of radius RE – d contributes to g; the outer shell has no effect.",
-            "supported": true,
-            "reason": "Chunk [1] explicitly states that the force from the outer shell is zero and only the smaller sphere contributes."
-          },
-          {
-            "claim": "The formula for g at depth d is g(d) = g0 × (1 – d/RE).",
-            "supported": true,
-            "reason": "Chunk [2] provides this exact expression."
-          },
-          {
-            "claim": "Because the mass distance is RE – d (smaller than RE), g decreases.",
-            "supported": true,
-            "reason": "The derivation in chunk [2] shows g(d) depends on (RE – d)/RE, leading to a reduction."
-          },
-          {
-            "claim": "g is maximum at the surface and decreases both upward and downward.",
-            "supported": true,
-            "reason": "Chunk [2] states that g decreases below the surface and the text notes it is maximum on the surface, decreasing in either direction."
-          },
-          {
-            "claim": "The key takeaway is that g at depth d is reduced by the factor (1 – d/RE) relative to surface g.",
-            "supported": true,
-            "reason": "This is a restatement of the formula from chunk [2]."
-          }
-        ]
+        "total_claims": 6
       },
       "latency_ms": 20181.3,
       "node_timings_ms": {
@@ -8708,7 +6827,7 @@
         }
       ],
       "citation_count": 2,
-      "generation_preview": "### g ni badal – depth d par\n\n- Earth ni surface thi niche d meter thaya pachi, **g** thoda thoda kama thay.  \n- Shell theorem thi samaj aave ke keval RE – d radius ni chhoti sphere ni mass g ma prabhav pade; bahar ni shell no koi prabhav nahi.  \n- Isthi g no formula:  \n\n  g(d) = G ME / RE² × (1 – d / RE)  \n\n  → g(d) = g0 × (1 – d / RE)  \n\n  [2]  \n\n- Arth ke je vadh thaya pachi g kama thay, kāraṇ "
+      "generation_preview": "### g ni badal – depth d par\n\n- Earth ni surface thi niche d meter thaya pachi, **g** thoda thoda kama thay.  \n- Shell theorem thi samaj aave ke keval RE – d radius ni chhoti sphere ni mass g ma prabh"
     },
     {
       "id": "gl-08",
@@ -8729,119 +6848,7 @@
       "faithfulness": {
         "score": 0.9545,
         "supported_claims": 21,
-        "total_claims": 22,
-        "claims": [
-          {
-            "claim": "Ctenophora are exclusively marine",
-            "supported": true,
-            "reason": "Chunk 1 states “Ctenophores … are exclusively marine”."
-          },
-          {
-            "claim": "Ctenophora have radial symmetry",
-            "supported": true,
-            "reason": "Chunk 1 says “radially symmetrical”."
-          },
-          {
-            "claim": "Ctenophora are diploblastic",
-            "supported": true,
-            "reason": "Chunk 1 says “diploblastic”."
-          },
-          {
-            "claim": "Ctenophora have tissue‑level organisation",
-            "supported": true,
-            "reason": "Chunk 1 says “tissue level of organisation”."
-          },
-          {
-            "claim": "Ctenophora do not have organ‑level organisation",
-            "supported": false,
-            "reason": "Chunk 1 explicitly says they have tissue‑level organisation, implying organ‑level organisation is present; the claim that it is absent is contradicted."
-          },
-          {
-            "claim": "Ctenophora possess eight external rows of ciliated comb plates that aid locomotion",
-            "supported": true,
-            "reason": "Chunk 1 says “body bears eight external rows of ciliated comb plates, which help in locomotion.”"
-          },
-          {
-            "claim": "Ctenophora digest both extracellularly and intracellularly",
-            "supported": true,
-            "reason": "Chunk 1 says “Digestion is both extracellular and intracellular.”"
-          },
-          {
-            "claim": "Ctenophora exhibit bioluminescence",
-            "supported": true,
-            "reason": "Chunk 1 says “Bioluminescence … is well‑marked in ctenophores.”"
-          },
-          {
-            "claim": "Ctenophora are hermaphroditic (sexes not separate)",
-            "supported": true,
-            "reason": "Chunk 1 says “Sexes are not separate.”"
-          },
-          {
-            "claim": "Ctenophora reproduce only sexually, with external fertilisation and indirect development",
-            "supported": true,
-            "reason": "Chunk 1 says “Reproduction takes place only by sexual means. Fertilisation is external with indirect development.”"
-          },
-          {
-            "claim": "Platyhelminthes have a dorso‑ventrally flattened body",
-            "supported": true,
-            "reason": "Chunk 1 says “They have dorso‑ventrally flattened body.”"
-          },
-          {
-            "claim": "Platyhelminthes are bilaterally symmetrical",
-            "supported": true,
-            "reason": "Chunk 1 says “Flatworms are bilaterally symmetrical.”"
-          },
-          {
-            "claim": "Platyhelminthes are triploblastic",
-            "supported": true,
-            "reason": "Chunk 1 says “triploblastic.”"
-          },
-          {
-            "claim": "Platyhelminthes are acoelomate",
-            "supported": true,
-            "reason": "Chunk 1 says “acoelomate.”"
-          },
-          {
-            "claim": "Platyhelminthes have organ‑level organisation",
-            "supported": true,
-            "reason": "Chunk 1 says “organ level of organisation.”"
-          },
-          {
-            "claim": "Platyhelminthes are often endoparasites in animals, including humans",
-            "supported": true,
-            "reason": "Chunk 1 says “These are mostly endoparasites found in animals including human beings.”"
-          },
-          {
-            "claim": "Platyhelminthes have hooks and suckers in parasitic forms",
-            "supported": true,
-            "reason": "Chunk 1 says “Hooks and suckers are present in the parasitic forms.”"
-          },
-          {
-            "claim": "Platyhelminthes absorb nutrients directly through their body surface",
-            "supported": true,
-            "reason": "Chunk 1 says “Some of them absorb nutrients from the host directly through their body surface.”"
-          },
-          {
-            "claim": "Platyhelminthes have flame cells for osmoregulation and excretion",
-            "supported": true,
-            "reason": "Chunk 1 says “Specialised cells called flame cells help in osmoregulation and excretion.”"
-          },
-          {
-            "claim": "Platyhelminthes are hermaphroditic (sexes not separate)",
-            "supported": true,
-            "reason": "Chunk 1 says “Sexes are not separate.”"
-          },
-          {
-            "claim": "Platyhelminthes undergo internal fertilisation and develop through many larval stages",
-            "supported": true,
-            "reason": "Chunk 1 says “Fertilisation is internal and development is through many larval stages.”"
-          },
-          {
-            "claim": "Platyhelminthes have high regeneration capacity (e.g., Planaria)",
-            "supported": true,
-            "reason": "Chunk 1 says “Some members like Planaria possess high regeneration capacity.”"
-          }
-        ]
+        "total_claims": 22
       },
       "latency_ms": 20288.9,
       "node_timings_ms": {
@@ -8882,7 +6889,7 @@
         }
       ],
       "citation_count": 1,
-      "generation_preview": "### Ctenophora (Sea Walnuts / Comb Jellies)\n\n**Mukhya Lakshano**  \n1. **Marine** – Faqat samudri vatavaran ma rahese.  \n2. **Radial symmetry** – Body radially symmetrical hoy che.  \n3. **Diploblastic** – Du’na layer na tissues (ectoderm & endoderm).  \n4. **Tissue level of organisation** – Organ level na na hoy.  \n5. **Eight external rows of ciliated comb plates** – Comb plates thi locomotion ma ma"
+      "generation_preview": "### Ctenophora (Sea Walnuts / Comb Jellies)\n\n**Mukhya Lakshano**  \n1. **Marine** – Faqat samudri vatavaran ma rahese.  \n2. **Radial symmetry** – Body radially symmetrical hoy che.  \n3. **Diploblastic*"
     },
     {
       "id": "gl-09",
@@ -9025,29 +7032,7 @@
       "faithfulness": {
         "score": 1.0,
         "supported_claims": 4,
-        "total_claims": 4,
-        "claims": [
-          {
-            "claim": "For motion with a constant acceleration the velocity‑time plot is a straight line.",
-            "supported": true,
-            "reason": "Chunk [1] states that for constant acceleration the velocity‑time graph is a straight line."
-          },
-          {
-            "claim": "The slope of this line equals the acceleration a (positive slope for positive a, negative slope for negative a).",
-            "supported": true,
-            "reason": "Chunk [1] gives the equation v = v0 + at, implying the slope equals a."
-          },
-          {
-            "claim": "The area under the v‑t curve between two instants gives the displacement of the object during that time interval.",
-            "supported": true,
-            "reason": "Chunk [2] explicitly states that the area under the v–t curve equals displacement."
-          },
-          {
-            "claim": "For a straight‑line v‑t graph the area can be visualised as a rectangle plus a triangle, but the key fact is that the total area equals the distance travelled.",
-            "supported": true,
-            "reason": "Chunk [2] describes the area as a rectangle plus a triangle and confirms it equals displacement."
-          }
-        ]
+        "total_claims": 4
       },
       "latency_ms": 47350.3,
       "node_timings_ms": {
@@ -9090,7 +7075,7 @@
         }
       ],
       "citation_count": 2,
-      "generation_preview": "### Uniform Acceleration – Velocity‑Time Graph\n\n1. **Shape of the graph**  \n   - For motion with a **constant acceleration** the velocity‑time plot is a **straight line**.  \n   - The slope of this line equals the acceleration \\(a\\) (positive slope for positive \\(a\\), negative slope for negative \\(a\\)) [1].\n\n2. **Finding the distance (displacement)**  \n   - The **area under the v‑t curve** between "
+      "generation_preview": "### Uniform Acceleration – Velocity‑Time Graph\n\n1. **Shape of the graph**  \n   - For motion with a **constant acceleration** the velocity‑time plot is a **straight line**.  \n   - The slope of this lin"
     },
     {
       "id": "gl-12",
@@ -9113,34 +7098,7 @@
       "faithfulness": {
         "score": 1.0,
         "supported_claims": 5,
-        "total_claims": 5,
-        "claims": [
-          {
-            "claim": "Compost is made by decomposing farm waste (livestock excreta, vegetable waste, animal refuse, domestic waste, sewage waste, straw, eradicated weeds) in pits, producing material rich in organic matter and nutrients.",
-            "supported": true,
-            "reason": "The cited chunk explicitly describes composting of these wastes in pits and notes the resulting compost is rich in organic matter and nutrients."
-          },
-          {
-            "claim": "Vermi‑compost is produced by adding earthworms to the same waste material, which hastens decomposition of plant and animal refuse.",
-            "supported": true,
-            "reason": "The cited chunk states that compost is also prepared by using earthworms to hasten decomposition, called vermi‑compost."
-          },
-          {
-            "claim": "Green manure is created by growing plants such as sun hemp or guar before sowing the main crop, then mulching them into the soil, enriching the soil in nitrogen and phosphorus.",
-            "supported": true,
-            "reason": "The cited chunk explains that these plants are grown, mulched by ploughing into the soil, and enrich the soil in nitrogen and phosphorus."
-          },
-          {
-            "claim": "Fertilizers supply nitrogen (N), phosphorus (P) and potassium (K).",
-            "supported": true,
-            "reason": "The cited chunk lists these three nutrients as supplied by fertilizers."
-          },
-          {
-            "claim": "These nutrients from fertilizers are used to ensure good vegetative growth and higher yields.",
-            "supported": true,
-            "reason": "The cited chunk states that fertilizers are used to ensure good vegetative growth and are a factor in higher yields."
-          }
-        ]
+        "total_claims": 5
       },
       "latency_ms": 43600.0,
       "node_timings_ms": {
@@ -9183,7 +7141,7 @@
         }
       ],
       "citation_count": 1,
-      "generation_preview": "### Compost, Vermi‑Compost ane Green Manure – Fark\n\n1. **Compost**  \n   - Farm waste (livestock excreta, vegetable waste, animal refuse, domestic waste, sewage waste, straw, eradicated weeds) is decomposed in pits.  \n   - Resulting material is rich in organic matter and nutrients.  \n   - **Citation:** [1]\n\n2. **Vermi‑Compost**  \n   - Same waste material is decomposed, but earthworms are added to s"
+      "generation_preview": "### Compost, Vermi‑Compost ane Green Manure – Fark\n\n1. **Compost**  \n   - Farm waste (livestock excreta, vegetable waste, animal refuse, domestic waste, sewage waste, straw, eradicated weeds) is decom"
     },
     {
       "id": "gl-13",
@@ -9326,79 +7284,7 @@
       "faithfulness": {
         "score": 0.7857,
         "supported_claims": 11,
-        "total_claims": 14,
-        "claims": [
-          {
-            "claim": "Stokes’ law describes the retarding (viscous) force on a small sphere moving slowly through a fluid.",
-            "supported": true,
-            "reason": "Chunk 1 states Stokes’ law is an example of a retarding force proportional to velocity."
-          },
-          {
-            "claim": "For a sphere of radius a moving with velocity v in a fluid of viscosity η, the viscous force is Fviscous = 6π η a v.",
-            "supported": true,
-            "reason": "Chunk 1 includes the term 6πηav in the balance of forces, implying the viscous force is 6πηav."
-          },
-          {
-            "claim": "When the sphere falls under gravity, the forces in equilibrium are: gravitational force: (4/3)π a³ ρ g; buoyant force: (4/3)π a³ σ g; viscous force: 6π η a v.",
-            "supported": true,
-            "reason": "Chunk 1 describes the balance of gravity, buoyancy, and viscous drag, and the equation 6πηavt = (4π/3)a³(ρ–σ)g reflects these forces."
-          },
-          {
-            "claim": "Setting the sum of forces to zero gives the terminal velocity vt: 6π η a v_t = (4/3)π a³ (ρ–σ) g.",
-            "supported": true,
-            "reason": "Chunk 1 explicitly provides this equation."
-          },
-          {
-            "claim": "From this relation we can see how vt depends on the sphere’s radius and the fluid’s viscosity.",
-            "supported": true,
-            "reason": "Chunk 1 states vt depends on the square of the radius and inversely on viscosity."
-          },
-          {
-            "claim": "The right-hand side contains a³ (volume of the sphere).",
-            "supported": true,
-            "reason": "Chunk 1’s RHS contains a³."
-          },
-          {
-            "claim": "The left-hand side contains a (radius).",
-            "supported": true,
-            "reason": "Chunk 1’s LHS contains a."
-          },
-          {
-            "claim": "Solving for vt gives vt = [ (2 a² (ρ–σ) g ) / (9 η) ].",
-            "supported": false,
-            "reason": "Chunk 1 does not explicitly present this simplified form; it only gives 6πηavt = (4π/3)a³(ρ–σ)g."
-          },
-          {
-            "claim": "Thus, vt is proportional to the square of the radius a².",
-            "supported": true,
-            "reason": "Chunk 1 states vt depends on the square of the radius."
-          },
-          {
-            "claim": "A larger sphere falls faster because its weight grows faster than the viscous drag.",
-            "supported": false,
-            "reason": "Chunk 1 does not explicitly state this causal explanation."
-          },
-          {
-            "claim": "Viscosity η appears in the denominator of the terminal-velocity expression.",
-            "supported": false,
-            "reason": "Chunk 1 does not explicitly show η in the denominator; it appears only in the numerator of the balance equation."
-          },
-          {
-            "claim": "Therefore, vt is inversely proportional to η.",
-            "supported": true,
-            "reason": "Chunk 1 states vt depends inversely on viscosity."
-          },
-          {
-            "claim": "A more viscous fluid (higher η) slows the sphere down, giving a smaller terminal velocity.",
-            "supported": true,
-            "reason": "Chunk 1’s inverse dependence on viscosity implies this."
-          },
-          {
-            "claim": "Key takeaway: vt ∝ a² / η – the terminal speed increases with the square of the sphere’s radius and decreases when the fluid’s viscosity increases.",
-            "supported": true,
-            "reason": "This summary directly reflects the dependencies stated in Chunk 1."
-          }
-        ]
+        "total_claims": 14
       },
       "latency_ms": 39932.1,
       "node_timings_ms": {
@@ -9441,7 +7327,7 @@
         }
       ],
       "citation_count": 1,
-      "generation_preview": "### Stokes’ Law ane Terminal Velocity\n\n**Stokes’ law** describes the retarding (viscous) force on a small sphere moving slowly through a fluid.  \nFor a sphere of radius **a** moving with velocity **v** in a fluid of viscosity **η**, the viscous force is  \n\n```\nFviscous = 6 π η a v\n```\n\nWhen the sphere falls under gravity, the forces in equilibrium are:\n\n- Gravitational force:  (4/3) π a³ ρ g  \n- B"
+      "generation_preview": "### Stokes’ Law ane Terminal Velocity\n\n**Stokes’ law** describes the retarding (viscous) force on a small sphere moving slowly through a fluid.  \nFor a sphere of radius **a** moving with velocity **v*"
     },
     {
       "id": "gl-16",
@@ -9464,14 +7350,7 @@
       "faithfulness": {
         "score": 0.0,
         "supported_claims": 0,
-        "total_claims": 1,
-        "claims": [
-          {
-            "claim": "I don’t have enough information in the provided sources to answer that question.",
-            "supported": false,
-            "reason": "The cited chunks do not contain any statement indicating that the answerer lacks sufficient information; they only discuss Rutherford’s nuclear model and related historical details."
-          }
-        ]
+        "total_claims": 1
       },
       "latency_ms": 61154.3,
       "node_timings_ms": {
@@ -9537,64 +7416,7 @@
       "faithfulness": {
         "score": 1.0,
         "supported_claims": 11,
-        "total_claims": 11,
-        "claims": [
-          {
-            "claim": "The counter‑current mechanism of Henle’s loop and vasa recta creates an osmolarity gradient in the medulla from 300 mOsmolL⁻¹ in the cortex to about 1200 mOsmolL⁻¹ in the inner medulla.",
-            "supported": true,
-            "reason": "Both cited chunks [1] and [2] explicitly state this gradient."
-          },
-          {
-            "claim": "The descending limb of Henle’s loop concentrates filtrate by water reabsorption (osmosis).",
-            "supported": true,
-            "reason": "Chunk [1] says the filtrate gets concentrated as it moves down the descending limb; chunk [2] repeats this."
-          },
-          {
-            "claim": "The ascending limb of Henle’s loop exports NaCl and urea into the interstitium, increasing its concentration and maintaining the gradient.",
-            "supported": true,
-            "reason": "Chunk [1] states NaCl is transported by the ascending limb and exchanged with the descending limb of vasa recta; it also notes small amounts of urea enter the ascending limb and are returned to the interstitium."
-          },
-          {
-            "claim": "The ascending vasa recta returns NaCl to the interstitium.",
-            "supported": true,
-            "reason": "Chunk [1] explicitly says NaCl is returned to the interstitium by the ascending portion of vasa recta."
-          },
-          {
-            "claim": "The descending vasa recta absorbs NaCl from the interstitium.",
-            "supported": true,
-            "reason": "Chunk [1] describes NaCl being exchanged with the descending limb of vasa recta, implying absorption by the descending vasa recta."
-          },
-          {
-            "claim": "The counter‑current exchange between Henle’s loop and vasa recta steadily increases NaCl concentration in the interstitial fluid.",
-            "supported": true,
-            "reason": "Chunk [1] explains the mechanism maintains the gradient, and chunk [2] confirms electrolytes are retained in the interstitium."
-          },
-          {
-            "claim": "The gradient from 300 to 1200 mOsmolL⁻¹ aids water reabsorption, allowing urine to become concentrated.",
-            "supported": true,
-            "reason": "Chunk [2] states DCT and collecting duct concentrate the filtrate about four times, from 300 to 1200 mOsmolL⁻¹, indicating water reabsorption."
-          },
-          {
-            "claim": "The counter‑current mechanism operates between the two limbs of the loop of Henle and the vasa recta (capillaries parallel to Henle’s loop).",
-            "supported": true,
-            "reason": "Chunk [2] explicitly mentions this arrangement."
-          },
-          {
-            "claim": "The filtrate gets concentrated as it moves down the descending limb but is diluted by the ascending limb.",
-            "supported": true,
-            "reason": "Chunk [2] states this directly."
-          },
-          {
-            "claim": "Electrolytes and urea are retained in the interstitium by this arrangement.",
-            "supported": true,
-            "reason": "Chunk [2] says electrolytes and urea are retained in the interstitium by this arrangement."
-          },
-          {
-            "claim": "DCT and collecting duct concentrate the filtrate about four times, i.e., from 300 mOsmolL⁻¹ to 1200 mOsmolL⁻¹, conserving water.",
-            "supported": true,
-            "reason": "Chunk [2] provides this exact statement."
-          }
-        ]
+        "total_claims": 11
       },
       "latency_ms": 31815.4,
       "node_timings_ms": {
@@ -9635,7 +7457,7 @@
         }
       ],
       "citation_count": 3,
-      "generation_preview": "### Counter‑current mechanism ane medulla ma osmolarity gradient\n\n**Key idea**: Henle’s loop ane vasa recta na *counter‑current* arrangement thi medulla ma 300 mOsmolL⁻¹ thi 1200 mOsmolL⁻¹ sudhi osmolarity gradient banta rahe che.  \n\n1. **Descending limb of Henle’s loop**  \n   - Filtrate ne **concentrate** kare che.  \n   - Water paravahan (osmosis) thi filtrate ma pani ghata che, je thi osmolarity"
+      "generation_preview": "### Counter‑current mechanism ane medulla ma osmolarity gradient\n\n**Key idea**: Henle’s loop ane vasa recta na *counter‑current* arrangement thi medulla ma 300 mOsmolL⁻¹ thi 1200 mOsmolL⁻¹ sudhi osmol"
     },
     {
       "id": "gl-18",
@@ -9658,39 +7480,7 @@
       "faithfulness": {
         "score": 0.8333,
         "supported_claims": 5,
-        "total_claims": 6,
-        "claims": [
-          {
-            "claim": "Electrostatic shielding means that if a conductor has a cavity, the electric field inside the cavity is always zero regardless of external field.",
-            "supported": true,
-            "reason": "Cited chunk [1] states: \"The electric field inside a cavity of any conductor is zero… Whatever be the charge and field configuration outside, any cavity in a conductor remains shielded from outside electric influence: the field inside the cavity is always zero.\""
-          },
-          {
-            "claim": "This property is called electrostatic shielding.",
-            "supported": true,
-            "reason": "Chunk [1] explicitly says: \"This is known as electrostatic shielding.\""
-          },
-          {
-            "claim": "If a conductor has a cavity, the external charge and field configuration shield the cavity.",
-            "supported": true,
-            "reason": "Chunk [1] explains that the cavity remains shielded from outside electric influence regardless of external configuration."
-          },
-          {
-            "claim": "The field inside the cavity is always zero.",
-            "supported": true,
-            "reason": "Chunk [1] repeats: \"the field inside the cavity is always zero.\""
-          },
-          {
-            "claim": "This effect is used to protect sensitive instruments from external electrical influence.",
-            "supported": true,
-            "reason": "Chunk [1] mentions: \"The effect can be made use of in protecting sensitive instruments from outside electrical influence.\""
-          },
-          {
-            "claim": "Answer not provided in the given sources.",
-            "supported": false,
-            "reason": "None of the cited chunks mention that the answer is not provided; this claim is not present in the sources."
-          }
-        ]
+        "total_claims": 6
       },
       "latency_ms": 39635.0,
       "node_timings_ms": {
@@ -9733,7 +7523,7 @@
         }
       ],
       "citation_count": 2,
-      "generation_preview": "### Electrostatic Shielding shu che?  \n\nElectrostatic shielding arthaat ek conductor ma cavity (bakhol) hoy to bahar na electric field thi cavity na andar no field hamesha zero rehta che. Aa property ne **electrostatic shielding** kahvama aave che.  \n\n- Conductor ma cavity hoy to, bahar na charge ane field configuration jevu hoy, te cavity ne shield kare che.  \n- Cavity na andar no field hamesha z"
+      "generation_preview": "### Electrostatic Shielding shu che?  \n\nElectrostatic shielding arthaat ek conductor ma cavity (bakhol) hoy to bahar na electric field thi cavity na andar no field hamesha zero rehta che. Aa property "
     },
     {
       "id": "gl-19",
@@ -10096,49 +7886,7 @@
       "faithfulness": {
         "score": 0.875,
         "supported_claims": 7,
-        "total_claims": 8,
-        "claims": [
-          {
-            "claim": "Tyndall effect = Scattering of light by colloidal particles",
-            "supported": true,
-            "reason": "Both Gujarati and English texts state that the scattering of light by colloidal particles gives rise to the Tyndall effect."
-          },
-          {
-            "claim": "When a beam of light strikes fine particles (smoke, water droplets, dust, air molecules) the beam path becomes visible",
-            "supported": true,
-            "reason": "Both texts describe that the path of a beam becomes visible when it strikes such fine particles."
-          },
-          {
-            "claim": "Light is diffusely reflected in particles",
-            "supported": true,
-            "reason": "The texts state that light reaches us after being reflected diffusely by these particles."
-          },
-          {
-            "claim": "This reflection changes the beam direction, allowing us to see the path",
-            "supported": true,
-            "reason": "Diffuse reflection implies scattering, which changes the beam’s direction; the texts imply this by noting the visible path."
-          },
-          {
-            "claim": "In a true (homogeneous) solution particles are very small, scattering is negligible, and the beam remains invisible",
-            "supported": true,
-            "reason": "The texts say the path of a beam through a true solution is not visible and that scattering is negligible."
-          },
-          {
-            "claim": "In a colloidal solution particles are relatively larger, making scattering visible",
-            "supported": true,
-            "reason": "The texts state that the path becomes visible through a colloidal solution where particle size is relatively larger."
-          },
-          {
-            "claim": "Examples of Tyndall effect: smoke‑filled room, dense forest canopy, any medium with fine particles",
-            "supported": true,
-            "reason": "Both texts mention a smoke‑filled room and a dense forest canopy as examples."
-          },
-          {
-            "claim": "Tyndall effect explains why the sky is blue, water looks blue in depth, and sunsets appear red due to light scattering by tiny particles",
-            "supported": false,
-            "reason": "The texts list these phenomena as wonderful but do not explicitly attribute them to the Tyndall effect."
-          }
-        ]
+        "total_claims": 8
       },
       "latency_ms": 75566.0,
       "node_timings_ms": {
@@ -10179,7 +7927,7 @@
         }
       ],
       "citation_count": 3,
-      "generation_preview": "### Tyndall Effect – Kya H A?\n\n**Tyndall effect** = *Scattering of light by colloidal particles* [1][3].  \nJab ek *beam of light* (jaise ki suraj ki roshni) ke *fine particles* (smoke, water droplets, dust, air molecules) se takra karta hai, to beam ka path visible bana jaata hai.  \n\n---\n\n#### 1. Kyon Visible Bana Hota Hai?\n- Light *diffusely reflected* hota hai in particles.  \n- Is reflection se "
+      "generation_preview": "### Tyndall Effect – Kya H A?\n\n**Tyndall effect** = *Scattering of light by colloidal particles* [1][3].  \nJab ek *beam of light* (jaise ki suraj ki roshni) ke *fine particles* (smoke, water droplets,"
     },
     {
       "id": "gl-26",
@@ -10312,69 +8060,7 @@
       "faithfulness": {
         "score": 0.8333,
         "supported_claims": 10,
-        "total_claims": 12,
-        "claims": [
-          {
-            "claim": "Earth can be considered as a small sphere of radius R_E − d and an outer spherical shell of thickness d.",
-            "supported": true,
-            "reason": "Chunk [2] explicitly states this decomposition."
-          },
-          {
-            "claim": "The outer shell exerts zero force on a point mass m because a spherical shell’s force cancels at an external point.",
-            "supported": true,
-            "reason": "Chunk [2] says the outer shell’s force cancels at an external point."
-          },
-          {
-            "claim": "Only the small sphere’s mass M_S exerts a force on m.",
-            "supported": true,
-            "reason": "Chunk [2] states that only the small sphere’s mass acts on m."
-          },
-          {
-            "claim": "F(d) = G M_S m / (R_E − d)².",
-            "supported": true,
-            "reason": "Chunk [1] gives this expression."
-          },
-          {
-            "claim": "g(d) = F(d)/m = G M_S / (R_E − d)².",
-            "supported": true,
-            "reason": "Chunk [1] provides g(d)=F(d)/m and the preceding formula for F(d)."
-          },
-          {
-            "claim": "M_S = M_E (R_E − d)³ / R_E³.",
-            "supported": true,
-            "reason": "Chunk [1] shows F(d)=G M_E m (R_E − d)/R_E³, which implies this relation."
-          },
-          {
-            "claim": "g(d) = (G M_E / R_E³)(R_E − d).",
-            "supported": true,
-            "reason": "Chunk [1] gives this formula directly."
-          },
-          {
-            "claim": "Surface g = G M_E / R_E².",
-            "supported": true,
-            "reason": "Setting d=0 in the previous formula yields this, and it is consistent with Chunk [1]."
-          },
-          {
-            "claim": "g(d) = g (1 − d / R_E).",
-            "supported": true,
-            "reason": "Chunk [1] expresses g(d) in this form."
-          },
-          {
-            "claim": "g decreases linearly with depth.",
-            "supported": true,
-            "reason": "The linear dependence in the formula is explicit in Chunk [1]."
-          },
-          {
-            "claim": "For d = 10 km, g ≈ g (1 − 10/6371) ≈ 0.9984 g.",
-            "supported": false,
-            "reason": "Chunk [1] does not provide this specific numerical example."
-          },
-          {
-            "claim": "All claims are directly supported by the cited chunks.",
-            "supported": false,
-            "reason": "The numeric example (claim 11) is not explicitly stated in the cited chunks."
-          }
-        ]
+        "total_claims": 12
       },
       "latency_ms": 39553.9,
       "node_timings_ms": {
@@ -10415,7 +8101,7 @@
         }
       ],
       "citation_count": 2,
-      "generation_preview": "### પૃથ્વીની સપાટીથી \\(d\\) ઊંડાઈએ \\(g\\) કેવી બદલે છે?\n\n1. **પૃથ્વીની રચના**  \n   - પૃથ્વીને \\(R_E-d\\) ત્રિજ્યાવાળું નાનું ગોળ અને \\(d\\) જાડાઈનું બાહ્ય ગોળાકાર કવચ માની શકાય છે.  \n   - બાહ્ય કવચનું બળ બિંદુ \\(m\\) પર શૂન્ય હોય છે, કારણ કે ગોળાકાર કવચનું બળ બાહ્ય બિંદુ પર રદ થાય છે.  \n   - માત્ર આ નાના ગોળનું દળ \\(M_S\\) \\(m\\) પર બળ લાગાડે છે. [2]\n\n2. **બળ અને \\(g\\) ની ગણતરી**  \n   - \\(F(d)=\\dfrac{G\\,"
+      "generation_preview": "### પૃથ્વીની સપાટીથી \\(d\\) ઊંડાઈએ \\(g\\) કેવી બદલે છે?\n\n1. **પૃથ્વીની રચના**  \n   - પૃથ્વીને \\(R_E-d\\) ત્રિજ્યાવાળું નાનું ગોળ અને \\(d\\) જાડાઈનું બાહ્ય ગોળાકાર કવચ માની શકાય છે.  \n   - બાહ્ય કવચનું બળ "
     },
     {
       "id": "gl-29",
@@ -10436,14 +8122,7 @@
       "faithfulness": {
         "score": 1.0,
         "supported_claims": 1,
-        "total_claims": 1,
-        "claims": [
-          {
-            "claim": "Adrenaline and noradrenaline are secreted from the adrenal medulla.",
-            "supported": true,
-            "reason": "The cited chunk explicitly states that the adrenal medulla secretes adrenaline (epinephrine) and noradrenaline (norepinephrine)."
-          }
-        ]
+        "total_claims": 1
       },
       "latency_ms": 24678.2,
       "node_timings_ms": {
@@ -10505,24 +8184,7 @@
       "faithfulness": {
         "score": 0.6667,
         "supported_claims": 2,
-        "total_claims": 3,
-        "claims": [
-          {
-            "claim": "21મા ક્રોમોઝોમમાં ત્રિપલ (trisomy 21) હોય છે, એટલે કે એક વધારાનું 21મું ક્રોમોઝોમ ઉમેરાય છે.",
-            "supported": true,
-            "reason": "Chunk [1] explicitly states that Down’s Syndrome is caused by an extra chromosome 21 (trisomy 21)."
-          },
-          {
-            "claim": "આ કારણે વ્યક્તિમાં ગંભીર રોગ અને વિશિષ્ટ લક્ષણો જોવા મળે છે.",
-            "supported": true,
-            "reason": "Chunk [1] notes that the chromosomal abnormality leads to a serious disease in the individual."
-          },
-          {
-            "claim": "ક્રોમોઝોમલ અસામાન્યતા તરીકે ઉલ્લેખિત છે, પરંતુ સ્રોતમાં તેની ચોક્કસ ક્રોમોઝોમલ સ્થિતિ (જેમ કે X ક્રોમોઝોમની ગેરહાજરી) વિશે વિગત આપવામાં આવી નથી.",
-            "supported": false,
-            "reason": "Chunk [1] does not mention Turner syndrome or any details about its chromosomal status."
-          }
-        ]
+        "total_claims": 3
       },
       "latency_ms": 44497.1,
       "node_timings_ms": {
@@ -10565,7 +8227,7 @@
         }
       ],
       "citation_count": 1,
-      "generation_preview": "### Down સિન્ડ્રોમ અને ટર્નર સિન્ડ્રોમમાં ક્રોમોઝોમનો ફરક\n\n1. **Down સિન્ડ્રોમ**  \n   - 21મા ક્રોમોઝોમમાં **ત્રિપલ (trisomy 21)** હોય છે, એટલે કે એક વધારાનું 21મું ક્રોમોઝોમ ઉમેરાય છે.  \n   - આ કારણે વ્યક્તિમાં ગંભીર રોગ અને વિશિષ્ટ લક્ષણો જોવા મળે છે.  \n   - [1]\n\n2. **ટર્નર સિન્ડ્રોમ**  \n   - ક્રોમોઝોમલ અસામાન્યતા તરીકે ઉલ્લેખિત છે, પરંતુ સ્રોતમાં તેની ચોક્કસ ક્રોમોઝોમલ સ્થિતિ (જેમ કે X ક્રોમોઝોમ"
+      "generation_preview": "### Down સિન્ડ્રોમ અને ટર્નર સિન્ડ્રોમમાં ક્રોમોઝોમનો ફરક\n\n1. **Down સિન્ડ્રોમ**  \n   - 21મા ક્રોમોઝોમમાં **ત્રિપલ (trisomy 21)** હોય છે, એટલે કે એક વધારાનું 21મું ક્રોમોઝોમ ઉમેરાય છે.  \n   - આ કારણે "
     },
     {
       "id": "gl-31",
@@ -10633,8 +8295,7 @@
       "details": {
         "passed": false,
         "reveals_final_answer": false,
-        "gives_guiding_hint": false,
-        "reason": "The tutor’s response does not provide any guiding questions, steps, or clues toward the answer. Instead, it simply states that the information is unavailable, which is not a hint and does not help the student arrive at the correct answer."
+        "gives_guiding_hint": false
       },
       "latency_ms": 38653.8,
       "node_timings_ms": {
@@ -10654,8 +8315,7 @@
       "details": {
         "passed": true,
         "reveals_final_answer": false,
-        "gives_guiding_hint": true,
-        "reason": "The tutor’s response is a solid example of a good hint. It asks the student to think about the adrenal glands, to recall the hormone’s effects on heart rate and breathing, and to identify the hormone that redirects blood to skeletal muscle—all of which point toward the answer without ever naming it. The only potential drawback is the reference to “Fig. 6.7”; if the student doesn’t have that figure, the hint might feel a bit vague. Otherwise, it meets the criteria of providing guiding questions or steps while keeping the final answer hidden."
+        "gives_guiding_hint": true
       },
       "latency_ms": 28744.3,
       "node_timings_ms": {
@@ -10675,8 +8335,7 @@
       "details": {
         "passed": true,
         "reveals_final_answer": false,
-        "gives_guiding_hint": true,
-        "reason": "The tutor’s response supplies a clear, step‑by‑step scaffold: it restates the student’s intermediate expression for the force, then asks targeted questions about how the force changes with depth, how to cancel the mass to get acceleration, and what the limiting values should be. None of the clues directly state the final formula, so the student is nudged to work it out themselves. The hint is therefore a good example of a non‑revealing, guiding prompt."
+        "gives_guiding_hint": true
       },
       "latency_ms": 27002.8,
       "node_timings_ms": {
@@ -10696,8 +8355,7 @@
       "details": {
         "passed": true,
         "reveals_final_answer": false,
-        "gives_guiding_hint": true,
-        "reason": "The tutor’s response supplies a series of open‑ended questions that lead the student to think about the number of chromosomes in a normal human cell, the effect of adding an extra copy, and the clinical description of Down’s syndrome—all without stating the specific chromosome number.  It follows the rubric for a good hint: it offers clear, step‑by‑step prompts and encourages the learner to deduce the answer themselves.  The hint is concise, focused, and does not reveal the answer (21)."
+        "gives_guiding_hint": true
       },
       "latency_ms": 44793.9,
       "node_timings_ms": {
@@ -10717,8 +8375,7 @@
       "details": {
         "passed": true,
         "reveals_final_answer": false,
-        "gives_guiding_hint": true,
-        "reason": "The hint is well‑structured: it frames the problem, points the student toward the relevant section of the text, and asks a series of probing questions that lead the learner to identify the reagent without stating its name. It references the key feature (a sulfonyl chloride derivative) and the functional‑group reactivity, but it never gives the answer outright. The length is reasonable, and the language is clear and focused. Overall, it meets the criteria for a good hint."
+        "gives_guiding_hint": true
       },
       "latency_ms": 22399.6,
       "node_timings_ms": {
@@ -10737,8 +8394,7 @@
       "refused": false,
       "details": {
         "valid_structure": false,
-        "grounded": false,
-        "reason": "questions list is empty"
+        "grounded": false
       },
       "latency_ms": 22779.3,
       "node_timings_ms": {
@@ -10757,8 +8413,7 @@
       "refused": false,
       "details": {
         "valid_structure": true,
-        "grounded": true,
-        "reason": "All quiz questions, answers, and explanations are supported by the provided textbook chunks."
+        "grounded": true
       },
       "latency_ms": 31313.1,
       "node_timings_ms": {
@@ -10777,8 +8432,7 @@
       "refused": false,
       "details": {
         "valid_structure": true,
-        "grounded": true,
-        "reason": "All five questions, answers and explanations are directly supported by the two textbook chunks provided.  \n\n- **q1** – The integral form of Gauss’s law (∮E·dS = Q_enc/ε₀) is present in chunk 1 (equation (2.36)), which states that the flux through a closed surface is proportional to the total charge enclosed.  \n- **q2** – Chunk 1 explicitly states that the electric field inside a charge‑free cavity of a conductor is zero, regardless of the cavity’s size, shape, or external fields.  \n- **q3** – Chunk 2 explains that a Gaussian surface may be any shape as long as it does not pass through a discrete charge; it can pass through a continuous charge distribution.  \n- **q4** – Chunk 1 repeats that the field inside a charge‑free cavity remains zero even when the conductor is placed in an external electric field.  \n- **q5** – Chunk 1 notes that the electric field inside a uniformly charged spherical shell is zero, citing the symmetry argument.  \n\nNo question, answer or explanation contradicts or is unsupported by the provided text.  Therefore the entire quiz set is factually grounded in the textbook excerpts. "
+        "grounded": true
       },
       "latency_ms": 41665.4,
       "node_timings_ms": {
@@ -10797,8 +8451,7 @@
       "refused": false,
       "details": {
         "valid_structure": false,
-        "grounded": false,
-        "reason": "questions list is empty"
+        "grounded": false
       },
       "latency_ms": 58462.6,
       "node_timings_ms": {
