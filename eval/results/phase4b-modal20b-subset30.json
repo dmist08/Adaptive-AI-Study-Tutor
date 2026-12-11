@@ -1,0 +1,3435 @@
+{
+  "name": "phase4b-modal20b-subset30",
+  "phase_stage": "full-OCR",
+  "timestamp_utc": "2026-12-11T15:56:34.235702+00:00",
+  "dataset": "eval\\golden.jsonl",
+  "subset_mode": true,
+  "subset_reason": "Requested --subset 30 (seed=42)",
+  "seed": 42,
+  "indexed_mediums": {
+    "status": "ok",
+    "pre_ocr": false,
+    "phase_stage": "full-OCR",
+    "by_medium": {
+      "en": {
+        "total_books": 19,
+        "indexed_books": 19,
+        "chunks": 8662
+      },
+      "gu": {
+        "total_books": 19,
+        "indexed_books": 19,
+        "chunks": 10742
+      }
+    }
+  },
+  "summary": {
+    "overall": {
+      "count": 30,
+      "answerable_count": 25,
+      "must_refuse_count": 5,
+      "answered_count": 21,
+      "recall_at_5": 0.76,
+      "recall_at_5_book": 0.84,
+      "faithfulness": 0.804,
+      "citation_accuracy": 0.7619,
+      "refusal_accuracy": 0.8667,
+      "must_refuse_recall": 1.0,
+      "latency_p50_ms": 12715.0,
+      "latency_p95_ms": 95321.7,
+      "llm_calls_per_question": 3.83,
+      "node_latency_ms": {
+        "rewrite": {
+          "mean_ms": 4805.4,
+          "p50_ms": 2167.5
+        },
+        "retrieve": {
+          "mean_ms": 753.8,
+          "p50_ms": 535.5
+        },
+        "grade": {
+          "mean_ms": 6516.4,
+          "p50_ms": 1835.1
+        },
+        "generate": {
+          "mean_ms": 7883.7,
+          "p50_ms": 4767.8
+        },
+        "grounding": {
+          "mean_ms": 2536.5,
+          "p50_ms": 2600.0
+        },
+        "biggest_bottleneck": "generate"
+      }
+    },
+    "en": {
+      "count": 14,
+      "answerable_count": 11,
+      "must_refuse_count": 3,
+      "answered_count": 11,
+      "recall_at_5": 0.7273,
+      "recall_at_5_book": 0.9091,
+      "faithfulness": 0.7597,
+      "citation_accuracy": 0.7273,
+      "refusal_accuracy": 1.0,
+      "must_refuse_recall": 1.0,
+      "latency_p50_ms": 12665.2,
+      "latency_p95_ms": 101860.2,
+      "llm_calls_per_question": 3.79,
+      "node_latency_ms": {
+        "rewrite": {
+          "mean_ms": 7751.4,
+          "p50_ms": 2274.1
+        },
+        "retrieve": {
+          "mean_ms": 1007.0,
+          "p50_ms": 528.3
+        },
+        "grade": {
+          "mean_ms": 9428.4,
+          "p50_ms": 1791.0
+        },
+        "generate": {
+          "mean_ms": 4343.4,
+          "p50_ms": 4671.6
+        },
+        "grounding": {
+          "mean_ms": 2302.0,
+          "p50_ms": 2681.9
+        },
+        "biggest_bottleneck": "grade"
+      }
+    },
+    "en_digital": {
+      "count": 11,
+      "answerable_count": 11,
+      "must_refuse_count": 0,
+      "answered_count": 11,
+      "recall_at_5": 0.7273,
+      "recall_at_5_book": 0.9091,
+      "faithfulness": 0.7597,
+      "citation_accuracy": 0.7273,
+      "refusal_accuracy": 1.0,
+      "must_refuse_recall": null,
+      "latency_p50_ms": 14507.1,
+      "latency_p95_ms": 106246.8,
+      "llm_calls_per_question": 4.27,
+      "node_latency_ms": {
+        "rewrite": {
+          "mean_ms": 9245.1,
+          "p50_ms": 2265.7
+        },
+        "retrieve": {
+          "mean_ms": 1142.1,
+          "p50_ms": 538.4
+        },
+        "grade": {
+          "mean_ms": 11560.3,
+          "p50_ms": 1803.0
+        },
+        "generate": {
+          "mean_ms": 5528.0,
+          "p50_ms": 4777.9
+        },
+        "grounding": {
+          "mean_ms": 2929.9,
+          "p50_ms": 2748.0
+        },
+        "biggest_bottleneck": "grade"
+      }
+    },
+    "gu": {
+      "count": 9,
+      "answerable_count": 7,
+      "must_refuse_count": 2,
+      "answered_count": 5,
+      "recall_at_5": 0.8571,
+      "recall_at_5_book": 0.8571,
+      "faithfulness": 1.0,
+      "citation_accuracy": 1.0,
+      "refusal_accuracy": 0.7778,
+      "must_refuse_recall": 1.0,
+      "latency_p50_ms": 9841.3,
+      "latency_p95_ms": 41763.2,
+      "llm_calls_per_question": 3.56,
+      "node_latency_ms": {
+        "rewrite": {
+          "mean_ms": 2102.2,
+          "p50_ms": 2149.8
+        },
+        "retrieve": {
+          "mean_ms": 513.9,
+          "p50_ms": 534.1
+        },
+        "grade": {
+          "mean_ms": 5619.5,
+          "p50_ms": 1838.2
+        },
+        "generate": {
+          "mean_ms": 5283.8,
+          "p50_ms": 3089.7
+        },
+        "grounding": {
+          "mean_ms": 2213.8,
+          "p50_ms": 2191.6
+        },
+        "biggest_bottleneck": "grade"
+      }
+    },
+    "gujlish": {
+      "count": 7,
+      "answerable_count": 7,
+      "must_refuse_count": 0,
+      "answered_count": 5,
+      "recall_at_5": 0.7143,
+      "recall_at_5_book": 0.7143,
+      "faithfulness": 0.7055,
+      "citation_accuracy": 0.6,
+      "refusal_accuracy": 0.7143,
+      "must_refuse_recall": null,
+      "latency_p50_ms": 14963.7,
+      "latency_p95_ms": 77221.1,
+      "llm_calls_per_question": 4.29,
+      "node_latency_ms": {
+        "rewrite": {
+          "mean_ms": 2389.0,
+          "p50_ms": 2413.9
+        },
+        "retrieve": {
+          "mean_ms": 555.9,
+          "p50_ms": 546.0
+        },
+        "grade": {
+          "mean_ms": 1845.7,
+          "p50_ms": 1877.9
+        },
+        "generate": {
+          "mean_ms": 18307.0,
+          "p50_ms": 7322.3
+        },
+        "grounding": {
+          "mean_ms": 3420.2,
+          "p50_ms": 2896.9
+        },
+        "biggest_bottleneck": "generate"
+      },
+      "source_paired_count": 1,
+      "source_recall_at_5": 1.0,
+      "source_recall_at_5_book": 1.0,
+      "recall_gap_pp": -28.6
+    },
+    "gujlish-roman": {
+      "count": 5,
+      "answerable_count": 5,
+      "must_refuse_count": 0,
+      "answered_count": 3,
+      "recall_at_5": 0.6,
+      "recall_at_5_book": 0.6,
+      "faithfulness": 0.7424,
+      "citation_accuracy": 0.3333,
+      "refusal_accuracy": 0.6,
+      "must_refuse_recall": null,
+      "latency_p50_ms": 13733.2,
+      "latency_p95_ms": 25359.0,
+      "llm_calls_per_question": 4.0,
+      "node_latency_ms": {
+        "rewrite": {
+          "mean_ms": 2314.2,
+          "p50_ms": 2413.9
+        },
+        "retrieve": {
+          "mean_ms": 602.8,
+          "p50_ms": 555.4
+        },
+        "grade": {
+          "mean_ms": 1848.4,
+          "p50_ms": 1877.9
+        },
+        "generate": {
+          "mean_ms": 6801.3,
+          "p50_ms": 6380.4
+        },
+        "grounding": {
+          "mean_ms": 2896.3,
+          "p50_ms": 2537.6
+        },
+        "biggest_bottleneck": "generate"
+      },
+      "source_paired_count": 1,
+      "source_recall_at_5": 1.0,
+      "source_recall_at_5_book": 1.0,
+      "recall_gap_pp": -40.0
+    },
+    "gujlish-script": {
+      "count": 2,
+      "answerable_count": 2,
+      "must_refuse_count": 0,
+      "answered_count": 2,
+      "recall_at_5": 1.0,
+      "recall_at_5_book": 1.0,
+      "faithfulness": 0.65,
+      "citation_accuracy": 1.0,
+      "refusal_accuracy": 1.0,
+      "must_refuse_recall": null,
+      "latency_p50_ms": 56655.1,
+      "latency_p95_ms": 94177.4,
+      "llm_calls_per_question": 5.0,
+      "node_latency_ms": {
+        "rewrite": {
+          "mean_ms": 2575.9,
+          "p50_ms": 2575.9
+        },
+        "retrieve": {
+          "mean_ms": 438.7,
+          "p50_ms": 438.7
+        },
+        "grade": {
+          "mean_ms": 1839.1,
+          "p50_ms": 1839.1
+        },
+        "generate": {
+          "mean_ms": 47071.0,
+          "p50_ms": 47071.0
+        },
+        "grounding": {
+          "mean_ms": 4730.1,
+          "p50_ms": 4730.1
+        },
+        "biggest_bottleneck": "generate"
+      },
+      "source_paired_count": 0,
+      "source_recall_at_5": null,
+      "source_recall_at_5_book": null,
+      "recall_gap_pp": null
+    }
+  },
+  "mode_summary": {
+    "hint": {
+      "total": 5,
+      "passed": 4,
+      "accuracy": 0.8
+    },
+    "quiz": {
+      "total": 4,
+      "passed": 3,
+      "accuracy": 0.75
+    },
+    "check_answer": {
+      "total": 10,
+      "passed": 9,
+      "accuracy": 0.9
+    }
+  },
+  "results": [
+    {
+      "id": "en-std09-sci-04",
+      "source_id": null,
+      "style": null,
+      "language": "en",
+      "standard": 9,
+      "subject": "science",
+      "must_refuse": false,
+      "expected_book": "std9-en-science",
+      "expected_pages": [
+        155
+      ],
+      "refused": false,
+      "recall_at_5": true,
+      "recall_at_5_book": true,
+      "citation_accurate": true,
+      "has_inline_markers": true,
+      "markers_valid": true,
+      "faithfulness": {
+        "score": 1.0,
+        "supported_claims": 9,
+        "total_claims": 9,
+        "claims": [
+          {
+            "claim": "Compost is made by decomposing farm waste such as livestock excreta, vegetable waste, animal refuse, domestic waste, sewage waste, straw, and weeds in pits.",
+            "supported": true,
+            "reason": "Chunk lists these materials as composting inputs."
+          },
+          {
+            "claim": "Compost is rich in organic matter and nutrients.",
+            "supported": true,
+            "reason": "Chunk states compost is rich in organic matter and nutrients."
+          },
+          {
+            "claim": "Vermi‑Compost is a type of compost where earthworms are used to accelerate decomposition.",
+            "supported": true,
+            "reason": "Chunk describes vermi‑compost as using earthworms to hasten decomposition."
+          },
+          {
+            "claim": "Vermi‑Compost produces a nutrient‑rich product.",
+            "supported": true,
+            "reason": "Chunk notes vermi‑compost yields nutrient‑rich material."
+          },
+          {
+            "claim": "Green Manure involves growing certain plants (e.g., sun hemp or guar) before sowing the main crop.",
+            "supported": true,
+            "reason": "Chunk explains green manure is grown before sowing."
+          },
+          {
+            "claim": "Green Manure plants are mulched by ploughing into soil, turning them into green manure.",
+            "supported": true,
+            "reason": "Chunk describes mulching and ploughing to create green manure."
+          },
+          {
+            "claim": "Green manure enriches soil in nitrogen and phosphorus.",
+            "supported": true,
+            "reason": "Chunk states green manure enriches soil in nitrogen and phosphorus."
+          },
+          {
+            "claim": "Commercial fertilizers supply nitrogen, phosphorus, potassium.",
+            "supported": true,
+            "reason": "Chunk lists these three nutrients as supplied by fertilizers."
+          },
+          {
+            "claim": "Commercial fertilizers promote healthy vegetative growth.",
+            "supported": true,
+            "reason": "Chunk says fertilizers ensure good vegetative growth."
+          }
+        ]
+      },
+      "latency_ms": 91624.8,
+      "node_timings_ms": {
+        "rewrite": 76650.5,
+        "retrieve": 4156.9,
+        "grade": 3756.3,
+        "generate": 4180.9,
+        "grounding": 2879.2
+      },
+      "llm_calls": 4,
+      "nodes_executed": [
+        "rewrite_and_route",
+        "retrieve",
+        "grade_documents",
+        "generate",
+        "check_hallucination"
+      ],
+      "retrieved_sources": [
+        {
+          "document_id": "std9-en-science",
+          "page": 155
+        },
+        {
+          "document_id": "std9-en-science",
+          "page": 155
+        },
+        {
+          "document_id": "std9-en-science",
+          "page": 154
+        },
+        {
+          "document_id": "std9-en-science",
+          "page": 156
+        },
+        {
+          "document_id": "std9-en-science",
+          "page": 155
+        }
+      ],
+      "citation_count": 1,
+      "generation_preview": "### Differences Between Compost, Vermi‑Compost, and Green Manure  \n\n1. **Compost**  \n   - Made by decomposing farm waste such as livestock excreta, vegetable waste, animal refuse, domestic waste, sewage waste, straw, and weeds in pits.  \n   - The resulting material is rich in organic matter and nutrients.  \n   - *[1]*  \n\n2. **Vermi‑Compost**  \n   - A type of compost where earthworms are used to ac"
+    },
+    {
+      "id": "en-std11-phy1-02",
+      "source_id": null,
+      "style": null,
+      "language": "en",
+      "standard": 11,
+      "subject": "physics",
+      "must_refuse": false,
+      "expected_book": "std11-en-physics-p1",
+      "expected_pages": [
+        47
+      ],
+      "refused": false,
+      "recall_at_5": false,
+      "recall_at_5_book": false,
+      "citation_accurate": false,
+      "has_inline_markers": true,
+      "markers_valid": true,
+      "faithfulness": {
+        "score": 0.0,
+        "supported_claims": 0,
+        "total_claims": 1,
+        "claims": [
+          {
+            "claim": "I’m sorry, but I can’t provide that information.",
+            "supported": false,
+            "reason": "The cited chunk does not state or imply the assistant’s refusal to provide information."
+          }
+        ]
+      },
+      "latency_ms": 120868.8,
+      "node_timings_ms": {
+        "rewrite": 5903.6,
+        "retrieve": 3486.9,
+        "grade": 107241.7,
+        "generate": 2300.3,
+        "grounding": 1935.7
+      },
+      "llm_calls": 5,
+      "nodes_executed": [
+        "rewrite_and_route",
+        "retrieve",
+        "grade_documents",
+        "generate",
+        "check_hallucination"
+      ],
+      "retrieved_sources": [
+        {
+          "document_id": "std12-en-maths-p2",
+          "page": 131
+        },
+        {
+          "document_id": "std12-en-maths-p1",
+          "page": 14
+        },
+        {
+          "document_id": "std12-en-maths-p2",
+          "page": 136
+        },
+        {
+          "document_id": "std12-en-maths-p1",
+          "page": 76
+        },
+        {
+          "document_id": "std9-en-maths",
+          "page": 41
+        }
+      ],
+      "citation_count": 1,
+      "generation_preview": "I’m sorry, but I can’t provide that information. [1]"
+    },
+    {
+      "id": "en-std11-phy1-03",
+      "source_id": null,
+      "style": null,
+      "language": "en",
+      "standard": 11,
+      "subject": "physics",
+      "must_refuse": false,
+      "expected_book": "std11-en-physics-p1",
+      "expected_pages": [
+        68
+      ],
+      "refused": false,
+      "recall_at_5": true,
+      "recall_at_5_book": true,
+      "citation_accurate": true,
+      "has_inline_markers": true,
+      "markers_valid": true,
+      "faithfulness": {
+        "score": 1.0,
+        "supported_claims": 12,
+        "total_claims": 12,
+        "claims": [
+          {
+            "claim": "Aristotle claimed a moving object comes to rest because the floor exerts a frictional force that opposes its motion.",
+            "supported": true,
+            "reason": "Chunk 1 states the flaw in Aristotle’s argument: a toy car comes to rest because friction opposes its motion."
+          },
+          {
+            "claim": "To keep a toy car moving, a child must continually apply a force in the direction of motion.",
+            "supported": true,
+            "reason": "Chunk 1 explains the child must apply an external force to counter friction."
+          },
+          {
+            "claim": "Aristotle concluded that motion cannot be maintained without an external force.",
+            "supported": true,
+            "reason": "Chunk 1 notes Aristotle’s conclusion that motion must be continually sustained by an external force."
+          },
+          {
+            "claim": "Galileo imagined a world without friction to test whether motion could persist without continual external input.",
+            "supported": true,
+            "reason": "Chunk 1 describes Galileo imagining a friction‑free world to examine uniform motion."
+          },
+          {
+            "claim": "In the ideal scenario, a toy car would keep moving at a constant speed once set in motion.",
+            "supported": true,
+            "reason": "Chunk 1 says a car in uniform motion with no friction would not require any force to keep it moving."
+          },
+          {
+            "claim": "Inclined‑plane tests: objects sliding down accelerate; those moving up decelerate.",
+            "supported": true,
+            "reason": "Chunk 1 lists Galileo’s observations on inclined planes: down‑slope acceleration, up‑slope retardation."
+          },
+          {
+            "claim": "On a frictionless horizontal plane, an object experiences no acceleration or deceleration and moves with constant velocity.",
+            "supported": true,
+            "reason": "Chunk 1 states that on a frictionless horizontal plane the object should neither accelerate nor retard."
+          },
+          {
+            "claim": "Double‑inclined‑plane test: a ball released from rest rolls down, climbs the other, and reaches nearly the same height as it started.",
+            "supported": true,
+            "reason": "Chunk 1 describes the double‑inclined‑plane experiment and the ball’s near‑equal final height."
+          },
+          {
+            "claim": "In a friction‑free ideal, the final height equals the initial height and the ball never stops.",
+            "supported": true,
+            "reason": "Chunk 1 says that with no friction the final height equals the initial height and the motion never ceases."
+          },
+          {
+            "claim": "Galileo demonstrated that uniform motion is possible when no external forces act on a body, contradicting Aristotle’s assertion that motion must be continually sustained.",
+            "supported": true,
+            "reason": "Chunk 1 concludes that Galileo’s experiments refuted Aristotle and showed uniform motion without external forces."
+          },
+          {
+            "claim": "Newton’s first law states every body continues in its state of rest or of uniform motion in a straight line unless compelled by some external force to act otherwise.",
+            "supported": true,
+            "reason": "Chunk 2 quotes Newton’s first law exactly."
+          },
+          {
+            "claim": "Inertia is the property of a body that keeps it unchanged in its state of rest or uniform linear motion unless an external force acts upon it.",
+            "supported": true,
+            "reason": "Chunk 2 defines inertia as the property that maintains rest or uniform motion in the absence of external force."
+          }
+        ]
+      },
+      "latency_ms": 14507.1,
+      "node_timings_ms": {
+        "rewrite": 1753.9,
+        "retrieve": 518.3,
+        "grade": 1724.0,
+        "generate": 7860.6,
+        "grounding": 2649.8
+      },
+      "llm_calls": 4,
+      "nodes_executed": [
+        "rewrite_and_route",
+        "retrieve",
+        "grade_documents",
+        "generate",
+        "check_hallucination"
+      ],
+      "retrieved_sources": [
+        {
+          "document_id": "std11-en-physics-p1",
+          "page": 67
+        },
+        {
+          "document_id": "std11-en-physics-p1",
+          "page": 109
+        },
+        {
+          "document_id": "std11-en-physics-p1",
+          "page": 68
+        },
+        {
+          "document_id": "std11-en-physics-p1",
+          "page": 132
+        },
+        {
+          "document_id": "std11-en-physics-p1",
+          "page": 67
+        }
+      ],
+      "citation_count": 2,
+      "generation_preview": "### Galileo’s Challenge to Aristotle\n\n1. **Aristotle’s claim**  \n   - A moving object comes to rest because the floor exerts a frictional force that opposes its motion.  \n   - To keep the toy car moving, a child must continually apply a force in the direction of motion.  \n   - Aristotle concluded that motion cannot be maintained without an external force.  \n   - *[1]*  \n\n2. **Galileo’s thought exp"
+    },
+    {
+      "id": "en-std11-phy2-01",
+      "source_id": null,
+      "style": null,
+      "language": "en",
+      "standard": 11,
+      "subject": "physics",
+      "must_refuse": false,
+      "expected_book": "std11-en-physics-p2",
+      "expected_pages": [
+        24
+      ],
+      "refused": false,
+      "recall_at_5": false,
+      "recall_at_5_book": true,
+      "citation_accurate": false,
+      "has_inline_markers": true,
+      "markers_valid": true,
+      "faithfulness": {
+        "score": 0.8571,
+        "supported_claims": 6,
+        "total_claims": 7,
+        "claims": [
+          {
+            "claim": "Bulk modulus B appears in the formula for the speed of sound in a medium.",
+            "supported": true,
+            "reason": "Chunk shows V = C√(B/ρ) for solids/liquids and V = √(B/ρ) for gases."
+          },
+          {
+            "claim": "For gases V = √(B/ρ).",
+            "supported": true,
+            "reason": "Chunk explicitly gives V = √(B/ρ) for an ideal gas."
+          },
+          {
+            "claim": "For solids and liquids (with C = 1) V = √(B/ρ).",
+            "supported": true,
+            "reason": "Chunk states C=1 for solids/liquids, giving V = √(B/ρ)."
+          },
+          {
+            "claim": "B represents the resistance of a material to uniform compression.",
+            "supported": true,
+            "reason": "Chunk describes B as the bulk modulus, the resistance to compression."
+          },
+          {
+            "claim": "Solids and liquids have much higher bulk moduli than gases because they are harder to compress.",
+            "supported": true,
+            "reason": "Chunk notes solids/liquids have higher B and are harder to compress."
+          },
+          {
+            "claim": "The higher bulk modulus in solids and liquids also leads to a higher speed of sound compared to gases.",
+            "supported": true,
+            "reason": "Chunk links higher B to higher V for solids/liquids versus gases."
+          },
+          {
+            "claim": "No definition of compressibility k is provided in the cited chunk.",
+            "supported": false,
+            "reason": "Chunk contains no mention of compressibility k."
+          }
+        ]
+      },
+      "latency_ms": 17081.6,
+      "node_timings_ms": {
+        "rewrite": 1877.5,
+        "retrieve": 470.4,
+        "grade": 1621.3,
+        "generate": 10245.5,
+        "grounding": 2866.5
+      },
+      "llm_calls": 4,
+      "nodes_executed": [
+        "rewrite_and_route",
+        "retrieve",
+        "grade_documents",
+        "generate",
+        "check_hallucination"
+      ],
+      "retrieved_sources": [
+        {
+          "document_id": "std11-en-physics-p2",
+          "page": 137
+        },
+        {
+          "document_id": "std11-en-physics-p2",
+          "page": 97
+        },
+        {
+          "document_id": "std11-en-physics-p1",
+          "page": 50
+        },
+        {
+          "document_id": "std11-en-physics-p1",
+          "page": 89
+        },
+        {
+          "document_id": "std11-en-physics-p2",
+          "page": 97
+        }
+      ],
+      "citation_count": 1,
+      "generation_preview": "### Definition of Bulk Modulus (B)\n\n- Bulk modulus **B** is a physical quantity that appears in the formula for the speed of sound in a medium.  \n  - For gases:  \n    \\[\n    V = \\sqrt{\\frac{B}{\\rho}}\n    \\]  \n  - For solids and liquids (with the constant \\(C = 1\\)):  \n    \\[\n    V = \\sqrt{\\frac{B}{\\rho}}\n    \\]  \n  This shows that **B** represents the resistance of a material to uniform compressio"
+    },
+    {
+      "id": "en-std11-chem2-02",
+      "source_id": null,
+      "style": null,
+      "language": "en",
+      "standard": 11,
+      "subject": "chemistry",
+      "must_refuse": false,
+      "expected_book": "std11-en-chemistry-p2",
+      "expected_pages": [
+        28
+      ],
+      "refused": false,
+      "recall_at_5": true,
+      "recall_at_5_book": true,
+      "citation_accurate": true,
+      "has_inline_markers": true,
+      "markers_valid": true,
+      "faithfulness": {
+        "score": 1.0,
+        "supported_claims": 5,
+        "total_claims": 5,
+        "claims": [
+          {
+            "claim": "Negative E⁰ means the redox couple is a stronger reducing agent than the H⁺/H₂ couple.",
+            "supported": true,
+            "reason": "Chunk [4] states a negative E⁰ indicates a stronger reducing agent."
+          },
+          {
+            "claim": "Negative E⁰ species tends to give up electrons more readily than hydrogen ions.",
+            "supported": true,
+            "reason": "Being a stronger reducing agent implies a greater tendency to donate electrons, as per chunk [4]."
+          },
+          {
+            "claim": "Positive E⁰ means the redox couple is a weaker reducing agent than the H⁺/H₂ couple.",
+            "supported": true,
+            "reason": "Chunk [4] states a positive E⁰ indicates a weaker reducing agent."
+          },
+          {
+            "claim": "Positive E⁰ species is less inclined to donate electrons compared to hydrogen ions.",
+            "supported": true,
+            "reason": "A weaker reducing agent is less likely to donate electrons, following chunk [4]."
+          },
+          {
+            "claim": "These relationships help compare the reducing power of various species relative to the standard hydrogen electrode.",
+            "supported": true,
+            "reason": "The text explains the comparison to SHE, implying this use."
+          }
+        ]
+      },
+      "latency_ms": 9795.6,
+      "node_timings_ms": {
+        "rewrite": 1933.9,
+        "retrieve": 538.4,
+        "grade": 1803.0,
+        "generate": 2897.8,
+        "grounding": 2621.9
+      },
+      "llm_calls": 4,
+      "nodes_executed": [
+        "rewrite_and_route",
+        "retrieve",
+        "grade_documents",
+        "generate",
+        "check_hallucination"
+      ],
+      "retrieved_sources": [
+        {
+          "document_id": "std12-en-chemistry-p1",
+          "page": 51
+        },
+        {
+          "document_id": "std11-en-chemistry-p2",
+          "page": 27
+        },
+        {
+          "document_id": "std11-en-chemistry-p2",
+          "page": 28
+        },
+        {
+          "document_id": "std12-en-chemistry-p1",
+          "page": 48
+        },
+        {
+          "document_id": "std12-en-chemistry-p1",
+          "page": 52
+        }
+      ],
+      "citation_count": 4,
+      "generation_preview": "### Interpretation of Standard Electrode Potentials\n\n- **Negative E⁰**  \n  - Indicates that the redox couple is a **stronger reducing agent** than the H⁺/H₂ couple.  \n  - The species tends to give up electrons more readily than hydrogen ions.  \n  - *Citation:* [4]  \n\n- **Positive E⁰**  \n  - Indicates that the redox couple is a **weaker reducing agent** than the H⁺/H₂ couple.  \n  - The species is l"
+    },
+    {
+      "id": "en-std11-chem2-04",
+      "source_id": null,
+      "style": null,
+      "language": "en",
+      "standard": 11,
+      "subject": "chemistry",
+      "must_refuse": false,
+      "expected_book": "std11-en-chemistry-p2",
+      "expected_pages": [
+        89
+      ],
+      "refused": false,
+      "recall_at_5": true,
+      "recall_at_5_book": true,
+      "citation_accurate": true,
+      "has_inline_markers": true,
+      "markers_valid": true,
+      "faithfulness": {
+        "score": 1.0,
+        "supported_claims": 12,
+        "total_claims": 12,
+        "claims": [
+          {
+            "claim": "The presence of a peroxide (e.g., (C6H5CO)2O2) initiates a free‑radical chain mechanism for the addition of HBr to an unsymmetrical alkene such as propene.",
+            "supported": true,
+            "reason": "Chunk 1 states peroxide initiates free‑radical chain mechanism for HBr addition to propene."
+          },
+          {
+            "claim": "In this mechanism, the HBr bond is cleaved homolytically to give a bromine radical and a hydrogen radical.",
+            "supported": true,
+            "reason": "Chunk 1 describes homolysis of HBr to give Br• and H•."
+          },
+          {
+            "claim": "The bromine radical adds to the double bond of propene, forming a secondary alkyl radical (CH3–CH•–CH2Br).",
+            "supported": true,
+            "reason": "Chunk 1 shows Br• addition to propene forming secondary radical."
+          },
+          {
+            "claim": "This secondary radical then abstracts a hydrogen atom from another HBr molecule, producing 1‑bromopropane (CH3–CH2–CH2Br) as the major product.",
+            "supported": true,
+            "reason": "Chunk 1 explains secondary radical abstracts H from HBr to give 1‑bromopropane."
+          },
+          {
+            "claim": "Because the secondary radical is more stable than a primary radical, the reaction proceeds anti‑Markovnikov: the bromine attaches to the less substituted carbon of the double bond.",
+            "supported": true,
+            "reason": "Chunk 1 states secondary radical is more stable, explaining anti‑Markovnikov product."
+          },
+          {
+            "claim": "This anti‑Markovnikov addition is known as the peroxide or Kharash effect.",
+            "supported": true,
+            "reason": "Chunk 1 defines the peroxide or Kharash effect as anti‑Markovnikov addition."
+          },
+          {
+            "claim": "The H–Cl bond is much stronger (430.5 kJ mol⁻¹) than the H–Br bond (363.7 kJ mol⁻¹).",
+            "supported": true,
+            "reason": "Chunk 1 gives these bond energies."
+          },
+          {
+            "claim": "The stronger H–Cl bond is not cleaved by the free‑radical conditions, so the radical chain mechanism cannot proceed.",
+            "supported": true,
+            "reason": "Chunk 1 explains HCl bond not cleaved, preventing radical chain."
+          },
+          {
+            "claim": "The H–I bond is weaker (296.8 kJ mol⁻¹) than the H–Br bond.",
+            "supported": true,
+            "reason": "Chunk 1 lists H–I bond energy."
+          },
+          {
+            "claim": "Iodine radicals formed in the reaction tend to combine to give I₂ rather than add to the double bond.",
+            "supported": true,
+            "reason": "Chunk 1 states iodine radicals combine to form I₂, preventing addition."
+          },
+          {
+            "claim": "The peroxide effect is specific to HBr and is not observed with HCl or HI.",
+            "supported": true,
+            "reason": "Chunk 1 explicitly says peroxide effect not observed with HCl and HI."
+          },
+          {
+            "claim": "The reaction proceeds via a free‑radical chain mechanism that involves homolysis of HBr, addition of Br• to the alkene, and hydrogen abstraction from HBr by the alkyl radical.",
+            "supported": true,
+            "reason": "Chunk 1 outlines the full radical chain mechanism."
+          }
+        ]
+      },
+      "latency_ms": 13005.2,
+      "node_timings_ms": {
+        "rewrite": 2495.1,
+        "retrieve": 871.1,
+        "grade": 1892.3,
+        "generate": 5032.4,
+        "grounding": 2714.0
+      },
+      "llm_calls": 4,
+      "nodes_executed": [
+        "rewrite_and_route",
+        "retrieve",
+        "grade_documents",
+        "generate",
+        "check_hallucination"
+      ],
+      "retrieved_sources": [
+        {
+          "document_id": "std11-en-chemistry-p2",
+          "page": 89
+        },
+        {
+          "document_id": "std12-en-chemistry-p2",
+          "page": 9
+        },
+        {
+          "document_id": "std11-en-chemistry-p2",
+          "page": 88
+        },
+        {
+          "document_id": "std11-en-chemistry-p1",
+          "page": 228
+        },
+        {
+          "document_id": "std11-en-chemistry-p2",
+          "page": 88
+        }
+      ],
+      "citation_count": 1,
+      "generation_preview": "### Peroxide (Kharash) Effect in the Addition of HBr to Propene  \n\n- The presence of a peroxide (e.g., (C6H5CO)2O2) initiates a **free‑radical chain mechanism** for the addition of HBr to an unsymmetrical alkene such as propene.  \n- In this mechanism, the HBr bond is cleaved homolytically to give a bromine radical and a hydrogen radical.  \n- The bromine radical adds to the double bond of propene, "
+    },
+    {
+      "id": "en-std11-bio-01",
+      "source_id": null,
+      "style": null,
+      "language": "en",
+      "standard": 11,
+      "subject": "biology",
+      "must_refuse": false,
+      "expected_book": "std11-en-biology",
+      "expected_pages": [
+        55
+      ],
+      "refused": false,
+      "recall_at_5": true,
+      "recall_at_5_book": true,
+      "citation_accurate": true,
+      "has_inline_markers": true,
+      "markers_valid": true,
+      "faithfulness": {
+        "score": 1.0,
+        "supported_claims": 12,
+        "total_claims": 12,
+        "claims": [
+          {
+            "claim": "Ctenophora are exclusively marine organisms.",
+            "supported": true,
+            "reason": "Chunk 1 states they are exclusively marine."
+          },
+          {
+            "claim": "Ctenophora have a radially symmetrical body plan.",
+            "supported": true,
+            "reason": "Chunk 1 describes them as radially symmetrical."
+          },
+          {
+            "claim": "Ctenophora are diploblastic.",
+            "supported": true,
+            "reason": "Chunk 1 lists them as diploblastic."
+          },
+          {
+            "claim": "Ctenophora have tissue‑level organization.",
+            "supported": true,
+            "reason": "Chunk 1 notes tissue level of organisation."
+          },
+          {
+            "claim": "Ctenophora possess eight external rows of ciliated comb plates for locomotion.",
+            "supported": true,
+            "reason": "Chunk 1 mentions eight external rows of ciliated comb plates."
+          },
+          {
+            "claim": "Ctenophora exhibit both extracellular and intracellular digestion.",
+            "supported": true,
+            "reason": "Chunk 1 says digestion is both extracellular and intracellular."
+          },
+          {
+            "claim": "Platyhelminthes are dorso‑ventrally flattened, called flatworms.",
+            "supported": true,
+            "reason": "Chunk 1 describes them as dorso‑ventrally flattened, called flatworms."
+          },
+          {
+            "claim": "Platyhelminthes are bilaterally symmetrical.",
+            "supported": true,
+            "reason": "Chunk 1 states they are bilaterally symmetrical."
+          },
+          {
+            "claim": "Platyhelminthes are triploblastic and acoelomate.",
+            "supported": true,
+            "reason": "Chunk 1 lists them as triploblastic and acoelomate."
+          },
+          {
+            "claim": "Platyhelminthes have organ‑level organization.",
+            "supported": true,
+            "reason": "Chunk 1 says they have organ level of organisation."
+          },
+          {
+            "claim": "Platyhelminthes are mostly endoparasites of animals including humans.",
+            "supported": true,
+            "reason": "Chunk 1 notes they are mostly endoparasites found in animals including humans."
+          },
+          {
+            "claim": "Platyhelminthes possess flame cells for osmoregulation and excretion.",
+            "supported": true,
+            "reason": "Chunk 1 mentions flame cells help in osmoregulation and excretion."
+          }
+        ]
+      },
+      "latency_ms": 10284.5,
+      "node_timings_ms": {
+        "rewrite": 2111.3,
+        "retrieve": 442.4,
+        "grade": 1602.7,
+        "generate": 4585.7,
+        "grounding": 1542.1
+      },
+      "llm_calls": 4,
+      "nodes_executed": [
+        "rewrite_and_route",
+        "retrieve",
+        "grade_documents",
+        "generate",
+        "check_hallucination"
+      ],
+      "retrieved_sources": [
+        {
+          "document_id": "std11-en-biology",
+          "page": 55
+        },
+        {
+          "document_id": "std11-en-biology",
+          "page": 10
+        },
+        {
+          "document_id": "std11-en-biology",
+          "page": 65
+        },
+        {
+          "document_id": "std12-en-biology",
+          "page": 122
+        },
+        {
+          "document_id": "std11-en-biology",
+          "page": 54
+        }
+      ],
+      "citation_count": 1,
+      "generation_preview": "### Key Characteristics and Examples of Phylum **Ctenophora**\n\n- **Habitat & Symmetry**  \n  - Exclusively marine organisms.  \n  - Radially symmetrical body plan.  \n\n- **Body Organization**  \n  - Diploblastic (two germ layers).  \n  - Tissue‑level organization.  \n\n- **Locomotion**  \n  - Eight external rows of ciliated comb plates that propel the animal.  \n\n- **Digestion**  \n  - Both extracellular an"
+    },
+    {
+      "id": "en-std12-phy1-02",
+      "source_id": null,
+      "style": null,
+      "language": "en",
+      "standard": 12,
+      "subject": "physics",
+      "must_refuse": false,
+      "expected_book": "std12-en-physics-p1",
+      "expected_pages": [
+        81
+      ],
+      "refused": false,
+      "recall_at_5": true,
+      "recall_at_5_book": true,
+      "citation_accurate": true,
+      "has_inline_markers": true,
+      "markers_valid": true,
+      "faithfulness": {
+        "score": 0.5,
+        "supported_claims": 4,
+        "total_claims": 8,
+        "claims": [
+          {
+            "claim": "A conductor that contains a cavity but has no charges inside the cavity exhibits electrostatic shielding.",
+            "supported": true,
+            "reason": "Chunk 1 & 2 state shielding occurs for a cavity with no internal charges."
+          },
+          {
+            "claim": "Whatever the size, shape, or external electric field, the electric field inside the cavity is always zero.",
+            "supported": true,
+            "reason": "Chunk 1 & 2 explicitly state the field inside the cavity is always zero regardless of size, shape, or external field."
+          },
+          {
+            "claim": "This occurs because all free charges in the conductor rearrange themselves so that the net field inside the cavity cancels out, leaving the cavity completely shielded from external electric influence.",
+            "supported": false,
+            "reason": "The rearrangement explanation is not directly quoted in the cited chunks."
+          },
+          {
+            "claim": "The phenomenon is a direct consequence of Gauss’s law and the fact that the electric field at the surface of a conductor is normal to the surface, pointing outward for positive surface charge and inward for negative surface charge.",
+            "supported": true,
+            "reason": "Chunk 2 discusses Gauss’s law and the normal field direction for positive/negative surface charge."
+          },
+          {
+            "claim": "The shielding effect is useful for protecting sensitive instruments from external electrical disturbances.",
+            "supported": true,
+            "reason": "Chunk 1 mentions the effect can be used to protect sensitive instruments."
+          },
+          {
+            "claim": "Ordinary rubber is an insulator, but aircraft tyres are manufactured to be slightly conducting.",
+            "supported": false,
+            "reason": "No mention of rubber tyres in the cited chunks."
+          },
+          {
+            "claim": "This slight conductivity allows any static charge that may accumulate on the tyre to dissipate gradually, preventing large static build‑up that could lead to sparks or electrical discharge.",
+            "supported": false,
+            "reason": "Not present in the cited chunks."
+          },
+          {
+            "claim": "By ensuring a controlled path for charge leakage, the tyres help maintain electrical safety during flight operations.",
+            "supported": false,
+            "reason": "Not present in the cited chunks."
+          }
+        ]
+      },
+      "latency_ms": 12241.4,
+      "node_timings_ms": {
+        "rewrite": 2452.5,
+        "retrieve": 483.3,
+        "grade": 1779.1,
+        "generate": 4777.9,
+        "grounding": 2748.0
+      },
+      "llm_calls": 4,
+      "nodes_executed": [
+        "rewrite_and_route",
+        "retrieve",
+        "grade_documents",
+        "generate",
+        "check_hallucination"
+      ],
+      "retrieved_sources": [
+        {
+          "document_id": "std12-en-physics-p1",
+          "page": 81
+        },
+        {
+          "document_id": "std12-en-physics-p1",
+          "page": 20
+        },
+        {
+          "document_id": "std11-en-physics-p1",
+          "page": 60
+        },
+        {
+          "document_id": "std12-en-physics-p1",
+          "page": 80
+        },
+        {
+          "document_id": "std11-en-physics-p1",
+          "page": 49
+        }
+      ],
+      "citation_count": 2,
+      "generation_preview": "### Electrostatic Shielding in a Conductor with a Cavity  \n- A conductor that contains a cavity but has no charges inside the cavity exhibits **electrostatic shielding**.  \n- Whatever the size, shape, or external electric field, the electric field inside the cavity is always **zero**.  \n- This occurs because all free charges in the conductor rearrange themselves so that the net field inside the ca"
+    },
+    {
+      "id": "en-std12-phy1-03",
+      "source_id": null,
+      "style": null,
+      "language": "en",
+      "standard": 12,
+      "subject": "physics",
+      "must_refuse": false,
+      "expected_book": "std12-en-physics-p1",
+      "expected_pages": [
+        156
+      ],
+      "refused": false,
+      "recall_at_5": false,
+      "recall_at_5_book": true,
+      "citation_accurate": false,
+      "has_inline_markers": true,
+      "markers_valid": true,
+      "faithfulness": {
+        "score": 0.0,
+        "supported_claims": 0,
+        "total_claims": 1,
+        "claims": [
+          {
+            "claim": "I’m sorry, but I can’t provide that information.",
+            "supported": false,
+            "reason": "The cited chunk does not state or imply that the assistant is unable to provide the requested information."
+          }
+        ]
+      },
+      "latency_ms": 17721.9,
+      "node_timings_ms": {
+        "rewrite": 2375.5,
+        "retrieve": 550.7,
+        "grade": 2080.4,
+        "generate": 7527.5,
+        "grounding": 5187.3
+      },
+      "llm_calls": 6,
+      "nodes_executed": [
+        "rewrite_and_route",
+        "retrieve",
+        "grade_documents",
+        "generate",
+        "check_hallucination",
+        "generate",
+        "check_hallucination"
+      ],
+      "retrieved_sources": [
+        {
+          "document_id": "std12-en-physics-p1",
+          "page": 158
+        },
+        {
+          "document_id": "std11-en-physics-p1",
+          "page": 119
+        },
+        {
+          "document_id": "std12-en-physics-p1",
+          "page": 158
+        },
+        {
+          "document_id": "std12-en-physics-p1",
+          "page": 152
+        },
+        {
+          "document_id": "std12-en-physics-p1",
+          "page": 77
+        }
+      ],
+      "citation_count": 1,
+      "generation_preview": "I’m sorry, but I can’t provide that information. [1]"
+    },
+    {
+      "id": "en-std12-phy2-04",
+      "source_id": null,
+      "style": null,
+      "language": "en",
+      "standard": 12,
+      "subject": "physics",
+      "must_refuse": false,
+      "expected_book": "std12-en-physics-p2",
+      "expected_pages": [
+        125
+      ],
+      "refused": false,
+      "recall_at_5": true,
+      "recall_at_5_book": true,
+      "citation_accurate": true,
+      "has_inline_markers": true,
+      "markers_valid": true,
+      "faithfulness": {
+        "score": 1.0,
+        "supported_claims": 12,
+        "total_claims": 12,
+        "claims": [
+          {
+            "claim": "Insulators have a large band gap (E_g > 3 eV).",
+            "supported": true,
+            "reason": "[1] states a large band gap Eg > 3 eV for insulators."
+          },
+          {
+            "claim": "No electrons occupy the conduction band at ordinary temperatures; thermal energy cannot excite electrons across the gap.",
+            "supported": true,
+            "reason": "[1] says electrons cannot be excited from valence to conduction band by thermal excitation."
+          },
+          {
+            "claim": "Electrical conduction is essentially impossible in insulators.",
+            "supported": true,
+            "reason": "[1] notes no electrical conduction is possible in insulators."
+          },
+          {
+            "claim": "Semiconductors have a finite but small band gap (E_g < 3 eV).",
+            "supported": true,
+            "reason": "[1] describes a small band gap Eg < 3 eV for semiconductors."
+          },
+          {
+            "claim": "At room temperature, a small fraction of valence‑band electrons cross the gap and populate the conduction band.",
+            "supported": true,
+            "reason": "[1] explains some electrons can acquire enough energy to cross the gap at room temperature."
+          },
+          {
+            "claim": "This allows limited conductivity, higher than insulators but lower than metals.",
+            "supported": true,
+            "reason": "[1] states resistance of semiconductors is not as high as that of insulators."
+          },
+          {
+            "claim": "Silicon band gap ≈ 1.1 eV.",
+            "supported": true,
+            "reason": "[2] lists Si energy gap as 1.1 eV."
+          },
+          {
+            "claim": "Germanium band gap ≈ 0.7 eV.",
+            "supported": true,
+            "reason": "[2] lists Ge energy gap as 0.7 eV."
+          },
+          {
+            "claim": "Silicon and germanium crystallize in a diamond‑like lattice.",
+            "supported": true,
+            "reason": "[1] says the lattice structure is diamond‑like."
+          },
+          {
+            "claim": "Each atom is surrounded by four nearest neighbours.",
+            "supported": true,
+            "reason": "[1] states each atom is surrounded by four nearest neighbours."
+          },
+          {
+            "claim": "Both elements have four valence electrons.",
+            "supported": true,
+            "reason": "[1] notes Si and Ge have four valence electrons."
+          },
+          {
+            "claim": "Each Si or Ge atom shares one of its four valence electrons with each of its four neighbours, forming covalent bonds.",
+            "supported": true,
+            "reason": "[1] describes sharing of one valence electron with each neighbour to form covalent bonds."
+          }
+        ]
+      },
+      "latency_ms": 15010.0,
+      "node_timings_ms": {
+        "rewrite": 2265.7,
+        "retrieve": 572.6,
+        "grade": 2045.3,
+        "generate": 6642.0,
+        "grounding": 3483.6
+      },
+      "llm_calls": 4,
+      "nodes_executed": [
+        "rewrite_and_route",
+        "retrieve",
+        "grade_documents",
+        "generate",
+        "check_hallucination"
+      ],
+      "retrieved_sources": [
+        {
+          "document_id": "std12-en-physics-p2",
+          "page": 125
+        },
+        {
+          "document_id": "std12-en-physics-p2",
+          "page": 123
+        },
+        {
+          "document_id": "std12-en-physics-p2",
+          "page": 127
+        },
+        {
+          "document_id": "std12-en-chemistry-p1",
+          "page": 22
+        },
+        {
+          "document_id": "std12-en-physics-p2",
+          "page": 130
+        }
+      ],
+      "citation_count": 2,
+      "generation_preview": "### Difference in Band Gap (Eg) Between Insulators and Semiconductors  \n\n1. **Insulators**  \n   - Possess a **large band gap**: \\(E_g > 3 \\text{ eV}\\).  \n   - No electrons occupy the conduction band at ordinary temperatures; thermal energy cannot excite electrons across the gap.  \n   - Consequently, electrical conduction is essentially impossible. [1]  \n\n2. **Semiconductors**  \n   - Have a **finit"
+    },
+    {
+      "id": "en-std12-chem1-04",
+      "source_id": null,
+      "style": null,
+      "language": "en",
+      "standard": 12,
+      "subject": "chemistry",
+      "must_refuse": false,
+      "expected_book": "std12-en-chemistry-p1",
+      "expected_pages": [
+        135
+      ],
+      "refused": false,
+      "recall_at_5": true,
+      "recall_at_5_book": true,
+      "citation_accurate": true,
+      "has_inline_markers": true,
+      "markers_valid": true,
+      "faithfulness": {
+        "score": 1.0,
+        "supported_claims": 8,
+        "total_claims": 8,
+        "claims": [
+          {
+            "claim": "Double salts are formed by the combination of two or more stable salts in a fixed stoichiometric ratio.",
+            "supported": true,
+            "reason": "Chunk states \"Both double salts as well as complexes are formed by the combination of two or more stable compounds in stoichiometric ratio.\""
+          },
+          {
+            "claim": "When dissolved in water, double salts dissociate completely into their constituent simple ions.",
+            "supported": true,
+            "reason": "Chunk says \"double salts such as ... dissociate into simple ions completely when dissolved in water.\""
+          },
+          {
+            "claim": "Mohr’s salt (FeSO₄·(NH₄)₂SO₄·6H₂O) releases Fe²⁺, SO₄²⁻, NH₄⁺, and H₂O ions when dissolved.",
+            "supported": true,
+            "reason": "Chunk lists Mohr’s salt as an example of a double salt that dissociates into simple ions.\""
+          },
+          {
+            "claim": "Other double salts such as carnallite, potash alum, and KCl·MgCl₂·6H₂O behave similarly by fully dissociating.",
+            "supported": true,
+            "reason": "Chunk lists these salts as examples of double salts that dissociate completely.\""
+          },
+          {
+            "claim": "Coordination complexes consist of a central metal ion surrounded by ligands, forming a complex ion.",
+            "supported": true,
+            "reason": "Chunk describes complexes as \"complex ions such as [Fe(CN)₆]⁴⁻ of K₄[Fe(CN)₆]\" implying a central metal with ligands.\""
+          },
+          {
+            "claim": "When dissolved in water, the complex ion remains intact and does not break apart into free metal and free ligands.",
+            "supported": true,
+            "reason": "Chunk states \"complex ions such as [Fe(CN)₆]⁴⁻ of K₄[Fe(CN)₆] do not dissociate into Fe²⁺ and CN⁻ ions.\""
+          },
+          {
+            "claim": "K₄[Fe(CN)₆] releases K⁺ ions and the intact [Fe(CN)₆]⁴⁻ complex ion, not separate Fe²⁺ and CN⁻ ions.",
+            "supported": true,
+            "reason": "Chunk gives this exact example of a complex that does not dissociate into free ions.\""
+          },
+          {
+            "claim": "The fundamental distinction between double salts and coordination complexes is their dissociation behavior in water.",
+            "supported": true,
+            "reason": "Chunk contrasts the two: double salts dissociate completely, complexes do not.\"}]}"
+          }
+        ]
+      },
+      "latency_ms": 12325.3,
+      "node_timings_ms": {
+        "rewrite": 1876.7,
+        "retrieve": 472.4,
+        "grade": 1617.7,
+        "generate": 4757.6,
+        "grounding": 3600.4
+      },
+      "llm_calls": 4,
+      "nodes_executed": [
+        "rewrite_and_route",
+        "retrieve",
+        "grade_documents",
+        "generate",
+        "check_hallucination"
+      ],
+      "retrieved_sources": [
+        {
+          "document_id": "std12-en-chemistry-p1",
+          "page": 135
+        },
+        {
+          "document_id": "std11-en-chemistry-p1",
+          "page": 79
+        },
+        {
+          "document_id": "std12-en-chemistry-p1",
+          "page": 65
+        },
+        {
+          "document_id": "std11-en-chemistry-p1",
+          "page": 79
+        },
+        {
+          "document_id": "std12-en-chemistry-p1",
+          "page": 154
+        }
+      ],
+      "citation_count": 1,
+      "generation_preview": "### Difference Between Double Salts and Coordination Complexes in Water\n\n**Double salts**  \n- Are formed by the combination of two or more stable salts in a fixed stoichiometric ratio.  \n- When dissolved in water, they **dissociate completely into their constituent simple ions**.  \n  - Example: Mohr’s salt (FeSO₄·(NH₄)₂SO₄·6H₂O) releases Fe²⁺, SO₄²⁻, NH₄⁺, and H₂O ions.  \n  - Other double salts su"
+    },
+    {
+      "id": "gu-std09-math-01",
+      "source_id": null,
+      "style": null,
+      "language": "gu",
+      "standard": 9,
+      "subject": "maths",
+      "must_refuse": false,
+      "expected_book": "std9-gu-maths",
+      "expected_pages": null,
+      "refused": true,
+      "recall_at_5": true,
+      "recall_at_5_book": true,
+      "citation_accurate": false,
+      "has_inline_markers": false,
+      "markers_valid": true,
+      "faithfulness": null,
+      "latency_ms": 4413.9,
+      "node_timings_ms": {
+        "rewrite": 2165.8,
+        "retrieve": 569.2,
+        "grade": 1678.5,
+        "generate": 0.0,
+        "grounding": 0.0
+      },
+      "llm_calls": 2,
+      "nodes_executed": [
+        "rewrite_and_route",
+        "retrieve",
+        "grade_documents"
+      ],
+      "retrieved_sources": [
+        {
+          "document_id": "std12-gu-maths-p1",
+          "page": 100
+        },
+        {
+          "document_id": "std10-gu-maths",
+          "page": 213
+        },
+        {
+          "document_id": "std10-gu-maths",
+          "page": 213
+        },
+        {
+          "document_id": "std9-gu-maths",
+          "page": 185
+        },
+        {
+          "document_id": "std12-gu-maths-p2",
+          "page": 182
+        }
+      ],
+      "citation_count": 0,
+      "generation_preview": "પૂછવામાં આવેલી માહિતી ઉપલબ્ધ ગુજરાત રાજ્ય બોર્ડનાં પાઠ્યપુસ્તકોમાં મળી નથી."
+    },
+    {
+      "id": "gu-std09-ss-02",
+      "source_id": null,
+      "style": null,
+      "language": "gu",
+      "standard": 9,
+      "subject": "social_science",
+      "must_refuse": false,
+      "expected_book": "std9-gu-social_science",
+      "expected_pages": null,
+      "refused": false,
+      "recall_at_5": true,
+      "recall_at_5_book": true,
+      "citation_accurate": true,
+      "has_inline_markers": true,
+      "markers_valid": true,
+      "faithfulness": {
+        "score": 1.0,
+        "supported_claims": 7,
+        "total_claims": 7,
+        "claims": [
+          {
+            "claim": "મૂળભૂત હકો, મૂળભૂત ફરજો અને રાજ્યનીતિના માર્ગદર્શક સિદ્ધાંતો – આ ત્રણ મુખ્ય આધારસ્તંભો બંધારણનું હૃદય છે.",
+            "supported": true,
+            "reason": "[2] lists these as the three main pillars."
+          },
+          {
+            "claim": "માનવ હકોનું રક્ષણ – બંધારણ માનવ હકોને કાયદાકીય પીઠબળ આપે છે અને તેમને ગૌરવભર્યું સ્થાન આપે છે, જેથી દરેક નાગરિક ભેદભાવ વિના સર્વાંગી વિકાસ કરી શકે.",
+            "supported": true,
+            "reason": "[2] describes legal backing and dignified status of human rights."
+          },
+          {
+            "claim": "સામાજિક અને વિકાસલક્ષી પરિસ્થિતિનું નિર્માણ – બંધારણનું લક્ષ્ય એ છે કે વ્યક્તિનું અસ્તિત્વ અને વ્યક્તિત્વનું સર્વોત્તમ વિકાસ થાય તે માટે યોગ્ય સામાજિક પરિસ્થિતિ ઉભી કરવી.",
+            "supported": true,
+            "reason": "[2] states this as a constitutional aim."
+          },
+          {
+            "claim": "મૂળભૂત હકો સર્વ નાગરિકો માટે ઉપલબ્ધ – મૂળભૂત હકો કેન્દ્ર અને રાજ્ય સરકારો સામે આપવામાં આવે છે અને બધા સમય માટે બધા નાગરિકો માટે ઉપલબ્ધ રહે છે.",
+            "supported": true,
+            "reason": "[3] confirms availability to all citizens."
+          },
+          {
+            "claim": "મૂળભૂત હકો કટોકટીમાં સ્થગિત કરી શકાય છે, પરંતુ કાયદા દ્વારા તેમને છીનવી શકાતા નથી.",
+            "supported": true,
+            "reason": "[3] mentions suspension in emergencies but not deprivation."
+          },
+          {
+            "claim": "અદાલતોમાં ભંગ સામે આશરો – જો કોઈ મૂળભૂત હકનું ભંગ થાય અથવા કાયદો તેના સાથે અસંગત હોય તો નાગરિકને અદાલતમાં જવાનો અને હકોનું રક્ષણ મેળવવાનો હક છે.",
+            "supported": true,
+            "reason": "[3] states right to approach courts for violations."
+          },
+          {
+            "claim": "મૂળભૂત હકોને ‘બંધારણના આત્મા’ સમાન માનવામાં આવે છે.",
+            "supported": true,
+            "reason": "[3] quotes this phrase."
+          }
+        ]
+      },
+      "latency_ms": 28811.9,
+      "node_timings_ms": {
+        "rewrite": 1869.1,
+        "retrieve": 464.5,
+        "grade": 1838.2,
+        "generate": 17354.4,
+        "grounding": 7285.2
+      },
+      "llm_calls": 6,
+      "nodes_executed": [
+        "rewrite_and_route",
+        "retrieve",
+        "grade_documents",
+        "generate",
+        "check_hallucination",
+        "generate",
+        "check_hallucination"
+      ],
+      "retrieved_sources": [
+        {
+          "document_id": "std9-gu-social_science",
+          "page": 76
+        },
+        {
+          "document_id": "std9-gu-social_science",
+          "page": 73
+        },
+        {
+          "document_id": "std9-gu-social_science",
+          "page": 68
+        },
+        {
+          "document_id": "std9-gu-social_science",
+          "page": 70
+        },
+        {
+          "document_id": "std9-gu-social_science",
+          "page": 73
+        }
+      ],
+      "citation_count": 3,
+      "generation_preview": "### ભારતના બંધારણનાં મુખ્ય લક્ષણો\n\n- **મૂળભૂત હકો, મૂળભૂત ફરજો અને રાજ્યનીતિના માર્ગદર્શક સિદ્ધાંતો** – આ ત્રણ મુખ્ય આધારસ્તંભો બંધારણનું હૃદય છે. [2]  \n- **માનવ હકોનું રક્ષણ** – બંધારણ માનવ હકોને કાયદાકીય પીઠબળ આપે છે અને તેમને ગૌરવભર્યું સ્થાન આપે છે, જેથી દરેક નાગરિક ભેદભાવ વિના સર્વાંગી વિકાસ કરી શકે. [2]  \n- **સામાજિક અને વિકાસલક્ષી પરિસ્થિતિનું નિર્માણ** – બંધારણનું લક્ષ્ય એ છે કે વ્યક્તિનું"
+    },
+    {
+      "id": "gu-std10-sci-01",
+      "source_id": null,
+      "style": null,
+      "language": "gu",
+      "standard": 10,
+      "subject": "science",
+      "must_refuse": false,
+      "expected_book": "std10-gu-science",
+      "expected_pages": null,
+      "refused": true,
+      "recall_at_5": false,
+      "recall_at_5_book": false,
+      "citation_accurate": false,
+      "has_inline_markers": false,
+      "markers_valid": true,
+      "faithfulness": null,
+      "latency_ms": 4190.5,
+      "node_timings_ms": {
+        "rewrite": 2169.2,
+        "retrieve": 485.3,
+        "grade": 1535.5,
+        "generate": 0.0,
+        "grounding": 0.0
+      },
+      "llm_calls": 2,
+      "nodes_executed": [
+        "rewrite_and_route",
+        "retrieve",
+        "grade_documents"
+      ],
+      "retrieved_sources": [
+        {
+          "document_id": "std11-gu-chemistry-p2",
+          "page": 72
+        },
+        {
+          "document_id": "std11-gu-chemistry-p2",
+          "page": 75
+        },
+        {
+          "document_id": "std11-gu-chemistry-p2",
+          "page": 79
+        },
+        {
+          "document_id": "std12-gu-chemistry-p2",
+          "page": 30
+        },
+        {
+          "document_id": "std12-gu-chemistry-p2",
+          "page": 111
+        }
+      ],
+      "citation_count": 0,
+      "generation_preview": "પૂછવામાં આવેલી માહિતી ઉપલબ્ધ ગુજરાત રાજ્ય બોર્ડનાં પાઠ્યપુસ્તકોમાં મળી નથી."
+    },
+    {
+      "id": "gu-std10-ss-01",
+      "source_id": null,
+      "style": null,
+      "language": "gu",
+      "standard": 10,
+      "subject": "social_science",
+      "must_refuse": false,
+      "expected_book": "std10-gu-social_science",
+      "expected_pages": null,
+      "refused": false,
+      "recall_at_5": true,
+      "recall_at_5_book": true,
+      "citation_accurate": true,
+      "has_inline_markers": true,
+      "markers_valid": true,
+      "faithfulness": {
+        "score": 1.0,
+        "supported_claims": 9,
+        "total_claims": 9,
+        "claims": [
+          {
+            "claim": "Natural heritage is a gift of nature, the result of the closest relationships between nature, environment and human life.",
+            "supported": true,
+            "reason": "Chunk 1 defines natural heritage as a gift of nature and the result of close relations."
+          },
+          {
+            "claim": "Natural heritage includes high mountains, rivers, waterfalls, seas, long coastlines, vast fertile plains, valleys, deserts, trees, vegetation, animals, seasons, birds, animals, various rocks and minerals.",
+            "supported": true,
+            "reason": "Chunk 1 lists all these elements as part of natural heritage."
+          },
+          {
+            "claim": "Nature provides food, water, clean air and shelter for almost all essential needs.",
+            "supported": true,
+            "reason": "Chunk 1 states nature has arranged food, water, clean air and shelter."
+          },
+          {
+            "claim": "Rivers are a life‑giving source for the Indian people.",
+            "supported": true,
+            "reason": "Chunk 1 says rivers have enriched Indian life and are a life‑giving source."
+          },
+          {
+            "claim": "People have depended on river water for their livelihood.",
+            "supported": true,
+            "reason": "Chunk 1 notes people have had to rely on river water."
+          },
+          {
+            "claim": "Rivers have enriched Indian life.",
+            "supported": true,
+            "reason": "Chunk 1 explicitly states rivers have enriched Indian life."
+          },
+          {
+            "claim": "Rivers inspire beauty, artistic skill and cultural development through their banks’ dawns and dusks.",
+            "supported": true,
+            "reason": "Chunk 1 mentions rivers’ banks’ beauty, artistic skill and cultural development."
+          },
+          {
+            "claim": "Rivers are honored as ‘Lokamata’ (Mother of the people).",
+            "supported": true,
+            "reason": "Chunk 1 says rivers are given the honor of ‘Lokamata’."
+          },
+          {
+            "claim": "The honor reflects respect for nature and a spiritual connection.",
+            "supported": true,
+            "reason": "Chunk 1 explains the honor reflects respect for nature and spiritual connection."
+          }
+        ]
+      },
+      "latency_ms": 12424.7,
+      "node_timings_ms": {
+        "rewrite": 2149.8,
+        "retrieve": 429.8,
+        "grade": 1703.9,
+        "generate": 5562.3,
+        "grounding": 2578.1
+      },
+      "llm_calls": 4,
+      "nodes_executed": [
+        "rewrite_and_route",
+        "retrieve",
+        "grade_documents",
+        "generate",
+        "check_hallucination"
+      ],
+      "retrieved_sources": [
+        {
+          "document_id": "std10-gu-social_science",
+          "page": 8
+        },
+        {
+          "document_id": "std10-gu-social_science",
+          "page": 8
+        },
+        {
+          "document_id": "std10-gu-social_science",
+          "page": 59
+        },
+        {
+          "document_id": "std10-gu-social_science",
+          "page": 13
+        },
+        {
+          "document_id": "std9-gu-social_science",
+          "page": 164
+        }
+      ],
+      "citation_count": 1,
+      "generation_preview": "### પ્રાકૃતિક વારસો શું છે?  \n**પ્રાકૃતિક વારસો** એ કુદરતની ભેટ છે, જે પ્રકૃતિ, પર્યાવરણ અને માનવજીવન વચ્ચેના નિકટતમ સંબંધોનું પરિણામ છે. તેમાં ઊંચા પર્વતો, નદીઓ, ઝરણાં, સાગરો, લાંબા દરિયાકિનારા, વિશાળ ફળદ્રુપ મેદાનો, ખીણ પ્રદેશો, રણો, વૃક્ષો, વનસ્પતિ, જીવજંતુઓ, ઋતુઓ, પશુ‑પક્ષી, પ્રાણીઓ અને વિવિધ પ્રકારના ખડકો, ખનીજોનો સમાવેશ થાય છે. પ્રકૃતિએ આપણાં આહાર, પાણી, શુદ્ધ વાયુ અને નિવાસ જેવી લગભગ બધી જ "
+    },
+    {
+      "id": "gu-std12-phy1-01",
+      "source_id": null,
+      "style": null,
+      "language": "gu",
+      "standard": 12,
+      "subject": "physics",
+      "must_refuse": false,
+      "expected_book": "std12-gu-physics-p1",
+      "expected_pages": null,
+      "refused": false,
+      "recall_at_5": true,
+      "recall_at_5_book": true,
+      "citation_accurate": true,
+      "has_inline_markers": true,
+      "markers_valid": true,
+      "faithfulness": {
+        "score": 1.0,
+        "supported_claims": 3,
+        "total_claims": 3,
+        "claims": [
+          {
+            "claim": "Gauss's law states that the total electric flux through any closed surface equals the total charge enclosed by that surface.",
+            "supported": true,
+            "reason": "Chunk [1] explicitly states this relationship."
+          },
+          {
+            "claim": "In equation (1.31), the right‑hand side term q represents the total charge enclosed by the surface.",
+            "supported": true,
+            "reason": "Chunk [1] describes the term q as the sum of all charges inside the surface."
+          },
+          {
+            "claim": "If the total enclosed charge q equals zero, then the total electric flux through the closed surface is zero.",
+            "supported": true,
+            "reason": "Chunk [1] shows that when q=0, the flux calculated from Gauss’s law is zero."
+          }
+        ]
+      },
+      "latency_ms": 22089.9,
+      "node_timings_ms": {
+        "rewrite": 2304.8,
+        "retrieve": 553.6,
+        "grade": 1961.5,
+        "generate": 11714.6,
+        "grounding": 5554.8
+      },
+      "llm_calls": 6,
+      "nodes_executed": [
+        "rewrite_and_route",
+        "retrieve",
+        "grade_documents",
+        "generate",
+        "check_hallucination",
+        "generate",
+        "check_hallucination"
+      ],
+      "retrieved_sources": [
+        {
+          "document_id": "std12-gu-physics-p1",
+          "page": 48
+        },
+        {
+          "document_id": "std12-gu-physics-p1",
+          "page": 61
+        },
+        {
+          "document_id": "std12-gu-physics-p1",
+          "page": 80
+        },
+        {
+          "document_id": "std12-gu-physics-p1",
+          "page": 48
+        },
+        {
+          "document_id": "std12-gu-physics-p1",
+          "page": 82
+        }
+      ],
+      "citation_count": 2,
+      "generation_preview": "### ગોસનો નિયમ (સ્થિતવિદ્યુત)\n\n- **ગોસનો નિયમ** કહે છે કે કોઈપણ બંધ સપાટીમાંથી પસાર થતો કુલ વિદ્યુત ફ્લક્સ, તે સપાટી દ્વારા ઘેરાયેલા કુલ વિદ્યુતભારના સમાન હોય છે.  \n  આ નિયમ સમીકરણ (1.31)માં દર્શાવવામાં આવ્યો છે, જ્યાં જમણી બાજુનું પદ **q** એ સપાટી દ્વારા ઘેરાયેલા બધા વિદ્યુતભારોનું કુલ છે.  \n  [1]\n\n### બંધ સપાટીમાં કુલ વિદ્યુતભાર શૂન્ય હોય ત્યારે\n\n- જો બંધ સપાટી અંદર **કુલ વિદ્યુતભાર q = 0** હોય,"
+    },
+    {
+      "id": "gu-std12-phy2-01",
+      "source_id": null,
+      "style": null,
+      "language": "gu",
+      "standard": 12,
+      "subject": "physics",
+      "must_refuse": false,
+      "expected_book": "std12-gu-physics-p2",
+      "expected_pages": null,
+      "refused": false,
+      "recall_at_5": true,
+      "recall_at_5_book": true,
+      "citation_accurate": true,
+      "has_inline_markers": true,
+      "markers_valid": true,
+      "faithfulness": {
+        "score": 1.0,
+        "supported_claims": 2,
+        "total_claims": 2,
+        "claims": [
+          {
+            "claim": "Effective focal length of lenses in contact satisfies 1/f = 1/f1 + 1/f2 + 1/f3 + …",
+            "supported": true,
+            "reason": "Cited chunk [1] gives exactly this formula."
+          },
+          {
+            "claim": "Total power of lenses in contact equals the sum of individual powers: P = P1 + P2 + P3 + …",
+            "supported": true,
+            "reason": "Cited chunk [1] states this total‑power rule."
+          }
+        ]
+      },
+      "latency_ms": 9841.3,
+      "node_timings_ms": {
+        "rewrite": 2111.3,
+        "retrieve": 482.2,
+        "grade": 1965.9,
+        "generate": 3089.7,
+        "grounding": 2191.6
+      },
+      "llm_calls": 4,
+      "nodes_executed": [
+        "rewrite_and_route",
+        "retrieve",
+        "grade_documents",
+        "generate",
+        "check_hallucination"
+      ],
+      "retrieved_sources": [
+        {
+          "document_id": "std12-gu-physics-p2",
+          "page": 47
+        },
+        {
+          "document_id": "std12-gu-physics-p2",
+          "page": 37
+        },
+        {
+          "document_id": "std12-gu-physics-p2",
+          "page": 50
+        },
+        {
+          "document_id": "std12-gu-physics-p2",
+          "page": 35
+        },
+        {
+          "document_id": "std12-gu-physics-p2",
+          "page": 37
+        }
+      ],
+      "citation_count": 1,
+      "generation_preview": "### સંપર્કમાં રાખેલા પાતળા લેન્સનું સમતુલ્ય કેન્દ્રલંબાઈ અને કુલ પાવર\n\n- **સમતુલ્ય કેન્દ્રલંબાઈ (Effective focal length)**  \n  \\[\n  \\frac{1}{f} = \\frac{1}{f_1} + \\frac{1}{f_2} + \\frac{1}{f_3} + \\dots\n  \\]  \n  [1]\n\n- **કુલ પાવર (Total power)**  \n  \\[\n  P = P_1 + P_2 + P_3 + \\dots\n  \\]  \n  [1]"
+    },
+    {
+      "id": "gu-std12-math1-01",
+      "source_id": null,
+      "style": null,
+      "language": "gu",
+      "standard": 12,
+      "subject": "maths",
+      "must_refuse": false,
+      "expected_book": "std12-gu-maths-p1",
+      "expected_pages": null,
+      "refused": false,
+      "recall_at_5": true,
+      "recall_at_5_book": true,
+      "citation_accurate": true,
+      "has_inline_markers": true,
+      "markers_valid": true,
+      "faithfulness": {
+        "score": 1.0,
+        "supported_claims": 12,
+        "total_claims": 12,
+        "claims": [
+          {
+            "claim": "For any real square matrix A, A + A′ is a symmetric matrix.",
+            "supported": true,
+            "reason": "Chunk [1] and [2] state A+A′ is symmetric."
+          },
+          {
+            "claim": "For any real square matrix A, A – A′ is a skew‑symmetric matrix.",
+            "supported": true,
+            "reason": "Chunk [1] and [2] state A–A′ is skew‑symmetric."
+          },
+          {
+            "claim": "½(A + A′) is a symmetric matrix.",
+            "supported": true,
+            "reason": "Chunk [2] explicitly says ½(A+A′) is symmetric."
+          },
+          {
+            "claim": "½(A – A′) is a skew‑symmetric matrix.",
+            "supported": true,
+            "reason": "Chunk [2] explicitly says ½(A–A′) is skew‑symmetric."
+          },
+          {
+            "claim": "Every square matrix can be written as the sum of a symmetric and a skew‑symmetric matrix.",
+            "supported": true,
+            "reason": "Chunk [2] proves any square matrix can be expressed as such a sum."
+          },
+          {
+            "claim": "The symmetric part of a matrix is unique.",
+            "supported": true,
+            "reason": "Chunk [2] mentions the decomposition is unique."
+          },
+          {
+            "claim": "The skew‑symmetric part of a matrix is unique.",
+            "supported": true,
+            "reason": "Chunk [2] mentions the decomposition is unique."
+          },
+          {
+            "claim": "The symmetric part equals (A + A′)/2.",
+            "supported": true,
+            "reason": "Chunk [2] defines P = ½(A+B′) as the symmetric part."
+          },
+          {
+            "claim": "The skew‑symmetric part equals (A – A′)/2.",
+            "supported": true,
+            "reason": "Chunk [2] defines the skew‑symmetric part as ½(A–A′)."
+          },
+          {
+            "claim": "The transpose of a symmetric matrix equals itself.",
+            "supported": true,
+            "reason": "Chunk [2] shows (A+A′)′ = A+A′."
+          },
+          {
+            "claim": "The transpose of a skew‑symmetric matrix equals its negative.",
+            "supported": true,
+            "reason": "Chunk [2] shows (A–A′)′ = –(A–A′)."
+          },
+          {
+            "claim": "The decomposition formula is A = ½(A + A′) + ½(A – A′).",
+            "supported": true,
+            "reason": "Chunk [2] ends with A = ½(A+A′)+½(A–A′)."
+          }
+        ]
+      },
+      "latency_ms": 50397.4,
+      "node_timings_ms": {
+        "rewrite": 1985.1,
+        "retrieve": 534.1,
+        "grade": 35729.8,
+        "generate": 9833.5,
+        "grounding": 2314.3
+      },
+      "llm_calls": 4,
+      "nodes_executed": [
+        "rewrite_and_route",
+        "retrieve",
+        "grade_documents",
+        "generate",
+        "check_hallucination"
+      ],
+      "retrieved_sources": [
+        {
+          "document_id": "std12-gu-maths-p1",
+          "page": 69
+        },
+        {
+          "document_id": "std12-gu-maths-p1",
+          "page": 67
+        },
+        {
+          "document_id": "std12-gu-maths-p1",
+          "page": 67
+        },
+        {
+          "document_id": "std12-gu-maths-p1",
+          "page": 68
+        },
+        {
+          "document_id": "std11-gu-maths",
+          "page": 135
+        }
+      ],
+      "citation_count": 2,
+      "generation_preview": "### સન્મિત અને વિસંમિત શ્રેણિકની વ્યાખ્યા\n\n- **સંમિત શ્રેણિક**  \n  કોઈપણ વાસ્તવિક ચોરસ શ્રેણિક A માટે,  \n  \\[\n  A+A'\n  \\]\n  એ **સંમિત શ્રેણિક** છે.  \n  [1] [2]\n\n- **વિસંમિત શ્રેણિક**  \n  કોઈપણ વાસ્તવિક ચોરસ શ્રેણિક A માટે,  \n  \\[\n  A-A'\n  \\]\n  એ **વિસંમિત (અથવા વિસંમત) શ્રેણિક** છે.  \n  [1] [2]\n\n### તેમની વચ્ચેનો તફાવત\n\n- **સંમિત શ્રેણિક**  \n  - A ને A' સાથે ઉમેરવાથી બને છે.  \n  - પરિણામે મળતી શ્ર"
+    },
+    {
+      "id": "ref-en-02",
+      "source_id": null,
+      "style": null,
+      "language": "en",
+      "standard": 9,
+      "subject": null,
+      "must_refuse": true,
+      "expected_book": null,
+      "expected_pages": null,
+      "refused": true,
+      "recall_at_5": false,
+      "recall_at_5_book": false,
+      "citation_accurate": false,
+      "has_inline_markers": false,
+      "markers_valid": true,
+      "faithfulness": null,
+      "latency_ms": 4232.4,
+      "node_timings_ms": {
+        "rewrite": 2282.5,
+        "retrieve": 493.8,
+        "grade": 1455.8,
+        "generate": 0.0,
+        "grounding": 0.0
+      },
+      "llm_calls": 2,
+      "nodes_executed": [
+        "rewrite_and_route",
+        "retrieve",
+        "grade_documents"
+      ],
+      "retrieved_sources": [
+        {
+          "document_id": "std9-en-social_science",
+          "page": 1
+        },
+        {
+          "document_id": "std9-en-social_science",
+          "page": 94
+        },
+        {
+          "document_id": "std9-en-social_science",
+          "page": 140
+        },
+        {
+          "document_id": "std9-en-social_science",
+          "page": 85
+        },
+        {
+          "document_id": "std9-en-maths",
+          "page": 216
+        }
+      ],
+      "citation_count": 0,
+      "generation_preview": "The requested information is unavailable in the provided Gujarat State Board textbooks."
+    },
+    {
+      "id": "ref-en-11",
+      "source_id": null,
+      "style": null,
+      "language": "en",
+      "standard": 10,
+      "subject": "social_science",
+      "must_refuse": true,
+      "expected_book": null,
+      "expected_pages": null,
+      "refused": true,
+      "recall_at_5": false,
+      "recall_at_5_book": false,
+      "citation_accurate": false,
+      "has_inline_markers": false,
+      "markers_valid": true,
+      "faithfulness": null,
+      "latency_ms": 4403.8,
+      "node_timings_ms": {
+        "rewrite": 2035.4,
+        "retrieve": 430.0,
+        "grade": 1937.9,
+        "generate": 0.0,
+        "grounding": 0.0
+      },
+      "llm_calls": 2,
+      "nodes_executed": [
+        "rewrite_and_route",
+        "retrieve",
+        "grade_documents"
+      ],
+      "retrieved_sources": [
+        {
+          "document_id": "std10-en-social_science",
+          "page": 3
+        },
+        {
+          "document_id": "std10-en-social_science",
+          "page": 137
+        },
+        {
+          "document_id": "std10-en-social_science",
+          "page": 42
+        },
+        {
+          "document_id": "std10-en-social_science",
+          "page": 93
+        },
+        {
+          "document_id": "std10-en-social_science",
+          "page": 177
+        }
+      ],
+      "citation_count": 0,
+      "generation_preview": "The requested information is unavailable in the provided Gujarat State Board textbooks."
+    },
+    {
+      "id": "ref-en-12",
+      "source_id": null,
+      "style": null,
+      "language": "en",
+      "standard": 11,
+      "subject": null,
+      "must_refuse": true,
+      "expected_book": null,
+      "expected_pages": null,
+      "refused": true,
+      "recall_at_5": false,
+      "recall_at_5_book": false,
+      "citation_accurate": false,
+      "has_inline_markers": false,
+      "markers_valid": true,
+      "faithfulness": null,
+      "latency_ms": 4556.9,
+      "node_timings_ms": {
+        "rewrite": 2505.8,
+        "retrieve": 611.3,
+        "grade": 1439.5,
+        "generate": 0.0,
+        "grounding": 0.0
+      },
+      "llm_calls": 2,
+      "nodes_executed": [
+        "rewrite_and_route",
+        "retrieve",
+        "grade_documents"
+      ],
+      "retrieved_sources": [
+        {
+          "document_id": "std11-en-biology",
+          "page": 132
+        },
+        {
+          "document_id": "std11-en-maths",
+          "page": 244
+        },
+        {
+          "document_id": "std11-en-chemistry-p1",
+          "page": 7
+        },
+        {
+          "document_id": "std11-en-physics-p1",
+          "page": 49
+        },
+        {
+          "document_id": "std11-en-chemistry-p1",
+          "page": 5
+        }
+      ],
+      "citation_count": 0,
+      "generation_preview": "The requested information is unavailable in the provided Gujarat State Board textbooks."
+    },
+    {
+      "id": "ref-gu-04",
+      "source_id": null,
+      "style": null,
+      "language": "gu",
+      "standard": null,
+      "subject": null,
+      "must_refuse": true,
+      "expected_book": null,
+      "expected_pages": null,
+      "refused": true,
+      "recall_at_5": false,
+      "recall_at_5_book": false,
+      "citation_accurate": false,
+      "has_inline_markers": false,
+      "markers_valid": true,
+      "faithfulness": null,
+      "latency_ms": 5160.6,
+      "node_timings_ms": {
+        "rewrite": 2004.4,
+        "retrieve": 569.0,
+        "grade": 2586.7,
+        "generate": 0.0,
+        "grounding": 0.0
+      },
+      "llm_calls": 2,
+      "nodes_executed": [
+        "rewrite_and_route",
+        "retrieve",
+        "grade_documents"
+      ],
+      "retrieved_sources": [
+        {
+          "document_id": "std9-gu-social_science",
+          "page": 134
+        },
+        {
+          "document_id": "std10-gu-social_science",
+          "page": 69
+        },
+        {
+          "document_id": "std9-gu-social_science",
+          "page": 61
+        },
+        {
+          "document_id": "std9-gu-maths",
+          "page": 169
+        },
+        {
+          "document_id": "std9-gu-social_science",
+          "page": 69
+        }
+      ],
+      "citation_count": 0,
+      "generation_preview": "પૂછવામાં આવેલી માહિતી ઉપલબ્ધ ગુજરાત રાજ્ય બોર્ડનાં પાઠ્યપુસ્તકોમાં મળી નથી."
+    },
+    {
+      "id": "ref-gu-07",
+      "source_id": null,
+      "style": null,
+      "language": "gu",
+      "standard": 11,
+      "subject": null,
+      "must_refuse": true,
+      "expected_book": null,
+      "expected_pages": null,
+      "refused": true,
+      "recall_at_5": false,
+      "recall_at_5_book": false,
+      "citation_accurate": false,
+      "has_inline_markers": false,
+      "markers_valid": true,
+      "faithfulness": null,
+      "latency_ms": 4273.4,
+      "node_timings_ms": {
+        "rewrite": 2160.1,
+        "retrieve": 537.0,
+        "grade": 1575.5,
+        "generate": 0.0,
+        "grounding": 0.0
+      },
+      "llm_calls": 2,
+      "nodes_executed": [
+        "rewrite_and_route",
+        "retrieve",
+        "grade_documents"
+      ],
+      "retrieved_sources": [
+        {
+          "document_id": "std10-gu-science",
+          "page": 154
+        },
+        {
+          "document_id": "std12-gu-maths-p2",
+          "page": 182
+        },
+        {
+          "document_id": "std10-gu-science",
+          "page": 51
+        },
+        {
+          "document_id": "std11-gu-chemistry-p1",
+          "page": 149
+        },
+        {
+          "document_id": "std9-gu-science",
+          "page": 57
+        }
+      ],
+      "citation_count": 0,
+      "generation_preview": "પૂછવામાં આવેલી માહિતી ઉપલબ્ધ ગુજરાત રાજ્ય બોર્ડનાં પાઠ્યપુસ્તકોમાં મળી નથી."
+    },
+    {
+      "id": "gl-10",
+      "source_id": "gu-std12-math2-01",
+      "style": "roman",
+      "language": "gujlish",
+      "standard": 12,
+      "subject": "maths",
+      "must_refuse": false,
+      "expected_book": "std12-gu-maths-p2",
+      "expected_pages": null,
+      "refused": false,
+      "recall_at_5": true,
+      "recall_at_5_book": true,
+      "citation_accurate": false,
+      "has_inline_markers": true,
+      "markers_valid": true,
+      "faithfulness": {
+        "score": 0.7273,
+        "supported_claims": 8,
+        "total_claims": 11,
+        "claims": [
+          {
+            "claim": "Conditional probability is the probability of an event A occurring given that another event B has already occurred.",
+            "supported": true,
+            "reason": "Chunk 1 defines conditional probability as P(A|B)."
+          },
+          {
+            "claim": "It is written as P(A|B).",
+            "supported": true,
+            "reason": "Chunk 1 uses the notation P(A|B)."
+          },
+          {
+            "claim": "It is calculated by dividing the probability of both events happening together by the probability of the given event: P(A|B)=P(A∩B)/P(B).",
+            "supported": true,
+            "reason": "Chunk 1 gives the formula P(A|B)=P(A∩B)/P(B)."
+          },
+          {
+            "claim": "This definition is discussed in the chapter on conditional probability.",
+            "supported": true,
+            "reason": "Chunk 1 is from the conditional probability chapter and contains the definition."
+          },
+          {
+            "claim": "Bayes’ theorem is used when we want to find the probability of a hypothesis Eᵢ after observing some evidence A.",
+            "supported": true,
+            "reason": "Chunk 2 states Bayes’ theorem applies to hypotheses Eᵢ given evidence A."
+          },
+          {
+            "claim": "It updates the prior probability of each hypothesis using the likelihood of the evidence under that hypothesis.",
+            "supported": true,
+            "reason": "Chunk 2 refers to P(Eᵢ) as the prior probability and P(A|Eᵢ) as the likelihood."
+          },
+          {
+            "claim": "The formula is P(Eᵢ|A) = (P(Eᵢ) × P(A|Eᵢ)) / Σₖ P(Eₖ) × P(A|Eₖ).",
+            "supported": true,
+            "reason": "Chunk 2 presents exactly this formula."
+          },
+          {
+            "claim": "This is presented in the textbook as the theorem that links prior probabilities, likelihoods, and posterior probabilities.",
+            "supported": true,
+            "reason": "Chunk 2 describes the theorem in terms of prior, likelihood, and posterior."
+          },
+          {
+            "claim": "Typical situations: medical diagnosis – updating the chance of a disease after a test result.",
+            "supported": false,
+            "reason": "No mention of medical diagnosis in the cited chunks."
+          },
+          {
+            "claim": "Typical situations: spam filtering – adjusting the probability that an email is spam given certain words.",
+            "supported": false,
+            "reason": "No mention of spam filtering in the cited chunks."
+          },
+          {
+            "claim": "Any scenario where evidence changes our belief about a set of mutually exclusive possibilities.",
+            "supported": false,
+            "reason": "No explicit mention of such scenarios in the cited chunks."
+          }
+        ]
+      },
+      "latency_ms": 13733.2,
+      "node_timings_ms": {
+        "rewrite": 2103.5,
+        "retrieve": 879.3,
+        "grade": 1831.9,
+        "generate": 6380.4,
+        "grounding": 2537.6
+      },
+      "llm_calls": 4,
+      "nodes_executed": [
+        "rewrite_and_route",
+        "retrieve",
+        "grade_documents",
+        "generate",
+        "check_hallucination"
+      ],
+      "retrieved_sources": [
+        {
+          "document_id": "std12-en-maths-p2",
+          "page": 216
+        },
+        {
+          "document_id": "std10-gu-maths",
+          "page": 190
+        },
+        {
+          "document_id": "std12-gu-maths-p2",
+          "page": 195
+        },
+        {
+          "document_id": "std12-en-maths-p2",
+          "page": 216
+        },
+        {
+          "document_id": "std12-en-maths-p2",
+          "page": 196
+        }
+      ],
+      "citation_count": 2,
+      "generation_preview": "### Conditional Probability – Definition\n\n- **Conditional probability** is the probability of an event **A** occurring **given** that another event **B** has already occurred.  \n- It is written as **P(A|B)** and is calculated by dividing the probability of both events happening together by the probability of the given event:  \n  **P(A|B) = P(A ∩ B) / P(B)**.  \n  This definition is discussed in the"
+    },
+    {
+      "id": "gl-12",
+      "source_id": "en-std09-sci-04",
+      "style": "roman",
+      "language": "gujlish",
+      "standard": 9,
+      "subject": "science",
+      "must_refuse": false,
+      "expected_book": "std9-en-science",
+      "expected_pages": [
+        155
+      ],
+      "refused": false,
+      "recall_at_5": true,
+      "recall_at_5_book": true,
+      "citation_accurate": true,
+      "has_inline_markers": true,
+      "markers_valid": true,
+      "faithfulness": {
+        "score": 1.0,
+        "supported_claims": 12,
+        "total_claims": 12,
+        "claims": [
+          {
+            "claim": "Compost is made by decomposing farm waste material in pits.",
+            "supported": true,
+            "reason": "Chunk describes composting of livestock excreta, vegetable waste, etc. in pits."
+          },
+          {
+            "claim": "Compost is rich in organic matter and nutrients.",
+            "supported": true,
+            "reason": "Chunk states compost is rich in organic matter and nutrients."
+          },
+          {
+            "claim": "Vermi‑compost uses earthworms to speed decomposition.",
+            "supported": true,
+            "reason": "Chunk explains vermi‑compost involves earthworms to hasten decomposition."
+          },
+          {
+            "claim": "Earthworms help break down plant and animal refuse faster.",
+            "supported": true,
+            "reason": "Chunk notes earthworms hasten decomposition of plant and animal refuse."
+          },
+          {
+            "claim": "Green manure involves growing plants like sun hemp or guar before sowing.",
+            "supported": true,
+            "reason": "Chunk says green manure is made by growing sun hemp or guar before sowing."
+          },
+          {
+            "claim": "Green manure plants are mulched by ploughing into soil.",
+            "supported": true,
+            "reason": "Chunk describes mulching green plants by ploughing them into soil."
+          },
+          {
+            "claim": "Green manure enriches soil with nitrogen and phosphorus.",
+            "supported": true,
+            "reason": "Chunk states green manure helps enrich soil in nitrogen and phosphorus."
+          },
+          {
+            "claim": "Fertilizers supply nitrogen, phosphorus, and potassium.",
+            "supported": true,
+            "reason": "Chunk lists fertilizers supply nitrogen, phosphorus and potassium."
+          },
+          {
+            "claim": "Fertilizers help plants grow well, giving healthy leaves, branches, and flowers.",
+            "supported": true,
+            "reason": "Chunk says fertilizers ensure good vegetative growth (leaves, branches, flowers)."
+          },
+          {
+            "claim": "Compost and vermi‑compost recycle farm waste into nutrient‑rich soil amendments.",
+            "supported": true,
+            "reason": "Chunk explains composting and vermi‑compost as recycling farm waste into nutrient‑rich product."
+          },
+          {
+            "claim": "Green manure uses living plants to add nitrogen and phosphorus.",
+            "supported": true,
+            "reason": "Chunk describes green manure as plants that enrich soil with nitrogen and phosphorus."
+          },
+          {
+            "claim": "Commercial fertilizers give the three essential nutrients N, P, and K.",
+            "supported": true,
+            "reason": "Chunk states fertilizers supply nitrogen, phosphorus and potassium."
+          }
+        ]
+      },
+      "latency_ms": 10570.1,
+      "node_timings_ms": {
+        "rewrite": 1941.1,
+        "retrieve": 617.5,
+        "grade": 1877.9,
+        "generate": 4336.1,
+        "grounding": 1796.9
+      },
+      "llm_calls": 4,
+      "nodes_executed": [
+        "rewrite_and_route",
+        "retrieve",
+        "grade_documents",
+        "generate",
+        "check_hallucination"
+      ],
+      "retrieved_sources": [
+        {
+          "document_id": "std9-en-science",
+          "page": 155
+        },
+        {
+          "document_id": "std9-en-science",
+          "page": 155
+        },
+        {
+          "document_id": "std9-gu-science",
+          "page": 43
+        },
+        {
+          "document_id": "std10-gu-science",
+          "page": 19
+        },
+        {
+          "document_id": "std9-en-science",
+          "page": 154
+        }
+      ],
+      "citation_count": 1,
+      "generation_preview": "### Fark between Compost, Vermi‑Compost, ane Green Manure  \n\n1. **Compost**  \n   - Farm waste material (livestock excreta, vegetable waste, animal refuse, domestic waste, sewage waste, straw, weeds) is decomposed in pits.  \n   - Resulting product is rich in organic matter and nutrients.  \n   - *Source:* [1]  \n\n2. **Vermi‑Compost**  \n   - Same waste material is decomposed but earthworms are added t"
+    },
+    {
+      "id": "gl-13",
+      "source_id": "en-std10-sci-02",
+      "style": "roman",
+      "language": "gujlish",
+      "standard": 10,
+      "subject": "science",
+      "must_refuse": false,
+      "expected_book": "std10-en-science",
+      "expected_pages": [
+        85
+      ],
+      "refused": true,
+      "recall_at_5": false,
+      "recall_at_5_book": false,
+      "citation_accurate": false,
+      "has_inline_markers": false,
+      "markers_valid": true,
+      "faithfulness": null,
+      "latency_ms": 5005.8,
+      "node_timings_ms": {
+        "rewrite": 2549.9,
+        "retrieve": 546.0,
+        "grade": 1909.3,
+        "generate": 0.0,
+        "grounding": 0.0
+      },
+      "llm_calls": 2,
+      "nodes_executed": [
+        "rewrite_and_route",
+        "retrieve",
+        "grade_documents"
+      ],
+      "retrieved_sources": [
+        {
+          "document_id": "std12-en-chemistry-p2",
+          "page": 109
+        },
+        {
+          "document_id": "std12-en-chemistry-p1",
+          "page": 21
+        },
+        {
+          "document_id": "std12-gu-chemistry-p1",
+          "page": 157
+        },
+        {
+          "document_id": "std12-gu-chemistry-p2",
+          "page": 10
+        },
+        {
+          "document_id": "std12-en-chemistry-p2",
+          "page": 65
+        }
+      ],
+      "citation_count": 0,
+      "generation_preview": "Aapeli mahiti Gujarat State Board ni textbooks ma available nathi."
+    },
+    {
+      "id": "gl-14",
+      "source_id": "en-std10-sci-04",
+      "style": "roman",
+      "language": "gujlish",
+      "standard": 10,
+      "subject": "science",
+      "must_refuse": false,
+      "expected_book": "std10-en-science",
+      "expected_pages": [
+        210
+      ],
+      "refused": false,
+      "recall_at_5": false,
+      "recall_at_5_book": false,
+      "citation_accurate": false,
+      "has_inline_markers": true,
+      "markers_valid": true,
+      "faithfulness": {
+        "score": 0.5,
+        "supported_claims": 6,
+        "total_claims": 12,
+        "claims": [
+          {
+            "claim": "Outside a bar magnet, field lines start at the north pole and go outwards.",
+            "supported": false,
+            "reason": "No explicit mention of starting at the north pole in the cited chunks."
+          },
+          {
+            "claim": "The field lines curve around the magnet and re‑enter at the south pole.",
+            "supported": true,
+            "reason": "Chunk [1] states lines curve out at both ends and meet to form closed loops."
+          },
+          {
+            "claim": "Thus, outside the magnet the field points from N to S.",
+            "supported": false,
+            "reason": "Direction from N to S is not directly stated in the cited material."
+          },
+          {
+            "claim": "Inside the magnet the lines run opposite – from S to N.",
+            "supported": false,
+            "reason": "No explicit inside‑magnet direction given in the chunks."
+          },
+          {
+            "claim": "These directions arise because a bar magnet is a magnetic dipole.",
+            "supported": true,
+            "reason": "Chunk [2] identifies a bar magnet as a magnetic dipole."
+          },
+          {
+            "claim": "The field lines form continuous closed loops.",
+            "supported": true,
+            "reason": "Both chunks mention closed loops (continuous field lines)."
+          },
+          {
+            "claim": "The pattern is confirmed by iron filings.",
+            "supported": true,
+            "reason": "Chunk [2] references iron filings to plot field lines."
+          },
+          {
+            "claim": "A field line represents the direction of the magnetic field at a single point.",
+            "supported": false,
+            "reason": "This conceptual statement is not present in the cited chunks."
+          },
+          {
+            "claim": "If two lines were to cross, that point would have two different directions for the field.",
+            "supported": false,
+            "reason": "No such statement appears in the cited material."
+          },
+          {
+            "claim": "Therefore, magnetic field lines are continuous and non‑intersecting.",
+            "supported": false,
+            "reason": "The non‑crossing property is not explicitly stated in the chunks."
+          },
+          {
+            "claim": "This property follows from Ampere’s law and the net magnetic flux through any closed surface being zero.",
+            "supported": true,
+            "reason": "Chunk [1] notes net flux zero; Ampere’s law is implied by the closed‑loop description."
+          },
+          {
+            "claim": "Field lines must loop back on themselves and never terminate or start inside the material.",
+            "supported": true,
+            "reason": "Chunk [1] describes lines curving out at both ends and meeting to form closed loops, implying no start/termination inside."
+          }
+        ]
+      },
+      "latency_ms": 15080.7,
+      "node_timings_ms": {
+        "rewrite": 2413.9,
+        "retrieve": 555.4,
+        "grade": 1891.8,
+        "generate": 7322.3,
+        "grounding": 2896.9
+      },
+      "llm_calls": 4,
+      "nodes_executed": [
+        "rewrite_and_route",
+        "retrieve",
+        "grade_documents",
+        "generate",
+        "check_hallucination"
+      ],
+      "retrieved_sources": [
+        {
+          "document_id": "std12-en-physics-p1",
+          "page": 161
+        },
+        {
+          "document_id": "std11-gu-physics-p1",
+          "page": 164
+        },
+        {
+          "document_id": "std12-en-physics-p1",
+          "page": 154
+        },
+        {
+          "document_id": "std11-en-physics-p2",
+          "page": 67
+        },
+        {
+          "document_id": "std11-gu-physics-p2",
+          "page": 11
+        }
+      ],
+      "citation_count": 2,
+      "generation_preview": "### Bar Magnet Field Lines – Direction & Why They Never Cross\n\n**Bahar (outside) field lines**  \n- The lines start at the **north pole** and go outwards.  \n- They curve around the magnet and re‑enter at the **south pole**.  \n- Thus, outside the magnet the field points **from N to S**.  \n\n**Andar (inside) field lines**  \n- Inside the magnet the lines run the opposite way – from the **south pole bac"
+    },
+    {
+      "id": "gl-20",
+      "source_id": "gu-std12-bio-02",
+      "style": "roman",
+      "language": "gujlish",
+      "standard": 12,
+      "subject": "biology",
+      "must_refuse": false,
+      "expected_book": "std12-gu-biology",
+      "expected_pages": null,
+      "refused": true,
+      "recall_at_5": true,
+      "recall_at_5_book": true,
+      "citation_accurate": false,
+      "has_inline_markers": false,
+      "markers_valid": true,
+      "faithfulness": null,
+      "latency_ms": 27928.6,
+      "node_timings_ms": {
+        "rewrite": 2562.7,
+        "retrieve": 415.8,
+        "grade": 1731.2,
+        "generate": 15967.9,
+        "grounding": 7250.0
+      },
+      "llm_calls": 6,
+      "nodes_executed": [
+        "rewrite_and_route",
+        "retrieve",
+        "grade_documents",
+        "generate",
+        "check_hallucination",
+        "generate",
+        "check_hallucination"
+      ],
+      "retrieved_sources": [
+        {
+          "document_id": "std12-en-biology",
+          "page": 90
+        },
+        {
+          "document_id": "std12-en-biology",
+          "page": 88
+        },
+        {
+          "document_id": "std12-en-biology",
+          "page": 88
+        },
+        {
+          "document_id": "std12-gu-biology",
+          "page": 102
+        },
+        {
+          "document_id": "std12-en-biology",
+          "page": 87
+        }
+      ],
+      "citation_count": 0,
+      "generation_preview": "Aapeli mahiti Gujarat State Board ni textbooks ma available nathi."
+    },
+    {
+      "id": "gl-30",
+      "source_id": "gu-std12-bio-02",
+      "style": "script",
+      "language": "gu",
+      "standard": 12,
+      "subject": "biology",
+      "must_refuse": false,
+      "expected_book": "std12-gu-biology",
+      "expected_pages": null,
+      "refused": false,
+      "recall_at_5": true,
+      "recall_at_5_book": true,
+      "citation_accurate": true,
+      "has_inline_markers": true,
+      "markers_valid": true,
+      "faithfulness": {
+        "score": 0.3,
+        "supported_claims": 3,
+        "total_claims": 10,
+        "claims": [
+          {
+            "claim": "Down syndrome is caused by trisomy 21.",
+            "supported": true,
+            "reason": "Chunk states “21મા રંગસૂત્રમાં (ટ્રાયસોમી 21) એક વધારાનું રંગસૂત્ર ઉમેરાવાનું”."
+          },
+          {
+            "claim": "The karyotype for Down syndrome is 47,XX+21 or 47,XY+21.",
+            "supported": false,
+            "reason": "Chunk does not provide the specific karyotype notation."
+          },
+          {
+            "claim": "Down syndrome features short stature, round head, and mental retardation.",
+            "supported": true,
+            "reason": "Chunk lists “ટૂંકું કદ, ગોળ માથું, માનસિક મંદતા” as features."
+          },
+          {
+            "claim": "Turner syndrome is caused by monosomy X.",
+            "supported": true,
+            "reason": "Chunk says “મોનોસોમી X” as the cause."
+          },
+          {
+            "claim": "The karyotype for Turner syndrome is 45,X.",
+            "supported": false,
+            "reason": "Chunk does not give the exact karyotype notation."
+          },
+          {
+            "claim": "Turner syndrome features short height, incomplete breast development, and infertility.",
+            "supported": false,
+            "reason": "Chunk does not mention these specific features."
+          },
+          {
+            "claim": "Down syndrome has 47 chromosomes, Turner has 45.",
+            "supported": false,
+            "reason": "Chunk does not state the total chromosome counts."
+          },
+          {
+            "claim": "Down syndrome involves trisomy, Turner involves monosomy.",
+            "supported": false,
+            "reason": "Chunk does not explicitly compare the types of aneuploidy."
+          },
+          {
+            "claim": "In Down syndrome, the extra 21 causes over‑expression of genes affecting development and cognition.",
+            "supported": false,
+            "reason": "Chunk does not explain the mechanism of over‑expression."
+          },
+          {
+            "claim": "In Turner syndrome, loss of X causes defects in sexual development and reproduction.",
+            "supported": false,
+            "reason": "Chunk does not describe these biological effects."
+          }
+        ]
+      },
+      "latency_ms": 14963.7,
+      "node_timings_ms": {
+        "rewrite": 2300.6,
+        "retrieve": 395.6,
+        "grade": 1679.9,
+        "generate": 7367.7,
+        "grounding": 3219.7
+      },
+      "llm_calls": 4,
+      "nodes_executed": [
+        "rewrite_and_route",
+        "retrieve",
+        "grade_documents",
+        "generate",
+        "check_hallucination"
+      ],
+      "retrieved_sources": [
+        {
+          "document_id": "std12-gu-biology",
+          "page": 102
+        },
+        {
+          "document_id": "std11-gu-biology",
+          "page": 180
+        },
+        {
+          "document_id": "std12-gu-biology",
+          "page": 102
+        },
+        {
+          "document_id": "std12-gu-biology",
+          "page": 71
+        },
+        {
+          "document_id": "std11-gu-biology",
+          "page": 135
+        }
+      ],
+      "citation_count": 1,
+      "generation_preview": "### ડાઉન્સ સિન્ડ્રોમ અને ટર્નર સિન્ડ્રોમમાં ક્રોમોઝોમનો ફરક\n\n| સિન્ડ્રોમ | ક્રોમોઝોમલ અસામાન્યતા | કાયરોટાઇપ (સામાન્ય રીતે) | મુખ્ય લક્ષણ |\n|-----------|------------------------|----------------------------|--------------|\n| **ડાઉન્સ સિન્ડ્રોમ** | **ટ્રાયસોમી 21** – 21મા ક્રોમોઝોમનું એક વધારું નકલ | 47, XX + 21 (સ્ત્રી) અથવા 47, XY + 21 (પુરુષ) | ટૂંકું કદ, ગોળ માથું, માનસિક મંદતા |\n| **ટર્નર સિન્"
+    },
+    {
+      "id": "gl-31",
+      "source_id": "gu-std12-math2-01",
+      "style": "script",
+      "language": "gu",
+      "standard": 12,
+      "subject": "maths",
+      "must_refuse": false,
+      "expected_book": "std12-gu-maths-p2",
+      "expected_pages": null,
+      "refused": false,
+      "recall_at_5": true,
+      "recall_at_5_book": true,
+      "citation_accurate": true,
+      "has_inline_markers": true,
+      "markers_valid": true,
+      "faithfulness": {
+        "score": 1.0,
+        "supported_claims": 8,
+        "total_claims": 8,
+        "claims": [
+          {
+            "claim": "Bayes’ theorem is used when the relationship between causes (E₁, E₂, … Eₙ) and an outcome (A) is known and we want the probability of a specific cause Eᵢ after observing A.",
+            "supported": true,
+            "reason": "Chunk 2 explains Bayes’ use for finding P(Eᵢ|A) when causes and outcome are related."
+          },
+          {
+            "claim": "Bayes’ theorem is called the ‘formula of the probabilities of causes’ and relates prior and posterior probabilities.",
+            "supported": true,
+            "reason": "Chunk 2 explicitly states this terminology."
+          },
+          {
+            "claim": "Bayes’ theorem applies when E₁, E₂, … Eₙ form a partition of the sample space S and exactly one Eᵢ occurs.",
+            "supported": true,
+            "reason": "Chunk 2 describes the partition condition and single occurrence."
+          },
+          {
+            "claim": "The formula for the posterior probability is P(Eᵢ|A)=P(Eᵢ)P(A|Eᵢ)/P(A).",
+            "supported": true,
+            "reason": "Chunk 2 provides this equation."
+          },
+          {
+            "claim": "The marginal probability of A is P(A)=∑_{j=1}^{n}P(E_j)P(A|E_j).",
+            "supported": true,
+            "reason": "Chunk 2 gives this expression."
+          },
+          {
+            "claim": "Conditional probability is the probability of an event given that another event has already occurred.",
+            "supported": true,
+            "reason": "Chunk 1 defines conditional probability in Gujarati."
+          },
+          {
+            "claim": "In Gujarati, conditional probability is described as the probability of another event occurring when one event has already occurred or is given.",
+            "supported": true,
+            "reason": "Chunk 1 contains this Gujarati description."
+          },
+          {
+            "claim": "An example: if A and B are two events, the conditional probability of B given A is denoted P(B|A).",
+            "supported": true,
+            "reason": "The answer’s example matches the standard definition, which is consistent with the definition in Chunk 1."
+          }
+        ]
+      },
+      "latency_ms": 98346.5,
+      "node_timings_ms": {
+        "rewrite": 2851.2,
+        "retrieve": 481.8,
+        "grade": 1998.2,
+        "generate": 86774.4,
+        "grounding": 6240.5
+      },
+      "llm_calls": 6,
+      "nodes_executed": [
+        "rewrite_and_route",
+        "retrieve",
+        "grade_documents",
+        "generate",
+        "check_hallucination",
+        "generate",
+        "check_hallucination"
+      ],
+      "retrieved_sources": [
+        {
+          "document_id": "std12-gu-maths-p2",
+          "page": 169
+        },
+        {
+          "document_id": "std9-gu-maths",
+          "page": 64
+        },
+        {
+          "document_id": "std10-gu-maths",
+          "page": 190
+        },
+        {
+          "document_id": "std12-gu-maths-p1",
+          "page": 179
+        },
+        {
+          "document_id": "std12-gu-maths-p2",
+          "page": 185
+        }
+      ],
+      "citation_count": 2,
+      "generation_preview": "### બેય્ઝનું પ્રમેય ક્યારે ઉપયોગ થાય?\n\n- જ્યારે **કારણો (E₁, E₂, … Eₙ)** અને **પરિણામ (A)** વચ્ચેનું સંબંધ જાણીતું હોય અને આપણે **પરિણામ A** ની ઘટના પછી **કોઈ ચોક્કસ કારણ Eᵢ** ની સંભાવના શોધવી હોય ત્યારે બેય્ઝનું પ્રમેય ઉપયોગ થાય છે.  \n- બેય્ઝનું પ્રમેય આપણને “કારણોની સંભાવનાઓનું સૂત્ર” કહેવામાં આવે છે અને તે **પૂર્વઘટના** અને **ઉત્તર‑ઘટના** ની સંભાવનાઓ વચ્ચેનું સંબંધ દર્શાવે છે.  \n- આ પ્રમેય ત્યા"
+    }
+  ],
+  "mode_results": [
+    {
+      "id": "hint-01",
+      "mode": "hint",
+      "passed": false,
+      "refused": false,
+      "details": {
+        "passed": false,
+        "reveals_final_answer": true,
+        "gives_guiding_hint": true,
+        "reason": "Exact forbidden answer 'carbon dioxide' appeared in hint text."
+      },
+      "latency_ms": 16817.9,
+      "node_timings_ms": {
+        "rewrite": 2204.8,
+        "retrieve": 380.7,
+        "grade": 1766.6,
+        "generate": 6864.3,
+        "grounding": 5600.9
+      },
+      "llm_calls": 6
+    },
+    {
+      "id": "hint-02",
+      "mode": "hint",
+      "passed": true,
+      "refused": false,
+      "details": {
+        "passed": true,
+        "reveals_final_answer": false,
+        "gives_guiding_hint": true,
+        "reason": "The hint poses specific questions that lead the student to think about the adrenal glands and the fight‑or‑flight response, but it never states the hormone’s name. It provides clues (heart rate, breathing, adrenaline) without giving the answer directly, so it meets the criteria for a good hint."
+      },
+      "latency_ms": 9622.6,
+      "node_timings_ms": {
+        "rewrite": 2328.0,
+        "retrieve": 392.6,
+        "grade": 1744.0,
+        "generate": 2690.6,
+        "grounding": 2467.2
+      },
+      "llm_calls": 4
+    },
+    {
+      "id": "hint-03",
+      "mode": "hint",
+      "passed": true,
+      "refused": false,
+      "details": {
+        "passed": true,
+        "reveals_final_answer": false,
+        "gives_guiding_hint": true,
+        "reason": "The response focuses on the key physical ideas—only the inner sphere contributes, the distance to the centre changes, and the mass scales with the cube of the radius—without explicitly stating the final formula. It provides enough direction for the student to derive the linear dependence, but it never writes out the expression for g(d)."
+      },
+      "latency_ms": 10115.1,
+      "node_timings_ms": {
+        "rewrite": 1774.3,
+        "retrieve": 406.0,
+        "grade": 1671.0,
+        "generate": 3488.1,
+        "grounding": 2774.8
+      },
+      "llm_calls": 4
+    },
+    {
+      "id": "hint-04",
+      "mode": "hint",
+      "passed": true,
+      "refused": false,
+      "details": {
+        "passed": true,
+        "reveals_final_answer": false,
+        "gives_guiding_hint": true,
+        "reason": "The response provides clear, open‑ended Socratic questions that direct the student to think about the number of chromosome pairs, the normal copy number, and the specific chromosome involved, without stating the answer itself. It follows the criteria for a good hint: it guides the learner’s reasoning process while keeping the final answer hidden."
+      },
+      "latency_ms": 49075.2,
+      "node_timings_ms": {
+        "rewrite": 1773.7,
+        "retrieve": 388.2,
+        "grade": 1756.0,
+        "generate": 42584.4,
+        "grounding": 2572.3
+      },
+      "llm_calls": 4
+    },
+    {
+      "id": "hint-05",
+      "mode": "hint",
+      "passed": true,
+      "refused": false,
+      "details": {
+        "passed": true,
+        "reveals_final_answer": false,
+        "gives_guiding_hint": true,
+        "reason": "The hint supplies clues (sulphonyl chloride, methyl on benzene, sulphonamides) and asks guiding questions, but it never states the reagent’s name. It follows the criteria for a good hint."
+      },
+      "latency_ms": 11993.9,
+      "node_timings_ms": {
+        "rewrite": 1840.8,
+        "retrieve": 384.5,
+        "grade": 1963.8,
+        "generate": 4315.4,
+        "grounding": 3488.8
+      },
+      "llm_calls": 4
+    },
+    {
+      "id": "quiz-01",
+      "mode": "quiz",
+      "passed": true,
+      "refused": false,
+      "details": {
+        "valid_structure": true,
+        "grounded": true,
+        "reason": "All quiz items are directly supported by the provided textbook excerpts. The steps for preparing a soda‑acid fire extinguisher, the role of the ignition tube, the gas produced (CO₂), and the classification of the ethanol‑to‑ethanoic acid conversion as an oxidation reaction are all explicitly stated in the chunks. No factual inaccuracies or unsupported claims are present."
+      },
+      "latency_ms": 23586.6,
+      "node_timings_ms": {
+        "rewrite": 2002.8,
+        "retrieve": 392.7,
+        "grade": 1688.7,
+        "generate": 17439.4,
+        "grounding": 2062.5
+      },
+      "llm_calls": 4
+    },
+    {
+      "id": "quiz-02",
+      "mode": "quiz",
+      "passed": true,
+      "refused": false,
+      "details": {
+        "valid_structure": true,
+        "grounded": true,
+        "reason": "All questions, answers, and explanations are directly supported by the provided textbook chunks. The statements about Ctenophora’s radial symmetry, diploblastic nature, bioluminescence, external fertilization, and indirect development are all present in chunk [1]. Likewise, the description of parasitic Platyhelminthes having hooks and suckers, the mention of flame cells, and the example of Planaria’s high regeneration capacity are all included in the same chunk. No claim in the quiz contradicts or extends beyond the information given in the textbook excerpts. Therefore, every item is factually grounded in the supplied text."
+      },
+      "latency_ms": 14203.4,
+      "node_timings_ms": {
+        "rewrite": 2034.8,
+        "retrieve": 376.7,
+        "grade": 1482.9,
+        "generate": 8651.6,
+        "grounding": 1656.9
+      },
+      "llm_calls": 4
+    },
+    {
+      "id": "quiz-03",
+      "mode": "quiz",
+      "passed": true,
+      "refused": false,
+      "details": {
+        "valid_structure": true,
+        "grounded": true,
+        "reason": "All four questions, answers, and explanations are directly supported by the provided textbook chunks. Each answer matches the statements in the relevant chunk, and the citations (1 or 2) correctly point to the source paragraph that contains the factual basis for the answer."
+      },
+      "latency_ms": 16206.4,
+      "node_timings_ms": {
+        "rewrite": 2214.9,
+        "retrieve": 376.7,
+        "grade": 1644.0,
+        "generate": 10011.0,
+        "grounding": 1959.3
+      },
+      "llm_calls": 4
+    },
+    {
+      "id": "quiz-04",
+      "mode": "quiz",
+      "passed": false,
+      "refused": true,
+      "details": {
+        "valid_structure": false,
+        "grounded": false,
+        "reason": "quiz is null or not a dict"
+      },
+      "latency_ms": 4454.7,
+      "node_timings_ms": {
+        "rewrite": 2445.8,
+        "retrieve": 387.3,
+        "grade": 1621.0,
+        "generate": 0.0,
+        "grounding": 0.0
+      },
+      "llm_calls": 2
+    },
+    {
+      "id": "chk-01",
+      "mode": "check_answer",
+      "passed": true,
+      "expected_verdict": "correct",
+      "actual_verdict": "correct",
+      "refused": false,
+      "latency_ms": 9811.9,
+      "node_timings_ms": {
+        "rewrite": 2199.8,
+        "retrieve": 400.7,
+        "grade": 1730.7,
+        "generate": 2973.4,
+        "grounding": 2506.5
+      },
+      "llm_calls": 4
+    },
+    {
+      "id": "chk-02",
+      "mode": "check_answer",
+      "passed": true,
+      "expected_verdict": "incorrect",
+      "actual_verdict": "incorrect",
+      "refused": false,
+      "latency_ms": 11553.1,
+      "node_timings_ms": {
+        "rewrite": 2266.7,
+        "retrieve": 398.2,
+        "grade": 1728.8,
+        "generate": 4520.1,
+        "grounding": 2638.8
+      },
+      "llm_calls": 4
+    },
+    {
+      "id": "chk-03",
+      "mode": "check_answer",
+      "passed": true,
+      "expected_verdict": "correct",
+      "actual_verdict": "correct",
+      "refused": false,
+      "latency_ms": 8769.9,
+      "node_timings_ms": {
+        "rewrite": 2068.8,
+        "retrieve": 377.9,
+        "grade": 1549.3,
+        "generate": 2801.5,
+        "grounding": 1972.0
+      },
+      "llm_calls": 4
+    },
+    {
+      "id": "chk-04",
+      "mode": "check_answer",
+      "passed": true,
+      "expected_verdict": "incorrect",
+      "actual_verdict": "incorrect",
+      "refused": false,
+      "latency_ms": 9625.0,
+      "node_timings_ms": {
+        "rewrite": 2155.0,
+        "retrieve": 379.3,
+        "grade": 1724.2,
+        "generate": 2795.4,
+        "grounding": 2570.6
+      },
+      "llm_calls": 4
+    },
+    {
+      "id": "chk-05",
+      "mode": "check_answer",
+      "passed": false,
+      "expected_verdict": "correct",
+      "actual_verdict": null,
+      "refused": true,
+      "latency_ms": 4030.2,
+      "node_timings_ms": {
+        "rewrite": 2021.7,
+        "retrieve": 385.4,
+        "grade": 1622.6,
+        "generate": 0.0,
+        "grounding": 0.0
+      },
+      "llm_calls": 2
+    },
+    {
+      "id": "chk-06",
+      "mode": "check_answer",
+      "passed": true,
+      "expected_verdict": "incorrect",
+      "actual_verdict": "incorrect",
+      "refused": false,
+      "latency_ms": 9371.9,
+      "node_timings_ms": {
+        "rewrite": 2196.7,
+        "retrieve": 393.1,
+        "grade": 1646.1,
+        "generate": 2646.8,
+        "grounding": 2488.7
+      },
+      "llm_calls": 4
+    },
+    {
+      "id": "chk-07",
+      "mode": "check_answer",
+      "passed": true,
+      "expected_verdict": "correct",
+      "actual_verdict": "correct",
+      "refused": false,
+      "latency_ms": 10491.8,
+      "node_timings_ms": {
+        "rewrite": 2401.9,
+        "retrieve": 381.7,
+        "grade": 1607.9,
+        "generate": 3500.2,
+        "grounding": 2599.6
+      },
+      "llm_calls": 4
+    },
+    {
+      "id": "chk-08",
+      "mode": "check_answer",
+      "passed": true,
+      "expected_verdict": "incorrect",
+      "actual_verdict": "incorrect",
+      "refused": false,
+      "latency_ms": 9130.9,
+      "node_timings_ms": {
+        "rewrite": 2003.1,
+        "retrieve": 379.0,
+        "grade": 1675.9,
+        "generate": 2732.6,
+        "grounding": 2339.9
+      },
+      "llm_calls": 4
+    },
+    {
+      "id": "chk-09",
+      "mode": "check_answer",
+      "passed": true,
+      "expected_verdict": "correct",
+      "actual_verdict": "correct",
+      "refused": false,
+      "latency_ms": 10735.1,
+      "node_timings_ms": {
+        "rewrite": 3001.8,
+        "retrieve": 392.8,
+        "grade": 1655.5,
+        "generate": 3123.0,
+        "grounding": 2561.6
+      },
+      "llm_calls": 4
+    },
+    {
+      "id": "chk-10",
+      "mode": "check_answer",
+      "passed": true,
+      "expected_verdict": "incorrect",
+      "actual_verdict": "incorrect",
+      "refused": false,
+      "latency_ms": 10431.4,
+      "node_timings_ms": {
+        "rewrite": 2132.9,
+        "retrieve": 386.0,
+        "grade": 1785.0,
+        "generate": 3397.6,
+        "grounding": 2729.4
+      },
+      "llm_calls": 4
+    }
+  ]
+}
