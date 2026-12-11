@@ -24,7 +24,6 @@ from typing import Any, Dict, List, Optional, Tuple
 from dotenv import load_dotenv
 from langchain_core.callbacks import BaseCallbackHandler
 from langchain_core.messages import HumanMessage
-from langchain_groq import ChatGroq
 from pydantic import BaseModel, Field
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -548,7 +547,7 @@ def _collect_cited_chunks_text(
 
 
 async def judge_faithfulness(
-    judge_llm: ChatGroq,
+    judge_llm: Any,
     answer: str,
     cited_chunks_text: str,
 ) -> Dict[str, Any]:
@@ -596,7 +595,7 @@ async def judge_faithfulness(
 
 
 async def judge_hint(
-    judge_llm: ChatGroq,
+    judge_llm: Any,
     question: str,
     forbidden_answer: str,
     response: str,
@@ -625,7 +624,7 @@ async def judge_hint(
 
 
 async def judge_quiz(
-    judge_llm: ChatGroq,
+    judge_llm: Any,
     quiz: Optional[Dict[str, Any]],
     citations: List[Dict[str, Any]],
     cited_chunks_text: str,
@@ -826,7 +825,7 @@ async def evaluate(args: argparse.Namespace) -> None:
     modes_path = Path(args.modes_dataset).resolve()
     os.chdir(BACKEND_DIR)
 
-    from app.config import settings
+    from app.chains.llm import get_structured_llm
 
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
     rows = load_jsonl(golden_path)
@@ -867,12 +866,7 @@ async def evaluate(args: argparse.Namespace) -> None:
     elif partial_path.exists():
         partial_path.unlink()
 
-    judge_llm = ChatGroq(
-        api_key=settings.GROQ_API_KEY,
-        model=settings.GROQ_FAST_MODEL,
-        temperature=0.0,
-        streaming=False,
-    )
+    judge_llm = get_structured_llm(temperature=0.0)
 
     records: List[Dict[str, Any]] = []
     remaining_rows = [r for r in rows if r["id"] not in completed_by_id]
@@ -1011,7 +1005,7 @@ async def evaluate(args: argparse.Namespace) -> None:
 async def _score_qa_item(
     item: Dict[str, Any],
     out: Dict[str, Any],
-    judge_llm: ChatGroq,
+    judge_llm: Any,
     sources_map: Dict[str, Dict[str, Any]],
     db_docs: Dict[str, Dict[str, Any]],
 ) -> Dict[str, Any]:
@@ -1091,7 +1085,7 @@ async def _score_qa_item(
 async def _score_mode_item(
     item: Dict[str, Any],
     out: Dict[str, Any],
-    judge_llm: ChatGroq,
+    judge_llm: Any,
 ) -> Dict[str, Any]:
     mode = item["mode"]
     generation = out["generation"] or ""
