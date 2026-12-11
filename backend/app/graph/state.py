@@ -1,6 +1,6 @@
 """State definition for the LangGraph RAG agent."""
 
-from typing import TypedDict, List, Optional
+from typing import TypedDict, List, Optional, Dict, Any
 from langchain_core.documents import Document
 from langchain_core.messages import BaseMessage
 
@@ -12,6 +12,7 @@ class GraphState(TypedDict):
     question: str
     chat_history: List[BaseMessage]
     scope: dict
+    mode: str
 
     # Query processing
     rewritten_query: str
@@ -27,6 +28,8 @@ class GraphState(TypedDict):
     # Generation
     generation: str
     citations: list
+    quiz: Optional[Dict[str, Any]]
+    verdict: Optional[str]
 
     # Control flow
     is_relevant: bool

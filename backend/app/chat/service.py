@@ -43,16 +43,25 @@ def _generate_session_title(query: str) -> str:
     return clean_title
 
 
-async def process_chat(db, session_id: str, user_message: str, user_id: str):
+async def process_chat(
+    db,
+    session_id: str,
+    user_message: str,
+    user_id: str,
+    mode: str = "answer",
+    scope: dict | None = None,
+):
     """
     Full RAG pipeline orchestration using LangGraph agent:
     1. Save user message to DB
     2. Get conversation history and convert to LangChain format
     3. Auto-update session title if default
-    4. Run the LangGraph RAG agent (rewrite -> filter -> retrieve -> grade -> generate -> hallucination check)
+    4. Run the LangGraph RAG agent
     5. Save assistant response to DB immediately (persists even if user leaves the tab)
     6. Stream the response via SSE events
     """
+    mode = mode or "answer"
+    scope = scope or {}
     # 1. Save user message immediately and keep its ID for deduplication
     user_msg_id = await add_message(db, session_id, "user", user_message)
 
@@ -69,7 +78,7 @@ async def process_chat(db, session_id: str, user_message: str, user_id: str):
         current_title = s_row["title"]
 
     new_session_title = None
-    if current_title in ("New Research", "Research Session") or not current_title:
+    if current_title in ("New Research", "Research Session", "New Chat", "New chat") or not current_title:
         clean_title = _generate_session_title(user_message)
         if clean_title:
             await update_session_title(db, session_id, clean_title)
@@ -81,6 +90,8 @@ async def process_chat(db, session_id: str, user_message: str, user_id: str):
         result = await run_rag_agent(
             question=user_message,
             chat_history=lc_history,
+            scope=scope,
+            mode=mode,
         )
     except Exception as e:
         logger.error(f"LangGraph agent error: {e}")
@@ -88,11 +99,17 @@ async def process_chat(db, session_id: str, user_message: str, user_id: str):
             "generation": REFUSAL_MESSAGE,
             "citations": [],
             "refused": True,
+            "mode": mode,
+            "quiz": None,
+            "verdict": None,
         }
 
     generation = result.get("generation", REFUSAL_MESSAGE)
     citations = result.get("citations", [])
     refused = result.get("refused", False)
+    resolved_mode = result.get("mode", mode)
+    quiz = result.get("quiz")
+    verdict = result.get("verdict")
 
     # 5. CRITICAL: Save assistant response to SQLite immediately so that even if the user
     # switches tabs or navigates away during stream, the message is permanently saved!
@@ -112,13 +129,16 @@ async def process_chat(db, session_id: str, user_message: str, user_id: str):
                 chunk = " " + chunk
             yield json.dumps({"event": "token", "data": {"text": chunk}})
 
-        # Final event with citations and session title
+        # Final event matching contract.md done payload
         yield json.dumps({
             "event": "done",
             "data": {
                 "citations": citations,
                 "refused": refused,
                 "session_title": new_session_title or current_title,
+                "mode": resolved_mode,
+                "quiz": quiz,
+                "verdict": verdict,
             },
         })
 

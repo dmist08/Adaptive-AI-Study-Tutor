@@ -90,12 +90,15 @@ async def run_rag_agent(
     question: str,
     chat_history: list,
     scope: Optional[dict] = None,
+    mode: str = "answer",
 ) -> dict:
     """Run the async RAG agent and return the final state."""
+    resolved_mode = mode if mode in ("answer", "hint", "quiz", "check_answer") else "answer"
     initial_state = {
         "question": question,
         "chat_history": chat_history,
         "scope": scope or {},
+        "mode": resolved_mode,
         "rewritten_query": "",
         "language": "en",
         "query_en": None,
@@ -105,6 +108,8 @@ async def run_rag_agent(
         "standard_fallback": False,
         "generation": "",
         "citations": [],
+        "quiz": None,
+        "verdict": None,
         "is_relevant": False,
         "is_grounded": False,
         "refused": False,
@@ -120,4 +125,7 @@ async def run_rag_agent(
         "refused": final_state.get("refused", False),
         "language": final_state.get("language", "en"),
         "standard_fallback": final_state.get("standard_fallback", False),
+        "mode": final_state.get("mode", resolved_mode),
+        "quiz": final_state.get("quiz"),
+        "verdict": final_state.get("verdict"),
     }

@@ -18,9 +18,17 @@ async def chat_endpoint(
 ):
     """
     Chat endpoint that streams the RAG response via SSE.
-    Accepts: {session_id: str, content: str}
+    Accepts: {session_id: str, content: str, mode?: str, scope?: {standard?, subject?, medium?}}
     Returns: SSE stream of token events followed by a done event with citations.
     """
     user = await get_current_user(request, db)
-    generator = await process_chat(db, req.session_id, req.content, user["id"])
+    scope = req.scope.model_dump(exclude_none=True) if req.scope else {}
+    generator = await process_chat(
+        db,
+        req.session_id,
+        req.content,
+        user["id"],
+        mode=req.mode,
+        scope=scope,
+    )
     return EventSourceResponse(generator)

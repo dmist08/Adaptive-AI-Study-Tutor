@@ -1,7 +1,9 @@
 """Async node functions for the LangGraph RAG agent."""
 
 import asyncio
+import json
 import logging
+import re
 from typing import List, Literal, Optional
 from langchain_core.documents import Document
 from pydantic import BaseModel, Field
@@ -9,6 +11,9 @@ from ..chains.llm import get_llm, get_structured_llm
 from ..chains.retriever import HybridRetriever
 from ..chains.prompts import (
     rag_prompt,
+    hint_prompt,
+    quiz_prompt,
+    check_answer_prompt,
     rewrite_route_prompt,
     batch_grader_prompt,
     hallucination_prompt,
@@ -113,6 +118,36 @@ class GroundingCheckResult(BaseModel):
     reason: str = Field(
         default="",
         description="Brief reason if not grounded.",
+    )
+
+
+class QuizQuestionOutput(BaseModel):
+    id: str = Field(description="Question ID such as q1..q5")
+    type: Literal["mcq", "short"] = Field(description="Question type: mcq or short")
+    question: str = Field(description="Question prompt in target language")
+    options: Optional[List[str]] = Field(
+        default=None,
+        description="4 options for mcq, null for short questions",
+    )
+    answer: str = Field(description="Correct answer (exact matching option text for mcq)")
+    explanation: str = Field(description="Concise textbook-grounded explanation")
+    citation_n: int = Field(description="1-indexed source number [n] from Context")
+
+
+class QuizOutput(BaseModel):
+    intro: str = Field(description="Single-line friendly intro sentence citing [n]")
+    topic: str = Field(description="Concise quiz topic title")
+    standard: int = Field(description="Textbook standard (9-12)")
+    subject: str = Field(description="Subject key from allowed vocabulary")
+    questions: List[QuizQuestionOutput] = Field(description="Practice questions grounded in Context")
+
+
+class AnswerCheckOutput(BaseModel):
+    verdict: Literal["correct", "partially_correct", "incorrect"] = Field(
+        description="Student answer evaluation verdict"
+    )
+    explanation: str = Field(
+        description="Textbook-grounded explanation with inline [n] citations"
     )
 
 
@@ -278,6 +313,8 @@ async def retrieve(state: dict) -> dict:
             "refused": True,
             "generation": get_refusal_message(language),
             "citations": [],
+            "quiz": None,
+            "verdict": None,
         }
 
     return {"documents": documents, "standard_fallback": standard_fallback}
@@ -297,6 +334,8 @@ async def grade_documents(state: dict) -> dict:
             "refused": True,
             "generation": get_refusal_message(language),
             "citations": [],
+            "quiz": None,
+            "verdict": None,
         }
 
     docs_block = "\n\n".join([
@@ -331,6 +370,8 @@ async def grade_documents(state: dict) -> dict:
             "refused": True,
             "generation": get_refusal_message(language),
             "citations": [],
+            "quiz": None,
+            "verdict": None,
         }
 
     return {"documents": relevant_docs, "is_relevant": True}
@@ -368,16 +409,103 @@ def _build_citations_and_context(documents: List[Document]) -> tuple[list[dict],
     return citations, "\n\n".join(context_parts)
 
 
+def _normalize_quiz(
+    raw: QuizOutput,
+    citations: List[dict],
+    documents: List[Document],
+    scope: dict,
+    language: str,
+    standard_fallback: bool,
+) -> tuple[str, dict]:
+    """Enforce contract.md quiz invariants: valid citation_n, options only for mcq, one-line intro."""
+    valid_ns = [c["n"] for c in citations if c.get("n") is not None]
+    default_n = valid_ns[0] if valid_ns else 1
+
+    meta0 = documents[0].metadata if documents else {}
+    std = None
+    for candidate in (scope.get("standard"), meta0.get("standard"), raw.standard):
+        try:
+            cand_int = int(candidate)
+            if cand_int in STANDARDS:
+                std = cand_int
+                break
+        except (TypeError, ValueError):
+            continue
+    if std is None:
+        std = 10
+
+    raw_subj = scope.get("subject") or meta0.get("subject") or raw.subject
+    subj_list = _normalize_subjects([str(raw_subj).lower()], [std]) if raw_subj else []
+    subj = subj_list[0] if subj_list else ("science" if std in (9, 10) else "physics")
+
+    questions_out = []
+    letter_to_idx = {"A": 0, "B": 1, "C": 2, "D": 3}
+    for idx, q in enumerate(raw.questions[:5], start=1):
+        qid = (q.id or f"q{idx}").strip()
+        cit_n = q.citation_n if q.citation_n in valid_ns else default_n
+        qtype = q.type if q.type in ("mcq", "short") else "short"
+        clean_opts = [str(o).strip() for o in (q.options or []) if str(o).strip()]
+        ans = q.answer.strip()
+
+        item: dict = {
+            "id": qid,
+            "type": qtype,
+            "question": q.question.strip(),
+            "answer": ans,
+            "explanation": q.explanation.strip(),
+            "citation_n": cit_n,
+        }
+        if qtype == "mcq" and len(clean_opts) >= 2:
+            if ans not in clean_opts and ans.upper() in letter_to_idx:
+                opt_i = letter_to_idx[ans.upper()]
+                if opt_i < len(clean_opts):
+                    item["answer"] = clean_opts[opt_i]
+            item["options"] = clean_opts
+        else:
+            item["type"] = "short"
+        questions_out.append(item)
+
+    intro = " ".join((raw.intro or "").splitlines()).strip()
+    if not intro:
+        topic_label = (raw.topic or "this topic").strip()
+        if language == "gu":
+            intro = f"અહીં {topic_label} પર પાઠ્યપુસ્તક આધારિત ક્વિઝ છે [{default_n}]."
+        elif language == "gujlish":
+            intro = f"Ahiya {topic_label} par textbook mathi practice quiz aapi che [{default_n}]."
+        else:
+            intro = f"Here is a practice quiz on {topic_label} based on your textbook [{default_n}]."
+    elif valid_ns and not re.search(r"\[\d+\]", intro):
+        intro = f"{intro} [{default_n}]"
+
+    if standard_fallback and scope.get("standard") is not None:
+        intro = f"(Std {scope['standard']} lacked passages; drawn from other standards.) {intro}"
+
+    quiz_dict = {
+        "topic": (raw.topic or "Practice Quiz").strip(),
+        "standard": int(std),
+        "subject": subj,
+        "questions": questions_out,
+    }
+    return intro, quiz_dict
+
+
 async def generate(state: dict) -> dict:
-    """Generate a grounded answer with [n] inline citations in the question's language."""
+    """Generate response branched on Phase 4 mode (answer | hint | quiz | check_answer)."""
     question = state["question"]
     language = state.get("language", "en")
+    mode = state.get("mode", "answer") or "answer"
     documents = state.get("documents", [])
     chat_history = state.get("chat_history", [])
     scope = state.get("scope") or {}
 
     if not documents:
-        return {"generation": get_refusal_message(language), "refused": True, "citations": []}
+        return {
+            "generation": get_refusal_message(language),
+            "refused": True,
+            "citations": [],
+            "quiz": None,
+            "verdict": None,
+        }
 
     citations, context_str = _build_citations_and_context(documents)
 
@@ -394,20 +522,75 @@ async def generate(state: dict) -> dict:
         if fb else ""
     )
 
-    llm = get_llm(temperature=0.2, streaming=False)
-    prompt_value = await rag_prompt.ainvoke({
+    prompt_vars = {
         "context": context_str,
         "chat_history": chat_history,
         "question": question,
         "language_instruction": language_instruction,
         "standard_fallback_note": std_note,
         "grounding_feedback_note": fb_note,
-    })
-    response = await llm.ainvoke(prompt_value)
-    generation = str(getattr(response, "content", response)).strip()
+    }
 
-    logger.info(f"Generated response ({len(generation)} chars, lang={language}) with {len(citations)} citations")
-    return {"generation": generation, "citations": citations, "refused": False}
+    quiz_dict = None
+    verdict = None
+
+    if mode == "quiz":
+        llm = get_llm(temperature=0.1, streaming=False).with_structured_output(QuizOutput)
+        prompt_value = await quiz_prompt.ainvoke(prompt_vars)
+        raw_quiz: QuizOutput = await llm.ainvoke(prompt_value)
+        generation, quiz_dict = _normalize_quiz(
+            raw_quiz,
+            citations=citations,
+            documents=documents,
+            scope=scope,
+            language=language,
+            standard_fallback=bool(state.get("standard_fallback")),
+        )
+    elif mode == "check_answer":
+        llm = get_llm(temperature=0.0, streaming=False).with_structured_output(AnswerCheckOutput)
+        prompt_value = await check_answer_prompt.ainvoke(prompt_vars)
+        raw_check: AnswerCheckOutput = await llm.ainvoke(prompt_value)
+        verdict = raw_check.verdict
+        generation = (raw_check.explanation or "").strip()
+    elif mode == "hint":
+        llm = get_llm(temperature=0.2, streaming=False)
+        prompt_value = await hint_prompt.ainvoke(prompt_vars)
+        response = await llm.ainvoke(prompt_value)
+        generation = str(getattr(response, "content", response)).strip()
+    else:
+        llm = get_llm(temperature=0.2, streaming=False)
+        prompt_value = await rag_prompt.ainvoke(prompt_vars)
+        response = await llm.ainvoke(prompt_value)
+        generation = str(getattr(response, "content", response)).strip()
+
+    logger.info(
+        f"Generated response (mode={mode}, {len(generation)} chars, lang={language}) "
+        f"with {len(citations)} citations"
+    )
+    return {
+        "generation": generation,
+        "citations": citations,
+        "refused": False,
+        "quiz": quiz_dict,
+        "verdict": verdict,
+    }
+
+
+MODE_GROUNDING_NOTES = {
+    "answer": "",
+    "hint": (
+        "Mode is HINT: Socratic guiding questions and encouragement are expected and allowed, "
+        "provided every stated textbook concept or step is directly supported by Source documents."
+    ),
+    "quiz": (
+        "Mode is QUIZ: Verify every quiz question, option, correct answer, and explanation in the quiz JSON "
+        "is factually supported by Source documents."
+    ),
+    "check_answer": (
+        "Mode is CHECK_ANSWER: Summarizing or pointing out errors in the student's stated claim is allowed, "
+        "provided all stated textbook facts and corrections match Source documents."
+    ),
+}
 
 
 async def check_hallucination(state: dict) -> dict:
@@ -416,6 +599,8 @@ async def check_hallucination(state: dict) -> dict:
     documents = state.get("documents", [])
     retry_count = state.get("retry_count", 0)
     language = state.get("language", "en")
+    mode = state.get("mode", "answer") or "answer"
+    quiz = state.get("quiz")
 
     if state.get("refused") or not generation or not documents:
         return {"is_grounded": True}
@@ -425,17 +610,22 @@ async def check_hallucination(state: dict) -> dict:
         for i, doc in enumerate(documents)
     ])
 
+    output_to_check = generation
+    if mode == "quiz" and isinstance(quiz, dict):
+        output_to_check = f"Intro: {generation}\nQuiz JSON:\n{json.dumps(quiz, ensure_ascii=False)}"
+
     try:
         llm = get_structured_llm(temperature=0.0).with_structured_output(GroundingCheckResult)
         prompt_value = await hallucination_prompt.ainvoke({
+            "mode_note": MODE_GROUNDING_NOTES.get(mode, ""),
             "documents": docs_text,
-            "generation": generation,
+            "generation": output_to_check,
         })
         result: GroundingCheckResult = await llm.ainvoke(prompt_value)
         is_grounded = bool(result.is_grounded)
         logger.info(
             f"Grounding check: {'grounded' if is_grounded else 'NOT grounded'} "
-            f"(retry={retry_count}, reason={result.reason[:100]!r})"
+            f"(mode={mode}, retry={retry_count}, reason={result.reason[:100]!r})"
         )
 
         if is_grounded:
@@ -455,6 +645,8 @@ async def check_hallucination(state: dict) -> dict:
             "retry_count": retry_count + 1,
             "generation": get_refusal_message(language),
             "citations": [],
+            "quiz": None,
+            "verdict": None,
         }
     except Exception as exc:
         if _is_rate_limit_error(exc):
@@ -466,4 +658,6 @@ async def check_hallucination(state: dict) -> dict:
             "retry_count": retry_count + 1,
             "generation": get_refusal_message(language),
             "citations": [],
+            "quiz": None,
+            "verdict": None,
         }

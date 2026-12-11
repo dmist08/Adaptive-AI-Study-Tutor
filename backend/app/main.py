@@ -14,6 +14,7 @@ from .auth.router import router as auth_router
 from .sessions.router import router as sessions_router
 from .documents.router import router as documents_router
 from .chat.router import router as chat_router
+from .progress.router import quiz_router, progress_router
 
 logging.basicConfig(
     level=logging.INFO,
@@ -68,6 +69,8 @@ app.include_router(auth_router, prefix="/api/auth", tags=["Auth"])
 app.include_router(sessions_router, prefix="/api/sessions", tags=["Sessions"])
 app.include_router(documents_router, prefix="/api/documents", tags=["Documents"])
 app.include_router(chat_router, prefix="/api/chat", tags=["Chat"])
+app.include_router(quiz_router, prefix="/api/quiz", tags=["Quiz"])
+app.include_router(progress_router, prefix="/api/progress", tags=["Progress"])
 
 
 @app.get("/api/health")

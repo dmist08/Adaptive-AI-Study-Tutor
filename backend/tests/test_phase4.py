@@ -1,0 +1,376 @@
+"""Unit and API contract tests for Phase 4 (modes, scope, quiz attempts, weak topics)."""
+
+import json
+from types import SimpleNamespace
+from unittest.mock import AsyncMock, MagicMock
+
+import httpx
+import pytest
+
+from app.database import get_db
+from app.graph.nodes import (
+    AnswerCheckOutput,
+    GraderResult,
+    GroundingCheckResult,
+    QueryAnalysis,
+    QuizOutput,
+    QuizQuestionOutput,
+)
+from app.graph.rag_graph import run_rag_agent
+from app.main import app
+
+
+SAMPLE_DOC = {
+    "chunk_id": "c10-light",
+    "text": (
+        "The angle of incidence is equal to the angle of reflection. "
+        "The incident ray, the normal to the mirror at the point of incidence, "
+        "and the reflected ray all lie in the same plane. "
+        "A concave mirror converges parallel light rays to its principal focus."
+    ),
+    "metadata": {
+        "document_id": "std10-en-science",
+        "textbook_name": "Science (Std 10, English)",
+        "standard": 10,
+        "subject": "science",
+        "medium": "en",
+        "page_number": 144,
+        "official_url": "https://example.org/std10-science.pdf",
+    },
+    "rrf_score": 0.04,
+}
+
+
+def _mock_retrieval_and_fast(monkeypatch, *, grounded: bool = True, query: str = "laws of reflection"):
+    async def fake_hybrid(q, filters, **kwargs):
+        return ([SAMPLE_DOC], False)
+
+    monkeypatch.setattr("app.chains.retriever.hybrid_search_with_meta", fake_hybrid)
+
+    def make_structured(schema):
+        m = MagicMock()
+        if schema is QueryAnalysis:
+            m.ainvoke = AsyncMock(return_value=QueryAnalysis(
+                rewritten_query=query,
+                language="en",
+                standards=[],
+                subjects=["science"],
+            ))
+        elif schema is GraderResult:
+            m.ainvoke = AsyncMock(return_value=GraderResult(relevant_doc_numbers=[1]))
+        elif schema is GroundingCheckResult:
+            m.ainvoke = AsyncMock(return_value=GroundingCheckResult(
+                is_grounded=grounded,
+                reason="" if grounded else "unsupported claim",
+            ))
+        return m
+
+    mock_fast = MagicMock()
+    mock_fast.with_structured_output.side_effect = make_structured
+    monkeypatch.setattr("app.graph.nodes.get_structured_llm", lambda temperature=0.0: mock_fast)
+
+
+@pytest.mark.asyncio
+async def test_hint_mode_generates_guiding_hint_without_quiz_or_verdict(monkeypatch):
+    _mock_retrieval_and_fast(monkeypatch, grounded=True)
+
+    hint_text = (
+        "Think about the ray striking the mirror and the normal drawn at the point of incidence [1]. "
+        "How should the angle it makes coming in compare to the angle going out [1]?"
+    )
+    mock_llm = MagicMock()
+    mock_llm.ainvoke = AsyncMock(return_value=SimpleNamespace(content=hint_text))
+    monkeypatch.setattr("app.graph.nodes.get_llm", lambda **kwargs: mock_llm)
+
+    out = await run_rag_agent(
+        "What is the relation between angle of incidence and angle of reflection?",
+        [],
+        scope={"standard": 10},
+        mode="hint",
+    )
+    assert out["refused"] is False
+    assert out["mode"] == "hint"
+    assert out["quiz"] is None
+    assert out["verdict"] is None
+    assert "[1]" in out["generation"]
+    assert "equal to" not in out["generation"].lower()
+
+
+@pytest.mark.asyncio
+async def test_quiz_mode_normalizes_contract_and_refuses_if_ungrounded(monkeypatch):
+    _mock_retrieval_and_fast(monkeypatch, grounded=True)
+
+    raw_quiz = QuizOutput(
+        intro="Here is a 2-question quiz on reflection.",
+        topic="Light: reflection",
+        standard=10,
+        subject="physics",  # should normalize to 'science' for Std 10
+        questions=[
+            QuizQuestionOutput(
+                id="q1",
+                type="mcq",
+                question="How does the angle of incidence compare to the angle of reflection?",
+                options=["Greater", "Equal", "Half", "Zero"],
+                answer="B",  # single letter should resolve to clean option "Equal"
+                explanation="The angle of incidence equals the angle of reflection.",
+                citation_n=99,  # out-of-range citation_n should clamp to 1
+            ),
+            QuizQuestionOutput(
+                id="q2",
+                type="short",
+                question="Which mirror converges parallel light rays to its principal focus?",
+                options=["dummy"],  # should be omitted for short type
+                answer="A concave mirror",
+                explanation="A concave mirror converges parallel rays.",
+                citation_n=1,
+            ),
+        ],
+    )
+
+    mock_structured_gen = MagicMock()
+    mock_structured_gen.ainvoke = AsyncMock(return_value=raw_quiz)
+    mock_llm = MagicMock()
+    mock_llm.with_structured_output.return_value = mock_structured_gen
+    monkeypatch.setattr("app.graph.nodes.get_llm", lambda **kwargs: mock_llm)
+
+    out = await run_rag_agent(
+        "Quiz me on laws of reflection",
+        [],
+        scope={"standard": 10},
+        mode="quiz",
+    )
+    assert out["refused"] is False
+    assert out["mode"] == "quiz"
+    assert out["verdict"] is None
+    assert "\n" not in out["generation"]
+    assert "[1]" in out["generation"]
+    quiz = out["quiz"]
+    assert quiz is not None
+    assert quiz["standard"] == 10
+    assert quiz["subject"] == "science"
+    assert len(quiz["questions"]) == 2
+    q1, q2 = quiz["questions"]
+    assert q1["answer"] == "Equal"
+    assert q1["citation_n"] == 1
+    assert "options" in q1 and len(q1["options"]) == 4
+    assert "options" not in q2
+
+    # Ungrounded after 1 retry -> refused=True and quiz cleared
+    _mock_retrieval_and_fast(monkeypatch, grounded=False)
+    out_refused = await run_rag_agent("Quiz me on laws of reflection", [], scope={"standard": 10}, mode="quiz")
+    assert out_refused["refused"] is True
+    assert out_refused["quiz"] is None
+    assert out_refused["citations"] == []
+
+
+@pytest.mark.asyncio
+async def test_check_answer_mode_returns_verdict_and_citations(monkeypatch):
+    _mock_retrieval_and_fast(monkeypatch, grounded=True)
+
+    mock_structured_gen = MagicMock()
+    mock_structured_gen.ainvoke = AsyncMock(return_value=AnswerCheckOutput(
+        verdict="incorrect",
+        explanation=(
+            "Your answer is incorrect. The angle of incidence is equal to the angle of reflection, "
+            "not twice as large [1]."
+        ),
+    ))
+    mock_llm = MagicMock()
+    mock_llm.with_structured_output.return_value = mock_structured_gen
+    monkeypatch.setattr("app.graph.nodes.get_llm", lambda **kwargs: mock_llm)
+
+    out = await run_rag_agent(
+        "Question: State the law of reflection. Student answer: Angle of incidence is twice the angle of reflection.",
+        [],
+        scope={"standard": 10},
+        mode="check_answer",
+    )
+    assert out["refused"] is False
+    assert out["mode"] == "check_answer"
+    assert out["verdict"] == "incorrect"
+    assert out["quiz"] is None
+    assert "[1]" in out["generation"]
+    assert out["citations"][0]["n"] == 1
+
+
+@pytest.mark.asyncio
+async def test_chat_stream_contract_mode_and_scope(monkeypatch):
+    captured_calls = []
+
+    async def fake_add_message(db, session_id, role, content, citations=None, refused=False):
+        return "msg-1"
+
+    async def fake_get_history(db, session_id, user_id, limit=50):
+        return []
+
+    async def fake_run_rag(question, chat_history, scope=None, mode="answer"):
+        captured_calls.append({"question": question, "scope": scope, "mode": mode})
+        quiz_payload = (
+            {
+                "topic": "Light: reflection",
+                "standard": 10,
+                "subject": "science",
+                "questions": [{
+                    "id": "q1",
+                    "type": "short",
+                    "question": "State the law of reflection.",
+                    "answer": "Angle of incidence equals angle of reflection.",
+                    "explanation": "Direct law.",
+                    "citation_n": 1,
+                }],
+            }
+            if mode == "quiz"
+            else None
+        )
+        return {
+            "generation": "Angle of incidence equals angle of reflection [1].",
+            "citations": [{
+                "n": 1,
+                "document_id": "std10-en-science",
+                "textbook_name": "Science (Std 10, English)",
+                "standard": 10,
+                "subject": "science",
+                "medium": "en",
+                "page_number": 144,
+                "snippet": "The angle of incidence is equal...",
+                "official_url": None,
+            }],
+            "refused": False,
+            "mode": mode,
+            "quiz": quiz_payload,
+            "verdict": None,
+        }
+
+    monkeypatch.setattr("app.chat.router.get_current_user", AsyncMock(return_value={"id": "user-1"}))
+    monkeypatch.setattr("app.chat.service.add_message", fake_add_message)
+    monkeypatch.setattr("app.chat.service.get_session_history", fake_get_history)
+    monkeypatch.setattr("app.chat.service.update_session_title", AsyncMock())
+    monkeypatch.setattr("app.chat.service.run_rag_agent", fake_run_rag)
+
+    mock_cursor = MagicMock()
+    mock_cursor.fetchone = AsyncMock(return_value={"title": "New Chat"})
+    mock_db = MagicMock()
+    mock_db.execute = AsyncMock(return_value=mock_cursor)
+
+    async def override_db():
+        yield mock_db
+
+    app.dependency_overrides[get_db] = override_db
+    try:
+        transport = httpx.ASGITransport(app=app)
+        async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
+            # 1) Explicit mode + scope.standard
+            r1 = await client.post("/api/chat/stream", json={
+                "session_id": "sess-1",
+                "content": "Quiz me on light reflection",
+                "mode": "quiz",
+                "scope": {"standard": 10},
+            })
+            assert r1.status_code == 200
+            done_events = []
+            for line in r1.text.splitlines():
+                if line.startswith("data: "):
+                    ev = json.loads(line[6:])
+                    if ev.get("event") == "done":
+                        done_events.append(ev["data"])
+            assert len(done_events) == 1
+            d1 = done_events[0]
+            assert set(d1.keys()) >= {"citations", "refused", "session_title", "mode", "quiz", "verdict"}
+            assert d1["mode"] == "quiz"
+            assert d1["quiz"]["standard"] == 10
+            assert d1["verdict"] is None
+
+            # 2) Omitted mode and omitted scope
+            r2 = await client.post("/api/chat/stream", json={
+                "session_id": "sess-1",
+                "content": "What is reflection?",
+            })
+            assert r2.status_code == 200
+
+        assert captured_calls[0] == {"question": "Quiz me on light reflection", "scope": {"standard": 10}, "mode": "quiz"}
+        assert captured_calls[1] == {"question": "What is reflection?", "scope": {}, "mode": "answer"}
+    finally:
+        app.dependency_overrides.clear()
+
+
+@pytest.mark.asyncio
+async def test_quiz_attempts_and_weak_topics_endpoints(monkeypatch):
+    mock_db = MagicMock()
+    executed_queries = []
+
+    async def fake_execute(query, params=None):
+        executed_queries.append((query, params))
+        cur = MagicMock()
+        if "SELECT user_id FROM sessions" in query:
+            cur.fetchone = AsyncMock(return_value={"user_id": "user-1"})
+        elif "FROM quiz_attempts" in query:
+            cur.fetchall = AsyncMock(return_value=[
+                {"standard": 10, "subject": "science", "topic": "Light: reflection", "attempts": 2, "avg_score": 0.4},
+                {"standard": 10, "subject": "science", "topic": "Acids and Bases", "attempts": 1, "avg_score": 0.6},
+            ])
+        return cur
+
+    mock_db.execute = AsyncMock(side_effect=fake_execute)
+    mock_db.commit = AsyncMock()
+
+    async def override_db():
+        yield mock_db
+
+    app.dependency_overrides[get_db] = override_db
+    try:
+        transport = httpx.ASGITransport(app=app)
+        async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
+            # Unauthenticated check before mocking auth
+            unauth = await client.get("/api/progress/weak-topics")
+            assert unauth.status_code == 401
+
+            monkeypatch.setattr("app.progress.router.get_current_user", AsyncMock(return_value={"id": "user-1"}))
+
+            # Validation: score > total -> 422
+            bad = await client.post("/api/quiz/attempts", json={
+                "session_id": "sess-1",
+                "standard": 10,
+                "subject": "science",
+                "topic": "Light: reflection",
+                "score": 6,
+                "total": 5,
+            })
+            assert bad.status_code == 422
+
+            # Valid save -> 201 {id}
+            ok = await client.post("/api/quiz/attempts", json={
+                "session_id": "sess-1",
+                "standard": 10,
+                "subject": "science",
+                "topic": "Light: reflection",
+                "score": 3,
+                "total": 5,
+            })
+            assert ok.status_code == 201
+            assert "id" in ok.json() and ok.json()["id"]
+
+            # Populated weak topics -> ordered worst first with exact fields
+            wt = await client.get("/api/progress/weak-topics")
+            assert wt.status_code == 200
+            data = wt.json()
+            assert data == [
+                {"standard": 10, "subject": "science", "topic": "Light: reflection", "attempts": 2, "avg_score": 0.4},
+                {"standard": 10, "subject": "science", "topic": "Acids and Bases", "attempts": 1, "avg_score": 0.6},
+            ]
+            weak_sql = [q for q, _ in executed_queries if "FROM quiz_attempts" in q][0]
+            assert "INTERVAL '30 days'" in weak_sql
+            assert "ORDER BY avg_score ASC" in weak_sql
+            assert "LIMIT %s" in weak_sql
+
+            # Empty weak topics -> []
+            async def empty_execute(query, params=None):
+                cur = MagicMock()
+                cur.fetchall = AsyncMock(return_value=[])
+                return cur
+
+            mock_db.execute = AsyncMock(side_effect=empty_execute)
+            wt_empty = await client.get("/api/progress/weak-topics")
+            assert wt_empty.status_code == 200
+            assert wt_empty.json() == []
+    finally:
+        app.dependency_overrides.clear()
