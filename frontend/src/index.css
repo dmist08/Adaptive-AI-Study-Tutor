@@ -42,7 +42,7 @@ a, button, input, select, textarea { -webkit-tap-highlight-color: transparent; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 a, button { touch-action: manipulation; }
 button:disabled { opacity: .65; cursor: not-allowed; }
-::placeholder { color: var(--muted); opacity: 1; }
+body :is(input, textarea)::placeholder { color: var(--muted); opacity: 1; }
 
 .reading-column { width: min(var(--reading), calc(100% - var(--gutter) * 2)); margin-inline: auto; }
 .page-pad { padding-block: clamp(2rem, 7vw, 4.5rem); }
