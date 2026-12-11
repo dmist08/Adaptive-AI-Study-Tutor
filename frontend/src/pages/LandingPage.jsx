@@ -21,7 +21,7 @@ export default function LandingPage() {
       <PublicHeader action={!user && <Link to="/login" className="button">Sign in</Link>} />
       <main className="landing-page">
         <section className="landing-intro" aria-labelledby="landing-title">
-          <h1 id="landing-title">Study from your Gujarat Board textbooks</h1>
+          <h1 id="landing-title">Study your <span>Gujarat Board</span> textbooks</h1>
           <p>For Std 9–12 students in English and Gujarati medium.</p>
           <Link className="button button-primary" to={target}>Open study tutor <ArrowRight size={17} aria-hidden="true" /></Link>
         </section>
