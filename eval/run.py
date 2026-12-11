@@ -176,6 +176,21 @@ def load_jsonl(path: Path) -> List[Dict[str, Any]]:
     return rows
 
 
+def load_gujlish_dataset(gujlish_path: Path, golden_rows: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """Load eval/gujlish.jsonl, resolving expected labels from each item's source_id in golden.jsonl."""
+    if not gujlish_path.exists():
+        return []
+    by_id = {r["id"]: r for r in golden_rows if r.get("id")}
+    loaded: List[Dict[str, Any]] = []
+    for row in load_jsonl(gujlish_path):
+        src_id = row.get("source_id")
+        base = by_id.get(src_id, {}) if src_id else {}
+        merged = dict(base)
+        merged.update({k: v for k, v in row.items() if v is not None})
+        loaded.append(merged)
+    return loaded
+
+
 def load_gujlish_todo(todo_path: Path, golden_rows: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     """Load filled Gujlish prompts from gujlish_todo.md, inheriting expected labels from golden.jsonl."""
     if not todo_path.exists():
@@ -226,9 +241,14 @@ def stratified_subset(rows: List[Dict[str, Any]], size: int = 30, seed: int = 42
         return list(rows)
     rng = random.Random(seed)
     buckets: Dict[str, List[Dict[str, Any]]] = {
-        "en_ans": [r for r in rows if not r.get("must_refuse") and r.get("language") == "en"],
-        "gu_ans": [r for r in rows if not r.get("must_refuse") and r.get("language") == "gu"],
-        "gujlish_ans": [r for r in rows if not r.get("must_refuse") and r.get("language") == "gujlish"],
+        "en_ans": [r for r in rows if not r.get("must_refuse") and r.get("language") == "en" and not r.get("style")],
+        "gu_ans": [r for r in rows if not r.get("must_refuse") and r.get("language") == "gu" and not r.get("style")],
+        "gujlish_roman": [r for r in rows if not r.get("must_refuse") and r.get("style") == "roman"],
+        "gujlish_script": [r for r in rows if not r.get("must_refuse") and r.get("style") == "script"],
+        "gujlish_other": [
+            r for r in rows
+            if not r.get("must_refuse") and r.get("language") == "gujlish" and not r.get("style")
+        ],
         "refuse": [r for r in rows if r.get("must_refuse")],
     }
     total = len(rows)
@@ -703,21 +723,58 @@ def compute_summary(
             "node_latency_ms": node_latency_ms,
         }
 
+    by_id = {r["id"]: r for r in records if r.get("id")}
     en_digital_rows = [
         r for r in records
         if r["language"] == "en"
+        and not r.get("style")
         and not r["must_refuse"]
         and (indexed_book_ids is None or r.get("expected_book") in indexed_book_ids)
     ]
     summary = {
         "overall": _agg(records),
-        "en": _agg([r for r in records if r["language"] == "en"]),
+        "en": _agg([r for r in records if r["language"] == "en" and not r.get("style")]),
         "en_digital": _agg(en_digital_rows),
-        "gu": _agg([r for r in records if r["language"] == "gu"]),
+        "gu": _agg([r for r in records if r["language"] == "gu" and not r.get("style")]),
     }
-    gujlish_rows = [r for r in records if r["language"] == "gujlish"]
+
+    def _with_source_gap(sub_rows: List[Dict[str, Any]]) -> Dict[str, Any]:
+        stats = _agg(sub_rows)
+        paired = [
+            by_id[r["source_id"]]
+            for r in sub_rows
+            if not r["must_refuse"] and r.get("source_id") in by_id
+        ]
+        if paired:
+            src_r5 = round(sum(1.0 if s["recall_at_5"] else 0.0 for s in paired) / len(paired), 4)
+            src_b5 = round(sum(1.0 if s["recall_at_5_book"] else 0.0 for s in paired) / len(paired), 4)
+            stats["source_paired_count"] = len(paired)
+            stats["source_recall_at_5"] = src_r5
+            stats["source_recall_at_5_book"] = src_b5
+            stats["recall_gap_pp"] = (
+                round((stats["recall_at_5"] - src_r5) * 100.0, 1)
+                if stats["recall_at_5"] is not None
+                else None
+            )
+        else:
+            stats["source_paired_count"] = 0
+            stats["source_recall_at_5"] = None
+            stats["source_recall_at_5_book"] = None
+            stats["recall_gap_pp"] = None
+        return stats
+
+    roman_rows = [r for r in records if r.get("style") == "roman"]
+    script_rows = [r for r in records if r.get("style") == "script"]
+    gujlish_rows = [
+        r for r in records
+        if r.get("style") in ("roman", "script") or r["language"] == "gujlish"
+    ]
     if gujlish_rows:
-        summary["gujlish"] = _agg(gujlish_rows)
+        summary["gujlish"] = _with_source_gap(gujlish_rows)
+    if roman_rows:
+        summary["gujlish-roman"] = _with_source_gap(roman_rows)
+    if script_rows:
+        summary["gujlish-script"] = _with_source_gap(script_rows)
     return summary
 
 
@@ -728,20 +785,31 @@ def _fmt_pct(val: Optional[float]) -> str:
 def print_summary_table(name: str, summary: Dict[str, Any], mode_summary: Optional[Dict[str, Any]] = None) -> None:
     print(f"\n=== Eval Results: {name} ===")
     header = (
-        f"{'Slice':<11} | {'N':>4} | {'Recall@5':>8} | {'Book@5':>7} | "
+        f"{'Slice':<15} | {'N':>4} | {'Recall@5':>8} | {'Book@5':>7} | "
         f"{'Faithful':>8} | {'CitAcc':>7} | {'RefAcc':>7} | {'p50(ms)':>8} | {'p95(ms)':>8} | {'LLM/q':>5}"
     )
     print(header)
     print("-" * len(header))
-    for label in ("overall", "en", "en_digital", "gu", "gujlish"):
+    for label in ("overall", "en", "en_digital", "gu", "gujlish", "gujlish-roman", "gujlish-script"):
         if label not in summary:
             continue
         s = summary[label]
         print(
-            f"{label:<11} | {s['count']:>4} | {_fmt_pct(s['recall_at_5']):>8} | {_fmt_pct(s['recall_at_5_book']):>7} | "
+            f"{label:<15} | {s['count']:>4} | {_fmt_pct(s['recall_at_5']):>8} | {_fmt_pct(s['recall_at_5_book']):>7} | "
             f"{_fmt_pct(s['faithfulness']):>8} | {_fmt_pct(s['citation_accuracy']):>7} | {_fmt_pct(s['refusal_accuracy']):>7} | "
             f"{str(s['latency_p50_ms'] or 'n/a'):>8} | {str(s['latency_p95_ms'] or 'n/a'):>8} | {str(s['llm_calls_per_question'] or 'n/a'):>5}"
         )
+    gujlish_cmp = [lbl for lbl in ("gujlish-roman", "gujlish-script") if lbl in summary]
+    if gujlish_cmp:
+        print("\n--- Gujlish vs Source Recall ---")
+        for lbl in gujlish_cmp:
+            s = summary[lbl]
+            gap = f"{s['recall_gap_pp']:+.1f}pp" if s.get("recall_gap_pp") is not None else "n/a"
+            print(
+                f"  {lbl:<15} | N_ans={s['answerable_count']} (paired={s['source_paired_count']}) | "
+                f"Recall@5={_fmt_pct(s['recall_at_5'])} vs Source={_fmt_pct(s.get('source_recall_at_5'))} (gap={gap}) | "
+                f"Book@5={_fmt_pct(s['recall_at_5_book'])} vs Source={_fmt_pct(s.get('source_recall_at_5_book'))}"
+            )
     overall_nodes = (summary.get("overall") or {}).get("node_latency_ms")
     if overall_nodes:
         parts = [f"{k}: mean={overall_nodes[k]['mean_ms']}ms p50={overall_nodes[k]['p50_ms']}ms" for k in TIMING_KEYS]
@@ -762,11 +830,23 @@ async def evaluate(args: argparse.Namespace) -> None:
 
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
     rows = load_jsonl(golden_path)
+    gujlish_path = Path(getattr(args, "gujlish_dataset", str(EVAL_DIR / "gujlish.jsonl"))).resolve()
+    gujlish_file_rows = load_gujlish_dataset(gujlish_path, rows)
+    existing_ids = {r["id"] for r in rows}
+    if gujlish_file_rows:
+        print(f"Loaded {len(gujlish_file_rows)} Gujlish questions from {gujlish_path.name}")
+        for r in gujlish_file_rows:
+            if r["id"] not in existing_ids:
+                rows.append(r)
+                existing_ids.add(r["id"])
     gujlish_todo_path = Path(getattr(args, "gujlish_todo", str(EVAL_DIR / "gujlish_todo.md"))).resolve()
     gujlish_rows = load_gujlish_todo(gujlish_todo_path, rows)
     if gujlish_rows:
-        print(f"Loaded {len(gujlish_rows)} filled Gujlish questions from {gujlish_todo_path.name}")
-        rows.extend(gujlish_rows)
+        print(f"Loaded {len(gujlish_rows)} extra Gujlish questions from {gujlish_todo_path.name}")
+        for r in gujlish_rows:
+            if r["id"] not in existing_ids:
+                rows.append(r)
+                existing_ids.add(r["id"])
     sources_map = load_sources_map()
     db_info = get_indexed_medium_stats()
     db_docs = db_info.pop("db_docs", {}) if isinstance(db_info, dict) else {}
@@ -976,6 +1056,8 @@ async def _score_qa_item(
 
     return {
         "id": item["id"],
+        "source_id": item.get("source_id"),
+        "style": item.get("style"),
         "language": item["language"],
         "standard": item.get("standard"),
         "subject": item.get("subject"),
@@ -1086,6 +1168,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Run RAG evaluation suite.")
     parser.add_argument("--name", required=True, help="Output result name (writes eval/results/<name>.json)")
     parser.add_argument("--dataset", default=str(EVAL_DIR / "golden.jsonl"), help="Path to golden JSONL")
+    parser.add_argument("--gujlish-dataset", default=str(EVAL_DIR / "gujlish.jsonl"), help="Path to Gujlish JSONL")
     parser.add_argument("--gujlish-todo", default=str(EVAL_DIR / "gujlish_todo.md"), help="Optional Gujlish prompt fill file")
     parser.add_argument("--modes-dataset", default=str(EVAL_DIR / "modes.jsonl"), help="Path to Phase 4 modes JSONL")
     parser.add_argument("--include-modes", action="store_true", help="Also run Phase 4 hint/quiz/check_answer evals")

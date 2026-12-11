@@ -185,3 +185,45 @@ def test_load_gujlish_todo_and_node_latency_summary(tmp_path):
     summary = compute_summary(records)
     assert summary["overall"]["node_latency_ms"]["biggest_bottleneck"] == "generate"
     assert summary["overall"]["node_latency_ms"]["retrieve"]["mean_ms"] == 300.0
+
+
+def test_load_gujlish_dataset_and_roman_script_slices():
+    from pathlib import Path
+    from eval.run import load_gujlish_dataset, load_jsonl
+
+    repo_eval = Path(__file__).resolve().parent
+    golden = load_jsonl(repo_eval / "golden.jsonl")
+    gujlish_rows = load_gujlish_dataset(repo_eval / "gujlish.jsonl", golden)
+    assert len(gujlish_rows) == 31
+    assert sum(1 for r in gujlish_rows if r.get("style") == "roman") == 26
+    assert sum(1 for r in gujlish_rows if r.get("style") == "script") == 5
+    gl01 = next(r for r in gujlish_rows if r["id"] == "gl-01")
+    assert gl01["expected_book"] == "std9-gu-maths"
+    assert gl01["must_refuse"] is False
+    gl21 = next(r for r in gujlish_rows if r["id"] == "gl-21")
+    assert gl21["must_refuse"] is True
+
+    fake_records = [
+        {"id": "gu-std09-math-01", "language": "gu", "must_refuse": False, "refused": False,
+         "recall_at_5": True, "recall_at_5_book": True, "citation_accurate": True,
+         "expected_book": "std9-gu-maths", "faithfulness": {"score": 1.0}, "latency_ms": 100.0, "llm_calls": 4},
+        {"id": "gu-std10-sci-01", "language": "gu", "must_refuse": False, "refused": False,
+         "recall_at_5": True, "recall_at_5_book": True, "citation_accurate": True,
+         "expected_book": "std10-gu-science", "faithfulness": {"score": 1.0}, "latency_ms": 100.0, "llm_calls": 4},
+        {"id": "gl-01", "source_id": "gu-std09-math-01", "style": "roman", "language": "gujlish",
+         "must_refuse": False, "refused": False, "recall_at_5": False, "recall_at_5_book": False,
+         "citation_accurate": False, "expected_book": "std9-gu-maths", "faithfulness": {"score": 0.5},
+         "latency_ms": 120.0, "llm_calls": 4},
+        {"id": "gl-27", "source_id": "gu-std10-sci-01", "style": "script", "language": "gu",
+         "must_refuse": False, "refused": False, "recall_at_5": True, "recall_at_5_book": True,
+         "citation_accurate": True, "expected_book": "std10-gu-science", "faithfulness": {"score": 1.0},
+         "latency_ms": 110.0, "llm_calls": 4},
+    ]
+    s = compute_summary(fake_records)
+    assert s["gu"]["count"] == 2
+    assert s["gujlish-roman"]["recall_at_5"] == 0.0
+    assert s["gujlish-roman"]["source_recall_at_5"] == 1.0
+    assert s["gujlish-roman"]["recall_gap_pp"] == -100.0
+    assert s["gujlish-script"]["recall_at_5"] == 1.0
+    assert s["gujlish-script"]["source_recall_at_5"] == 1.0
+    assert s["gujlish-script"]["recall_gap_pp"] == 0.0
