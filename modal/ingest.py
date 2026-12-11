@@ -1,41 +1,58 @@
 """Phase 1b: OCR the pages that have no usable text layer, then chunk, embed and write them to Neon.
 
-    MODAL_PROFILE=ednilfire modal run --detach modal/ingest.py --stds 9,10,11,12   # books in standard order
-    MODAL_PROFILE=ednilfire modal run modal/ingest.py --book std9-gu-maths --max-pages 20
+    MODAL_PROFILE=ednilfire modal run modal/ingest.py --setup-cache
+    MODAL_PROFILE=ednilfire modal run modal/ingest.py --book std9-gu-maths --max-pages 100 --compare-pages 13,14,16
+    MODAL_PROFILE=ednilfire modal run --detach modal/ingest.py --stds 9,10
 
 Per book: `plan` lists the pages that fail the script check and have no chunks yet (so a rerun resumes
 where it stopped), `ocr` reads them in batches on a GPU, and `store` chunks, embeds and writes each batch
 with the same code as the local ingestion (app.ingest.chunker / app.ingest.run.write_chunks).
-Append-only: nothing is deleted. Stops when the database passes 450 MB.
+Comparison runs leave Neon unchanged. Ingestion is append-only and stops at the 450 MiB limit.
 """
 
+import os
+import re
 import time
 from pathlib import Path
 import modal
 
 REPO = Path(__file__).resolve().parents[1]
-BATCH = 20  # pages per OCR call
+BATCH = 50
+DPI = 200
+WORKERS = 2
 DB_LIMIT = 450 * 1024 * 1024
+MODEL_VOLUME_PATH = "/models"
 
 app = modal.App("tutor-ingest")
 pdfs = modal.Volume.from_name("tutor-pdfs")
+models = modal.Volume.from_name("tutor-surya-models", create_if_missing=True)
 db = modal.Secret.from_name("tutor-db")
 
-image = (
+base_image = (
     modal.Image.debian_slim(python_version="3.11")
     .apt_install("libgl1", "libglib2.0-0")
     .add_local_file(REPO / "backend" / "requirements.txt", "/tmp/req/requirements.txt", copy=True)
     .add_local_file(REPO / "backend" / "requirements-ingest.txt", "/tmp/req/requirements-ingest.txt", copy=True)
     .run_commands("pip install -r /tmp/req/requirements-ingest.txt")
     .env({"EMBED_MODEL_DIR": "/root/backend/models/multilingual-e5-small", "PYTHONPATH": "/root/backend"})
+)
+image = (
+    base_image
     .add_local_file(REPO / "sources.yaml", "/root/sources.yaml")
     .add_local_dir(REPO / "backend" / "models" / "multilingual-e5-small", "/root/backend/models/multilingual-e5-small")
     .add_local_dir(REPO / "backend" / "app", "/root/backend/app", ignore=["**/__pycache__"])
 )
+ocr_image = base_image.env({
+    "HF_HOME": f"{MODEL_VOLUME_PATH}/huggingface",
+    "MODEL_CACHE_DIR": f"{MODEL_VOLUME_PATH}/surya",
+    "RECOGNITION_BATCH_SIZE": "192",
+    "DETECTOR_BATCH_SIZE": "16",
+    "DETECTOR_POSTPROCESSING_CPU_WORKERS": "2",
+    "DISABLE_TQDM": "true",
+})
 
 
 def connect():
-    import os
     import psycopg
     return psycopg.connect(os.environ["DATABASE_URL"], autocommit=True, prepare_threshold=None)
 
@@ -50,39 +67,115 @@ def plan(book: dict) -> list[int]:
     return [p["page_number"] for p in pages if not page_text_ok(p["text"], book["medium"]) and p["page_number"] not in done]
 
 
-@app.function(image=image, volumes={"/pdfs": pdfs}, gpu="L4", timeout=3600, max_containers=8)
-def ocr(file: str, pages: list[int]) -> list[dict]:
-    """Surya OCR of the given pages at 200 dpi. Returns [{"page_number", "text"}]."""
-    import pymupdf
-    from PIL import Image
-    global _surya
-    if "_surya" not in globals():
+def model_locations():
+    from surya.settings import settings
+
+    for checkpoint in (settings.FOUNDATION_MODEL_CHECKPOINT, settings.DETECTOR_MODEL_CHECKPOINT):
+        name = checkpoint.removeprefix("s3://")
+        yield name, str(Path(settings.MODEL_CACHE_DIR) / name)
+
+
+@app.function(image=ocr_image, volumes={MODEL_VOLUME_PATH: models}, timeout=1800)
+def cache_models():
+    """Download Surya's pinned checkpoints once on CPU."""
+    from surya.common.s3 import download_directory
+
+    for name, path in model_locations():
+        Path(path).mkdir(parents=True, exist_ok=True)
+        download_directory(name, path)
+    models.commit()
+    print("Surya recognition and detection checkpoints cached.")
+
+
+@app.cls(
+    image=ocr_image,
+    volumes={"/pdfs": pdfs, MODEL_VOLUME_PATH: models},
+    gpu="L4",
+    cpu=2,
+    memory=8192,
+    timeout=3600,
+    max_containers=WORKERS,
+    scaledown_window=60,
+)
+class SuryaOCR:
+    @modal.enter()
+    def load_models(self):
+        from surya.common.s3 import check_manifest
+        from surya.detection import DetectionPredictor
         from surya.foundation import FoundationPredictor
         from surya.recognition import RecognitionPredictor
-        from surya.detection import DetectionPredictor
-        _surya = (RecognitionPredictor(FoundationPredictor()), DetectionPredictor())
-    rec, det = _surya
-    with pymupdf.open("/pdfs/" + file) as doc:
-        images = []
-        for p in pages:
-            pix = doc[p - 1].get_pixmap(dpi=200)
-            images.append(Image.frombytes("RGB", (pix.width, pix.height), pix.samples))
-    preds = rec(images, det_predictor=det)
-    return [{"page_number": p, "text": "\n".join(line.text for line in pred.text_lines).strip()}
-            for p, pred in zip(pages, preds)]
+
+        for name, path in model_locations():
+            if not check_manifest(path):
+                raise RuntimeError(f"Missing cached Surya model {name}. Run --setup-cache first.")
+        start = time.perf_counter()
+        self.recognizer = RecognitionPredictor(FoundationPredictor())
+        self.detector = DetectionPredictor()
+        self.worker = os.environ.get("MODAL_TASK_ID", "unknown")
+        print(f"OCR worker {self.worker} loaded cached models in {time.perf_counter() - start:.2f} s")
+
+    @modal.method()
+    def recognize(self, file: str, pages: list[int], dpi: int) -> list[dict]:
+        import pymupdf
+        import torch
+        from PIL import Image
+
+        start = time.perf_counter()
+        torch.cuda.reset_peak_memory_stats()
+        with pymupdf.open("/pdfs/" + file) as doc:
+            images = []
+            for page in pages:
+                pixmap = doc[page - 1].get_pixmap(dpi=dpi)
+                images.append(Image.frombytes("RGB", (pixmap.width, pixmap.height), pixmap.samples))
+        predictions = self.recognizer(images, det_predictor=self.detector)
+        result = [
+            {"page_number": page, "text": "\n".join(line.text for line in prediction.text_lines).strip()}
+            for page, prediction in zip(pages, predictions, strict=True)
+        ]
+        elapsed = time.perf_counter() - start
+        peak = torch.cuda.max_memory_reserved() / 2**30
+        print(f"OCR worker {self.worker} processed {len(pages)} pages in {elapsed:.2f} s at {dpi} dpi; "
+              f"peak reserved GPU memory {peak:.2f} GiB")
+        return result
+
+
+def chunk_pages(book_id: str, pages: list[dict]) -> list[dict]:
+    from app.ingest.chunker import process_chunks
+
+    cleaned = [{**p, "text": re.sub(r"<[^>]+>", "", p["text"]).replace("\x00", "")} for p in pages]
+    return [{"page": c["metadata"]["page_number"], "text": c["text"]}
+            for c in process_chunks(cleaned, {"textbook_name": book_id})]
+
+
+@app.function(image=image, secrets=[db], timeout=60)
+def database_size() -> int:
+    with connect() as conn:
+        return conn.execute("SELECT pg_database_size(current_database())").fetchone()[0]
 
 
 @app.function(image=image, secrets=[db], cpu=2, timeout=1800)
-def store(book_id: str, pages: list[dict]) -> int:
-    """Chunk, embed and write one batch; refresh the book's counts. Returns the database size in bytes."""
-    import re
-    from app.ingest.chunker import process_chunks
-    from app.ingest.run import write_chunks
-    pages = [{**p, "text": re.sub(r"<[^>]+>", "", p["text"]).replace("\x00", "")} for p in pages]
-    chunks = [{"page": c["metadata"]["page_number"], "text": c["text"]}
-              for c in process_chunks(pages, {"textbook_name": book_id})]
+def store(book_id: str, pages: list[dict], measure_only: bool) -> int:
+    """Chunk and embed a batch, optionally persist it, and report the database size."""
+    from app.ingest.run import EMBED_BATCH, write_chunks
+    from app.retrieval.embeddings import embed
+
+    chunks = chunk_pages(book_id, pages)
+    if measure_only:
+        start = time.perf_counter()
+        for i in range(0, len(chunks), EMBED_BATCH):
+            embed([chunk["text"] for chunk in chunks[i:i + EMBED_BATCH]], "passage: ")
+        elapsed = time.perf_counter() - start
+        print(f"Measured embeddings for {len(chunks)} chunks in {elapsed:.2f} s without writing to Neon.")
     with connect() as conn:
+        if measure_only:
+            return conn.execute("SELECT pg_database_size(current_database())").fetchone()[0]
         with conn.transaction():
+            conn.execute("SELECT id FROM documents WHERE id = %s FOR UPDATE", (book_id,))
+            done = {row[0] for row in conn.execute(
+                "SELECT DISTINCT page FROM chunks WHERE document_id = %s AND page = ANY(%s)",
+                (book_id, [page["page_number"] for page in pages]),
+            )}
+            chunks = [chunk for chunk in chunks if chunk["page"] not in done]
             write_chunks(conn, book_id, chunks)
             conn.execute(
                 """
@@ -95,46 +188,107 @@ def store(book_id: str, pages: list[dict]) -> int:
         return conn.execute("SELECT pg_database_size(current_database())").fetchone()[0]
 
 
+@app.function(image=image, secrets=[db], timeout=180)
+def compare_prior_chunks(book_id: str, pages: list[dict]):
+    """Compare a formula-rich earlier chunk on each page without writing sampled text."""
+    from difflib import SequenceMatcher
+    from unicodedata import normalize
+
+    current = chunk_pages(book_id, pages)
+    with connect() as conn:
+        for page in pages:
+            number = page["page_number"]
+            prior = conn.execute(
+                """SELECT id, text FROM chunks WHERE document_id = %s AND page = %s
+                   ORDER BY length(text) - length(replace(text, chr(92), '')) DESC, id LIMIT 1""",
+                (book_id, number),
+            ).fetchone()
+            if prior is None:
+                raise ValueError(f"No earlier chunk for {book_id} page {number}")
+            chunk_id, old = prior
+            old = " ".join(normalize("NFC", old).split())
+            candidates = [" ".join(normalize("NFC", chunk["text"]).split())
+                          for chunk in current if chunk["page"] == number]
+            score, new = max(((SequenceMatcher(None, old, text, autojunk=False).ratio(), text)
+                              for text in candidates), default=(0.0, ""))
+            conjunct = chr(2765)
+            escape = chr(92)
+            print(f"Prior chunk {chunk_id}, page {number}: similarity {score:.3f}; "
+                  f"Gujarati viramas {old.count(conjunct)} → {new.count(conjunct)}; "
+                  f"LaTeX escapes {old.count(escape)} → {new.count(escape)}")
+
+
 @app.function(image=image, timeout=24 * 3600)
-def run(books: list[dict], max_pages: int = 0):
+def run(books: list[dict], max_pages: int, dpi: int, compare_pages: list[int], max_runtime_seconds: int,
+        workers: int):
     """Orchestrates on Modal, so a `modal run --detach` keeps going after the local client exits."""
     jobs = []
-    for b, pending in zip(books, list(plan.map(books))):
+    remaining = max_pages
+    for b, pending in zip(books, plan.map(books), strict=True):
         print(f"{b['id']}: {len(pending)} pages to OCR")
+        if max_pages:
+            pending = pending[:remaining]
+            remaining -= len(pending)
         jobs += [(b, pending[i:i + BATCH]) for i in range(0, len(pending), BATCH)]
-    if max_pages:
-        kept, n = [], 0
-        for j in jobs:
-            if n >= max_pages:
-                break
-            kept.append(j)
-            n += len(j[1])
-        jobs = kept
     print(f"{sum(len(p) for _, p in jobs)} pages in {len(jobs)} batches")
 
-    t0, stores, size = time.time(), [], 0
-    for i, result in enumerate(ocr.starmap([(b["file"], p) for b, p in jobs], return_exceptions=True)):
-        if isinstance(result, Exception):  # skipped; a rerun picks these pages up again
-            print(f"ocr failed: {jobs[i][0]['id']} pages {jobs[i][1][0]}-{jobs[i][1][-1]}: {result}")
-            continue
-        stores.append((i, store.spawn(jobs[i][0]["id"], result)))
-    for i, s in stores:
-        try:
-            size = s.get()
-        except Exception as e:
-            print(f"store failed: {jobs[i][0]['id']} pages {jobs[i][1][0]}-{jobs[i][1][-1]}: {e}")
-            continue
-        if size > DB_LIMIT:
-            print(f"database at {size / 2**20:.0f} MB > 450 MB, stopping")
+    t0 = time.monotonic()
+    size = database_size.remote()
+    worker = SuryaOCR()
+    parallel = 1 if max_pages else workers
+    failed = 0
+    if size < DB_LIMIT and compare_pages:
+        book = books[0]
+        compare_prior_chunks.remote(book["id"], worker.recognize.remote(book["file"], compare_pages, dpi))
+    for i in range(0, len(jobs), parallel):
+        if size >= DB_LIMIT:
+            print(f"Database size reached the 450 MiB limit ({size} bytes).")
             break
-    print(f"done in {time.time() - t0:.0f} s; database {size / 2**20:.0f} MB")
+        if max_runtime_seconds and time.monotonic() - t0 >= max_runtime_seconds:
+            print("Reached the runtime budget; all submitted batches have returned.")
+            break
+        wave = jobs[i:i + parallel]
+        calls = [(book, pages, worker.recognize.spawn(book["file"], pages, dpi)) for book, pages in wave]
+        for book, pages, call in calls:
+            try:
+                result = call.get()
+                if size >= DB_LIMIT:
+                    print(f"Database limit reached before storing {book['id']} pages {pages[0]}–{pages[-1]}.")
+                    continue
+                size = store.remote(book["id"], result, bool(compare_pages))
+            except Exception as error:
+                print(f"Failed {book['id']} pages {pages[0]}–{pages[-1]}: {type(error).__name__}: {error}")
+                failed += 1
+        if failed:
+            raise RuntimeError(f"{failed} batch(es) failed; rerun to resume from pages without chunks.")
+    print(f"Done in {time.monotonic() - t0:.1f} s; database {size} bytes.")
 
 
 @app.local_entrypoint()
-def main(stds: str = "9,10", book: str = "", max_pages: int = 0):
+def main(stds: str = "9,10", book: str = "", max_pages: int = 0, dpi: int = DPI,
+         setup_cache: bool = False, compare_pages: str = "", max_runtime_seconds: int = 0,
+         workers: int = WORKERS):
     import yaml
+
+    if setup_cache:
+        cache_models.remote()
+        return
+    if dpi <= 0 or max_pages < 0 or max_runtime_seconds < 0:
+        raise ValueError("DPI must be positive and the limits must be non-negative.")
+    if not 1 <= workers <= WORKERS:
+        raise ValueError(f"Choose between 1 and {WORKERS} workers.")
+    if compare_pages and not book:
+        raise ValueError("Choose one book when comparing pages.")
+    if compare_pages and not max_pages:
+        raise ValueError("Set a page cap when comparing pages. Comparison runs do not write to Neon.")
+    comparisons = [int(page) for page in compare_pages.split(",")] if compare_pages else []
+    if any(page < 1 for page in comparisons):
+        raise ValueError("Use 1-based page numbers when comparing.")
+
     books = yaml.safe_load((REPO / "sources.yaml").read_text(encoding="utf-8"))["books"]
     wanted = {int(s) for s in stds.split(",")}
     books = sorted((b for b in books if (b["id"] == book if book else b["standard"] in wanted)),
                    key=lambda b: b["standard"])
-    run.remote(books, max_pages)
+    if not books:
+        raise ValueError("No books match the requested book ID or standards.")
+    run.remote(books, max_pages, dpi, comparisons, max_runtime_seconds, workers)
