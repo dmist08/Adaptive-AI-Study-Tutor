@@ -73,7 +73,7 @@ async def get_session_history(db: AsyncConnection, session_id: str, user_id: str
     return messages
 
 
-async def add_message(db: AsyncConnection, session_id: str, role: str, content: str, citations: list = None, refused: bool = False):
+async def add_message(db: AsyncConnection, session_id: str, role: str, content: str, citations: list = None, refused: bool = False) -> str:
     msg_id = str(uuid.uuid4())
     cit_json = json.dumps(citations) if citations else None
     await db.execute(
@@ -82,6 +82,7 @@ async def add_message(db: AsyncConnection, session_id: str, role: str, content: 
     )
     await db.execute("UPDATE sessions SET updated_at = CURRENT_TIMESTAMP WHERE id = %s", (session_id,))
     await db.commit()
+    return msg_id
 
 
 async def delete_session(db: AsyncConnection, session_id: str, user_id: str):

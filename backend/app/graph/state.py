@@ -11,13 +11,18 @@ class GraphState(TypedDict):
     # Input
     question: str
     chat_history: List[BaseMessage]
+    scope: dict
 
     # Query processing
     rewritten_query: str
+    language: str
+    query_en: Optional[str]
+    query_gu: Optional[str]
     filters: dict
 
     # Retrieval
     documents: List[Document]
+    standard_fallback: bool
 
     # Generation
     generation: str
@@ -28,3 +33,4 @@ class GraphState(TypedDict):
     is_grounded: bool
     refused: bool
     retry_count: int
+    grounding_feedback: Optional[str]

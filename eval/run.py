@@ -374,6 +374,14 @@ async def run_pipeline_question(
         state["scope"] = scope or {}
     if "language" in annotations:
         state["language"] = ""
+    if "query_en" in annotations:
+        state["query_en"] = None
+    if "query_gu" in annotations:
+        state["query_gu"] = None
+    if "standard_fallback" in annotations:
+        state["standard_fallback"] = False
+    if "grounding_feedback" in annotations:
+        state["grounding_feedback"] = None
     if "quiz" in annotations:
         state["quiz"] = None
     if "verdict" in annotations:
@@ -816,6 +824,13 @@ async def evaluate(args: argparse.Namespace) -> None:
     if partial_path.exists() and not subset_mode:
         partial_path.unlink()
     print(f"\nSaved evaluation report to {out_path}")
+
+    try:
+        from app.database import pool
+        if not pool.closed:
+            await pool.close()
+    except Exception:
+        pass
 
 
 async def _score_qa_item(

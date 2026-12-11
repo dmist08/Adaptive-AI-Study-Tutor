@@ -53,13 +53,12 @@ async def process_chat(db, session_id: str, user_message: str, user_id: str):
     5. Save assistant response to DB immediately (persists even if user leaves the tab)
     6. Stream the response via SSE events
     """
-    # 1. Save user message immediately
-    await add_message(db, session_id, "user", user_message)
+    # 1. Save user message immediately and keep its ID for deduplication
+    user_msg_id = await add_message(db, session_id, "user", user_message)
 
-    # 2. Get conversation history
-    history = await get_session_history(db, session_id, user_id, limit=10)
-    # Exclude the message we just saved to avoid duplication
-    history_for_agent = [m for m in history if m.role != "user" or m.content != user_message]
+    # 2. Get conversation history, excluding the message just saved by ID (not content)
+    history = await get_session_history(db, session_id, user_id, limit=11)
+    history_for_agent = [m for m in history if m.id != user_msg_id][-10:]
     lc_history = _convert_to_langchain_messages(history_for_agent)
 
     # 3. Auto-update session title if still default

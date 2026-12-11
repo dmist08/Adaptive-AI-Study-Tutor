@@ -1,28 +1,24 @@
-"""pgvector cosine search and Postgres full-text search over chunks."""
+"""Async pgvector cosine search and Postgres full-text search over chunks."""
 
-from psycopg.rows import dict_row
-from psycopg_pool import ConnectionPool
+import asyncio
 from ..config import settings
+from ..database import pool
 from .embeddings import embed
 
-_pool = None
-
-
-def _get_pool() -> ConnectionPool:
-    # shortcut: a sync pool because the graph nodes are sync; Phase 3 makes them async and can share the app's pool.
-    global _pool
-    if _pool is None:
-        _pool = ConnectionPool(
-            settings.DATABASE_URL, min_size=1, max_size=4,
-            kwargs={"row_factory": dict_row, "prepare_threshold": None}, open=True,
-        )
-    return _pool
-
+_pool_lock = asyncio.Lock()
 
 _SELECT = """
     SELECT c.id, c.text, c.page, d.id AS document_id, d.title, d.standard, d.subject, d.medium, d.official_url
     FROM chunks c JOIN documents d ON d.id = c.document_id
 """
+
+
+async def _ensure_pool_open() -> None:
+    """Open the shared async pool lazily when called outside FastAPI lifespan."""
+    if pool.closed:
+        async with _pool_lock:
+            if pool.closed:
+                await pool.open()
 
 
 def _filter_sql(filters: dict) -> tuple[list[str], list]:
@@ -52,25 +48,32 @@ def _to_result(r: dict) -> dict:
     }
 
 
-def _run(sql: str, params: list) -> list[dict]:
-    with _get_pool().connection() as conn:
-        # pgvector >= 0.8: keep scanning the HNSW index until LIMIT rows pass the filters
-        conn.execute("SET LOCAL hnsw.iterative_scan = relaxed_order")
-        return [_to_result(r) for r in conn.execute(sql, params).fetchall()]
+async def _run(sql: str, params: list) -> list[dict]:
+    await _ensure_pool_open()
+    async with pool.connection() as conn:
+        async with conn.transaction():
+            # pgvector >= 0.8: keep scanning the HNSW index until LIMIT rows pass the filters
+            await conn.execute("SET LOCAL hnsw.iterative_scan = relaxed_order")
+            cur = await conn.execute(sql, params)
+            rows = await cur.fetchall()
+            return [_to_result(r) for r in rows]
 
 
-def vector_search(query: str, filters: dict, top_k: int) -> list[dict]:
-    vec = embed([query], "query: ")[0]
+async def vector_search(query: str, filters: dict, top_k: int) -> list[dict]:
+    vec = (await asyncio.to_thread(embed, [query], "query: "))[0]
     clauses, params = _filter_sql(filters)
     where = f"WHERE {' AND '.join(clauses)}" if clauses else ""
     literal = "[" + ",".join(f"{x:.6f}" for x in vec) + "]"
-    return _run(f"{_SELECT} {where} ORDER BY c.embedding <=> %s::vector LIMIT %s", [*params, literal, top_k])
+    return await _run(
+        f"{_SELECT} {where} ORDER BY c.embedding <=> %s::vector LIMIT %s",
+        [*params, literal, top_k],
+    )
 
 
-def text_search(query: str, filters: dict, top_k: int) -> list[dict]:
+async def text_search(query: str, filters: dict, top_k: int) -> list[dict]:
     clauses, params = _filter_sql(filters)
     # websearch_to_tsquery ANDs every word; a full question rarely matches all of them, so OR the terms.
     tsq = "replace(websearch_to_tsquery('simple', %s)::text, ' & ', ' | ')::tsquery"
     clauses.insert(0, f"c.tsv @@ {tsq}")
     sql = f"{_SELECT} WHERE {' AND '.join(clauses)} ORDER BY ts_rank_cd(c.tsv, {tsq}) DESC LIMIT %s"
-    return _run(sql, [query, *params, query, top_k])
+    return await _run(sql, [query, *params, query, top_k])

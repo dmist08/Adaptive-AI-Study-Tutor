@@ -1,11 +1,11 @@
-"""LangGraph RAG agent - compiles the stateful graph and provides a runner."""
+"""LangGraph RAG agent - compiles the stateful async graph and provides a runner."""
 
 import logging
+from typing import Optional
 from langgraph.graph import StateGraph, END
 from .state import GraphState
 from .nodes import (
-    rewrite_query,
-    extract_filters,
+    rewrite_and_route,
     retrieve,
     grade_documents,
     generate,
@@ -30,30 +30,25 @@ def _should_continue_after_grading(state: dict) -> str:
 
 
 def _should_continue_after_hallucination(state: dict) -> str:
-    """Route after hallucination check: if not grounded and retries left, re-generate."""
-    if not state.get("is_grounded", True) and state.get("retry_count", 0) <= 1:
+    """Route after hallucination check: retry once if ungrounded, refuse and end otherwise."""
+    if not state.get("is_grounded", True) and not state.get("refused", False) and state.get("retry_count", 0) <= 1:
         return "generate"
     return "end"
 
 
-def build_rag_graph() -> StateGraph:
-    """Build and compile the LangGraph RAG agent."""
+def build_rag_graph():
+    """Build and compile the async LangGraph RAG agent."""
     workflow = StateGraph(GraphState)
 
-    # Add nodes
-    workflow.add_node("rewrite_query", rewrite_query)
-    workflow.add_node("extract_filters", extract_filters)
+    workflow.add_node("rewrite_and_route", rewrite_and_route)
     workflow.add_node("retrieve", retrieve)
     workflow.add_node("grade_documents", grade_documents)
     workflow.add_node("generate", generate)
     workflow.add_node("check_hallucination", check_hallucination)
 
-    # Define edges
-    workflow.set_entry_point("rewrite_query")
-    workflow.add_edge("rewrite_query", "extract_filters")
-    workflow.add_edge("extract_filters", "retrieve")
+    workflow.set_entry_point("rewrite_and_route")
+    workflow.add_edge("rewrite_and_route", "retrieve")
 
-    # Conditional: after retrieval, check if we got documents
     workflow.add_conditional_edges(
         "retrieve",
         _should_continue_after_retrieval,
@@ -63,7 +58,6 @@ def build_rag_graph() -> StateGraph:
         },
     )
 
-    # Conditional: after grading, check if docs are relevant
     workflow.add_conditional_edges(
         "grade_documents",
         _should_continue_after_grading,
@@ -75,7 +69,6 @@ def build_rag_graph() -> StateGraph:
 
     workflow.add_edge("generate", "check_hallucination")
 
-    # Conditional: after hallucination check, either accept or re-generate
     workflow.add_conditional_edges(
         "check_hallucination",
         _should_continue_after_hallucination,
@@ -85,45 +78,46 @@ def build_rag_graph() -> StateGraph:
         },
     )
 
-    # Compile
     graph = workflow.compile()
     logger.info("LangGraph RAG agent compiled successfully")
     return graph
 
 
-# Compile the graph once at module level
 rag_agent = build_rag_graph()
 
 
-async def run_rag_agent(question: str, chat_history: list) -> dict:
-    """Run the RAG agent and return the final state.
-
-    Args:
-        question: The user's question.
-        chat_history: List of LangChain BaseMessage objects.
-
-    Returns:
-        dict with keys: generation, citations, refused
-    """
+async def run_rag_agent(
+    question: str,
+    chat_history: list,
+    scope: Optional[dict] = None,
+) -> dict:
+    """Run the async RAG agent and return the final state."""
     initial_state = {
         "question": question,
         "chat_history": chat_history,
+        "scope": scope or {},
         "rewritten_query": "",
+        "language": "en",
+        "query_en": None,
+        "query_gu": None,
         "filters": {},
         "documents": [],
+        "standard_fallback": False,
         "generation": "",
         "citations": [],
         "is_relevant": False,
         "is_grounded": False,
         "refused": False,
         "retry_count": 0,
+        "grounding_feedback": None,
     }
 
-    # Run the graph asynchronously
     final_state = await rag_agent.ainvoke(initial_state)
 
     return {
         "generation": final_state.get("generation", ""),
         "citations": final_state.get("citations", []),
         "refused": final_state.get("refused", False),
+        "language": final_state.get("language", "en"),
+        "standard_fallback": final_state.get("standard_fallback", False),
     }
