@@ -374,3 +374,96 @@ async def test_quiz_attempts_and_weak_topics_endpoints(monkeypatch):
             assert wt_empty.json() == []
     finally:
         app.dependency_overrides.clear()
+
+
+@pytest.mark.asyncio
+async def test_daily_message_limit_enforced_per_user_ist(monkeypatch):
+    from app.config import settings
+
+    executed_sql = []
+    mock_db = MagicMock()
+
+    async def fake_execute(query, params=None):
+        executed_sql.append((query, params))
+        cur = MagicMock()
+        if "FROM messages" in query:
+            cur.fetchone = AsyncMock(return_value={"cnt": 50})
+        else:
+            cur.fetchone = AsyncMock(return_value={"title": "New Chat"})
+        return cur
+
+    mock_db.execute = AsyncMock(side_effect=fake_execute)
+    mock_rag = AsyncMock()
+    monkeypatch.setattr("app.chat.router.get_current_user", AsyncMock(return_value={"id": "user-limit"}))
+    monkeypatch.setattr("app.chat.service.run_rag_agent", mock_rag)
+    monkeypatch.setattr(settings, "DAILY_MESSAGE_LIMIT", 50)
+
+    async def override_db():
+        yield mock_db
+
+    app.dependency_overrides[get_db] = override_db
+    try:
+        transport = httpx.ASGITransport(app=app)
+        async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
+            blocked = await client.post("/api/chat/stream", json={
+                "session_id": "sess-1",
+                "content": "One message too many",
+                "mode": "answer",
+            })
+            assert blocked.status_code == 429
+            assert blocked.json()["detail"] == "Daily limit reached, try again tomorrow"
+            assert mock_rag.await_count == 0
+
+            count_sql, count_params = executed_sql[0]
+            assert "FROM messages" in count_sql
+            assert "s.user_id = %s" in count_sql
+            assert "m.role = 'user'" in count_sql
+            assert "Asia/Kolkata" in count_sql
+            assert count_params == ("user-limit",)
+
+            # Under limit (49 < 50) succeeds
+            async def allow_execute(query, params=None):
+                cur = MagicMock()
+                if "FROM messages" in query:
+                    cur.fetchone = AsyncMock(return_value={"cnt": 49})
+                else:
+                    cur.fetchone = AsyncMock(return_value={"title": "Allowed"})
+                return cur
+
+            mock_db.execute = AsyncMock(side_effect=allow_execute)
+            monkeypatch.setattr("app.chat.service.add_message", AsyncMock(return_value="m1"))
+            monkeypatch.setattr("app.chat.service.get_session_history", AsyncMock(return_value=[]))
+            mock_rag.return_value = {
+                "generation": "Grounded [1].",
+                "citations": [],
+                "refused": False,
+                "mode": "answer",
+                "quiz": None,
+                "verdict": None,
+            }
+            allowed = await client.post("/api/chat/stream", json={
+                "session_id": "sess-1",
+                "content": "Within limit",
+                "mode": "answer",
+            })
+            assert allowed.status_code == 200
+            assert mock_rag.await_count == 1
+    finally:
+        app.dependency_overrides.clear()
+
+
+@pytest.mark.asyncio
+async def test_run_rag_agent_logs_and_returns_node_timings(monkeypatch, caplog):
+    _mock_retrieval_and_fast(monkeypatch, grounded=True)
+    mock_llm = MagicMock()
+    mock_llm.ainvoke = AsyncMock(return_value=SimpleNamespace(content="Grounded answer [1]."))
+    monkeypatch.setattr("app.graph.nodes.get_llm", lambda **kwargs: mock_llm)
+
+    with caplog.at_level("INFO"):
+        out = await run_rag_agent("What is reflection?", [], scope={"standard": 10}, mode="answer")
+
+    timings = out.get("node_timings_ms")
+    assert set(timings.keys()) == {"rewrite", "retrieve", "grade", "generate", "grounding"}
+    assert all(isinstance(v, float) and v >= 0.0 for v in timings.values())
+    assert out["latency_ms"] >= 0.0
+    assert any("RAG latency breakdown (ms):" in rec.message for rec in caplog.records)

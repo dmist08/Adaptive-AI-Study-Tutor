@@ -1,10 +1,10 @@
 from fastapi import APIRouter, Depends, Request, HTTPException, status
-from pydantic import BaseModel, EmailStr
+from pydantic import BaseModel
 from psycopg import AsyncConnection
 import socket
 import re
 from ..database import get_db
-from ..models import UserResponse
+from ..models import UserResponse, UserProfileUpdate
 from .service import get_current_user
 
 router = APIRouter()
@@ -52,7 +52,7 @@ async def validate_email_endpoint(payload: EmailValidationRequest):
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"The domain '@{domain}' does not exist. Please use a real email address.",
         )
-    except Exception as e:
+    except Exception:
         # If lookup failed for network reasons, allow fallback but warn
         pass
 
@@ -95,8 +95,6 @@ async def me(request: Request, db: AsyncConnection = Depends(get_db)):
         created_at=user.get("created_at", ""),
     )
 
-
-from ..models import UserProfileUpdate
 
 @router.put("/profile", response_model=UserResponse)
 async def update_profile(

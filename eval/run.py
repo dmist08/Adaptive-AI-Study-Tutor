@@ -17,7 +17,6 @@ import random
 import re
 import sys
 import time
-from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
@@ -175,6 +174,50 @@ def load_jsonl(path: Path) -> List[Dict[str, Any]]:
             if line:
                 rows.append(json.loads(line))
     return rows
+
+
+def load_gujlish_todo(todo_path: Path, golden_rows: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """Load filled Gujlish prompts from gujlish_todo.md, inheriting expected labels from golden.jsonl."""
+    if not todo_path.exists():
+        return []
+    by_id = {r["id"]: r for r in golden_rows if r.get("id")}
+    text = todo_path.read_text(encoding="utf-8")
+    current_id: Optional[str] = None
+    loaded: List[Dict[str, Any]] = []
+    seen_ids: set[str] = set()
+
+    for raw_line in text.splitlines():
+        line = raw_line.strip()
+        if line.startswith("### "):
+            current_id = line[4:].strip()
+            continue
+        if current_id and line.lower().startswith("gujlish:"):
+            gujlish_q = line.split(":", 1)[1].strip()
+            if not gujlish_q or gujlish_q.lower() in ("todo", "[todo]", "<todo>"):
+                continue
+            base = by_id.get(current_id)
+            if not base or current_id in seen_ids:
+                continue
+            seen_ids.add(current_id)
+            entry = dict(base)
+            entry["id"] = f"gujlish-{current_id}"
+            entry["source_id"] = current_id
+            entry["language"] = "gujlish"
+            entry["question"] = gujlish_q
+            loaded.append(entry)
+    return loaded
+
+
+NODE_TIMING_BUCKETS = {
+    "rewrite_and_route": "rewrite",
+    "rewrite_query": "rewrite",
+    "extract_filters": "rewrite",
+    "retrieve": "retrieve",
+    "grade_documents": "grade",
+    "generate": "generate",
+    "check_hallucination": "grounding",
+}
+TIMING_KEYS = ("rewrite", "retrieve", "grade", "generate", "grounding")
 
 
 def stratified_subset(rows: List[Dict[str, Any]], size: int = 30, seed: int = 42) -> List[Dict[str, Any]]:
@@ -406,15 +449,23 @@ async def run_pipeline_question(
     graded_docs: List[Any] = []
     merged_state: Dict[str, Any] = dict(state)
     nodes_executed: List[str] = []
+    node_timings_ms: Dict[str, float] = {k: 0.0 for k in TIMING_KEYS}
 
     t0 = time.perf_counter()
+    step_t0 = t0
     async for update in rag_agent.astream(
         state,
         config={"callbacks": [counter]},
         stream_mode="updates",
     ):
+        now = time.perf_counter()
+        elapsed_ms = (now - step_t0) * 1000.0
+        step_t0 = now
         for node_name, patch in update.items():
             nodes_executed.append(node_name)
+            bucket = NODE_TIMING_BUCKETS.get(node_name)
+            if bucket:
+                node_timings_ms[bucket] = round(node_timings_ms[bucket] + elapsed_ms, 1)
             if not isinstance(patch, dict):
                 continue
             merged_state.update(patch)
@@ -441,6 +492,7 @@ async def run_pipeline_question(
         "retrieved_docs": retrieved_docs,
         "docs_for_gen": docs_for_gen,
         "nodes_executed": nodes_executed,
+        "node_timings_ms": node_timings_ms,
         "llm_calls": llm_calls,
         "latency_ms": round(latency_ms, 1),
     }
@@ -621,6 +673,18 @@ def compute_summary(
         must_refuse_correct = [1.0 if r["refused"] else 0.0 for r in ref]
         latencies = [r["latency_ms"] for r in sub]
         llm_calls = [r["llm_calls"] for r in sub]
+        timing_rows = [r["node_timings_ms"] for r in sub if isinstance(r.get("node_timings_ms"), dict)]
+        node_latency_ms: Optional[Dict[str, Any]] = None
+        if timing_rows:
+            node_latency_ms = {}
+            for key in TIMING_KEYS:
+                vals = [float(t.get(key, 0.0)) for t in timing_rows]
+                node_latency_ms[key] = {
+                    "mean_ms": round(sum(vals) / len(vals), 1),
+                    "p50_ms": round(_percentile(vals, 50), 1),
+                }
+            biggest = max(TIMING_KEYS, key=lambda k: node_latency_ms[k]["mean_ms"])
+            node_latency_ms["biggest_bottleneck"] = biggest
 
         return {
             "count": len(sub),
@@ -636,6 +700,7 @@ def compute_summary(
             "latency_p50_ms": round(_percentile(latencies, 50), 1) if latencies else None,
             "latency_p95_ms": round(_percentile(latencies, 95), 1) if latencies else None,
             "llm_calls_per_question": round(sum(llm_calls) / len(llm_calls), 2) if llm_calls else None,
+            "node_latency_ms": node_latency_ms,
         }
 
     en_digital_rows = [
@@ -677,6 +742,11 @@ def print_summary_table(name: str, summary: Dict[str, Any], mode_summary: Option
             f"{_fmt_pct(s['faithfulness']):>8} | {_fmt_pct(s['citation_accuracy']):>7} | {_fmt_pct(s['refusal_accuracy']):>7} | "
             f"{str(s['latency_p50_ms'] or 'n/a'):>8} | {str(s['latency_p95_ms'] or 'n/a'):>8} | {str(s['llm_calls_per_question'] or 'n/a'):>5}"
         )
+    overall_nodes = (summary.get("overall") or {}).get("node_latency_ms")
+    if overall_nodes:
+        parts = [f"{k}: mean={overall_nodes[k]['mean_ms']}ms p50={overall_nodes[k]['p50_ms']}ms" for k in TIMING_KEYS]
+        print(f"\n--- Per-node Latency (overall; bottleneck={overall_nodes.get('biggest_bottleneck')}) ---")
+        print("  " + " | ".join(parts))
     if mode_summary:
         print("\n--- Phase 4 Mode Eval ---")
         for mode_name, stats in mode_summary.items():
@@ -692,6 +762,11 @@ async def evaluate(args: argparse.Namespace) -> None:
 
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
     rows = load_jsonl(golden_path)
+    gujlish_todo_path = Path(getattr(args, "gujlish_todo", str(EVAL_DIR / "gujlish_todo.md"))).resolve()
+    gujlish_rows = load_gujlish_todo(gujlish_todo_path, rows)
+    if gujlish_rows:
+        print(f"Loaded {len(gujlish_rows)} filled Gujlish questions from {gujlish_todo_path.name}")
+        rows.extend(gujlish_rows)
     sources_map = load_sources_map()
     db_info = get_indexed_medium_stats()
     db_docs = db_info.pop("db_docs", {}) if isinstance(db_info, dict) else {}
@@ -915,6 +990,7 @@ async def _score_qa_item(
         "markers_valid": markers_valid,
         "faithfulness": faith,
         "latency_ms": out["latency_ms"],
+        "node_timings_ms": out.get("node_timings_ms"),
         "llm_calls": out["llm_calls"],
         "nodes_executed": out["nodes_executed"],
         "retrieved_sources": [
@@ -955,6 +1031,7 @@ async def _score_mode_item(
             "refused": out["refused"],
             "details": verdict,
             "latency_ms": out["latency_ms"],
+            "node_timings_ms": out.get("node_timings_ms"),
             "llm_calls": out["llm_calls"],
         }
     if mode == "quiz":
@@ -967,6 +1044,7 @@ async def _score_mode_item(
             "refused": out["refused"],
             "details": verdict,
             "latency_ms": out["latency_ms"],
+            "node_timings_ms": out.get("node_timings_ms"),
             "llm_calls": out["llm_calls"],
         }
     if mode == "check_answer":
@@ -981,6 +1059,7 @@ async def _score_mode_item(
             "actual_verdict": actual,
             "refused": out["refused"],
             "latency_ms": out["latency_ms"],
+            "node_timings_ms": out.get("node_timings_ms"),
             "llm_calls": out["llm_calls"],
         }
     raise ValueError(f"Unknown mode: {mode}")
@@ -1007,6 +1086,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Run RAG evaluation suite.")
     parser.add_argument("--name", required=True, help="Output result name (writes eval/results/<name>.json)")
     parser.add_argument("--dataset", default=str(EVAL_DIR / "golden.jsonl"), help="Path to golden JSONL")
+    parser.add_argument("--gujlish-todo", default=str(EVAL_DIR / "gujlish_todo.md"), help="Optional Gujlish prompt fill file")
     parser.add_argument("--modes-dataset", default=str(EVAL_DIR / "modes.jsonl"), help="Path to Phase 4 modes JSONL")
     parser.add_argument("--include-modes", action="store_true", help="Also run Phase 4 hint/quiz/check_answer evals")
     parser.add_argument("--subset", type=int, default=0, help="Run fixed seeded subset of N questions (e.g. 30)")

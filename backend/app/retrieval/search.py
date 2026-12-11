@@ -1,7 +1,6 @@
 """Async pgvector cosine search and Postgres full-text search over chunks."""
 
 import asyncio
-from ..config import settings
 from ..database import pool
 from .embeddings import embed
 

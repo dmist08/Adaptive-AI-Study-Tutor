@@ -3,7 +3,6 @@
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock
 import pytest
-from langchain_core.documents import Document
 
 from app.graph.nodes import (
     GraderResult,

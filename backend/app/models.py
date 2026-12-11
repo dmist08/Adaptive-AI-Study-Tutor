@@ -1,6 +1,5 @@
 from pydantic import BaseModel, Field, field_validator, model_validator
 from typing import Optional, List, Dict, Any, Literal
-from datetime import datetime
 
 
 ChatMode = Literal["answer", "hint", "quiz", "check_answer"]

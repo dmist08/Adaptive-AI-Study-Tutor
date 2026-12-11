@@ -1,6 +1,8 @@
 import json
 import logging
+from fastapi import HTTPException
 from langchain_core.messages import HumanMessage, AIMessage
+from ..config import settings
 from ..graph.rag_graph import run_rag_agent
 from ..sessions.service import add_message, get_session_history, update_session_title
 
@@ -41,6 +43,37 @@ def _generate_session_title(query: str) -> str:
     if len(clean_title) > 35:
         clean_title = clean_title[:35].rstrip()
     return clean_title
+
+
+async def check_daily_message_limit(db, user_id: str) -> None:
+    """Enforce per-user daily message cap since midnight IST (Asia/Kolkata)."""
+    limit = int(getattr(settings, "DAILY_MESSAGE_LIMIT", 50))
+    cursor = await db.execute(
+        """
+        SELECT COUNT(*)::int AS cnt
+        FROM messages m
+        JOIN sessions s ON s.id = m.session_id
+        WHERE s.user_id = %s
+          AND m.role = 'user'
+          AND m.created_at >= (
+              (date_trunc('day', timezone('Asia/Kolkata', CURRENT_TIMESTAMP)) AT TIME ZONE 'Asia/Kolkata')
+              AT TIME ZONE current_setting('TIMEZONE')
+          )
+        """,
+        (user_id,),
+    )
+    row = await cursor.fetchone()
+    if isinstance(row, dict):
+        used = int(row.get("cnt") or 0)
+    elif isinstance(row, (tuple, list)) and row:
+        used = int(row[0] or 0)
+    else:
+        used = 0
+    if used >= limit:
+        raise HTTPException(
+            status_code=429,
+            detail="Daily limit reached, try again tomorrow",
+        )
 
 
 async def process_chat(

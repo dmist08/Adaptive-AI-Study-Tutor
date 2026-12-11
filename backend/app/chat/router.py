@@ -4,7 +4,7 @@ from sse_starlette.sse import EventSourceResponse
 from ..database import get_db
 from ..auth.service import get_current_user
 from ..models import MessageCreate
-from .service import process_chat
+from .service import check_daily_message_limit, process_chat
 
 router = APIRouter()
 
@@ -22,6 +22,7 @@ async def chat_endpoint(
     Returns: SSE stream of token events followed by a done event with citations.
     """
     user = await get_current_user(request, db)
+    await check_daily_message_limit(db, user["id"])
     scope = req.scope.model_dump(exclude_none=True) if req.scope else {}
     generator = await process_chat(
         db,

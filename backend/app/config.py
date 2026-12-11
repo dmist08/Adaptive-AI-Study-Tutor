@@ -26,6 +26,7 @@ class Settings(BaseSettings):
     # Retrieval tuning
     TOP_K_VECTOR: int = 10
     TOP_K_TEXT: int = 10
+    DAILY_MESSAGE_LIMIT: int = 50
 
     # Chunking, in e5 tokens (e5 reads at most 512)
     CHUNK_SIZE: int = 400

@@ -5,7 +5,6 @@ from psycopg import AsyncConnection
 from jwt import PyJWKClient
 from fastapi import HTTPException, status, Request
 from ..config import settings
-from ..models import UserResponse
 
 logger = logging.getLogger(__name__)
 
