@@ -194,7 +194,11 @@ async def test_check_answer_mode_returns_verdict_and_citations(monkeypatch):
 async def test_chat_stream_contract_mode_and_scope(monkeypatch):
     captured_calls = []
 
-    async def fake_add_message(db, session_id, role, content, citations=None, refused=False):
+    saved_extras = []
+
+    async def fake_add_message(db, session_id, role, content, citations=None, refused=False, extra=None):
+        if role == "assistant":
+            saved_extras.append(extra)
         return "msg-1"
 
     async def fake_get_history(db, session_id, user_id, limit=50):
@@ -286,6 +290,8 @@ async def test_chat_stream_contract_mode_and_scope(monkeypatch):
 
         assert captured_calls[0] == {"question": "Quiz me on light reflection", "scope": {"standard": 10}, "mode": "quiz"}
         assert captured_calls[1] == {"question": "What is reflection?", "scope": {}, "mode": "answer"}
+        # the quiz payload is saved with the message so a reloaded chat shows the quiz card again
+        assert saved_extras[0]["mode"] == "quiz" and saved_extras[0]["quiz"]["standard"] == 10
     finally:
         app.dependency_overrides.clear()
 

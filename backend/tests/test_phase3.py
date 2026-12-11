@@ -340,7 +340,7 @@ async def test_chat_service_excludes_current_message_by_id_not_content(monkeypat
 
     saved_messages = []
 
-    async def fake_add_message(db, session_id, role, content, citations=None, refused=False):
+    async def fake_add_message(db, session_id, role, content, citations=None, refused=False, extra=None):
         msg_id = f"msg-{len(saved_messages) + 1}"
         saved_messages.append(
             ChatMessage(id=msg_id, role=role, content=content, citations=citations, refused=refused, created_at="now")
