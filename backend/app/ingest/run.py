@@ -92,10 +92,7 @@ def ingest_book(book: dict) -> dict | None:
 
     pages = extract_text_from_pdf(str(path))
     usable = [p for p in pages if page_text_ok(p["text"], book["medium"])]
-    chunks = [
-        {"page": c["metadata"]["page_number"], "text": c["text"].replace("\x00", "")}
-        for c in process_chunks(usable, {"textbook_name": book["id"]})
-    ]
+    chunks = process_chunks(usable)
     counts = {
         "page_count": len(pages), "pages_used": len(usable),
         "pages_needs_ocr": len(pages) - len(usable), "chunk_count": len(chunks),

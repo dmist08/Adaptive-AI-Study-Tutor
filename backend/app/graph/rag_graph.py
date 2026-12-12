@@ -70,10 +70,7 @@ rag_agent = build_rag_graph()
 
 _NODE_TIMING_BUCKETS = {
     "rewrite_and_route": "rewrite",
-    "rewrite_query": "rewrite",
-    "extract_filters": "rewrite",
     "retrieve": "retrieve",
-    "grade_documents": "grade",
     "generate": "generate",
     "check_hallucination": "grounding",
 }
@@ -113,7 +110,6 @@ async def run_rag_agent(
     node_timings_ms = {
         "rewrite": 0.0,
         "retrieve": 0.0,
-        "grade": 0.0,
         "generate": 0.0,
         "grounding": 0.0,
     }
@@ -133,11 +129,10 @@ async def run_rag_agent(
 
     total_ms = round((time.perf_counter() - total_t0) * 1000.0, 1)
     logger.info(
-        "RAG latency breakdown (ms): total=%.1f rewrite=%.1f retrieve=%.1f grade=%.1f generate=%.1f grounding=%.1f",
+        "RAG latency breakdown (ms): total=%.1f rewrite=%.1f retrieve=%.1f generate=%.1f grounding=%.1f",
         total_ms,
         node_timings_ms["rewrite"],
         node_timings_ms["retrieve"],
-        node_timings_ms["grade"],
         node_timings_ms["generate"],
         node_timings_ms["grounding"],
     )

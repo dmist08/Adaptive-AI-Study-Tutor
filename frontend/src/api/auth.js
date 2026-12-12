@@ -5,11 +5,6 @@ export const syncUser = async () => {
   return response.data;
 };
 
-export const getCurrentUser = async () => {
-  const response = await api.get('/api/auth/me');
-  return response.data;
-};
-
 export const validateEmail = async (email) => {
   const response = await api.post('/api/auth/validate-email', { email });
   return response.data;

@@ -140,12 +140,11 @@ class SuryaOCR:
         return result
 
 
-def chunk_pages(book_id: str, pages: list[dict]) -> list[dict]:
+def chunk_pages(pages: list[dict]) -> list[dict]:
     from app.ingest.chunker import process_chunks
 
-    cleaned = [{**p, "text": re.sub(r"<[^>]+>", "", p["text"]).replace("\x00", "")} for p in pages]
-    return [{"page": c["metadata"]["page_number"], "text": c["text"]}
-            for c in process_chunks(cleaned, {"textbook_name": book_id})]
+    cleaned = [{**p, "text": re.sub(r"<[^>]+>", "", p["text"])} for p in pages]
+    return process_chunks(cleaned)
 
 
 @app.function(image=image, secrets=[db], timeout=60)
@@ -160,7 +159,7 @@ def store(book_id: str, pages: list[dict], measure_only: bool) -> int:
     from app.ingest.run import EMBED_BATCH, write_chunks
     from app.retrieval.embeddings import embed
 
-    chunks = chunk_pages(book_id, pages)
+    chunks = chunk_pages(pages)
     if measure_only:
         start = time.perf_counter()
         for i in range(0, len(chunks), EMBED_BATCH):
@@ -195,7 +194,7 @@ def compare_prior_chunks(book_id: str, pages: list[dict]):
     from difflib import SequenceMatcher
     from unicodedata import normalize
 
-    current = chunk_pages(book_id, pages)
+    current = chunk_pages(pages)
     with connect() as conn:
         for page in pages:
             number = page["page_number"]

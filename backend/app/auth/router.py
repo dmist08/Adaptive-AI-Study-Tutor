@@ -70,32 +70,7 @@ async def sync(request: Request, db: AsyncConnection = Depends(get_db)):
     Returns the user profile with role, username, and name.
     """
     user = await get_current_user(request, db)
-    return UserResponse(
-        id=user["id"],
-        email=user["email"],
-        role=user["role"],
-        name=user.get("name", ""),
-        username=user.get("username", ""),
-        standard=user.get("standard", ""),
-        school=user.get("school", ""),
-        created_at=user.get("created_at", ""),
-    )
-
-
-@router.get("/me", response_model=UserResponse)
-async def me(request: Request, db: AsyncConnection = Depends(get_db)):
-    """Get current user profile."""
-    user = await get_current_user(request, db)
-    return UserResponse(
-        id=user["id"],
-        email=user["email"],
-        role=user["role"],
-        name=user.get("name", ""),
-        username=user.get("username", ""),
-        standard=user.get("standard", ""),
-        school=user.get("school", ""),
-        created_at=user.get("created_at", ""),
-    )
+    return UserResponse(**user)
 
 
 @router.put("/profile", response_model=UserResponse)

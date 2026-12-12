@@ -56,7 +56,6 @@ npm run dev              # http://localhost:5174, /api proxied to http://127.0.0
 |---|---|
 | `VITE_FIREBASE_*` | the six Firebase web-app values; built into the bundle and public by design |
 | `VITE_API_TARGET` | backend for the dev proxy, default `http://127.0.0.1:8000` |
-| `VITE_MOCK_TUTOR` | `1` answers hint, quiz and check with local mock data (development only) |
 
 In the Firebase console, enable the Google and Email/Password providers and add your domain under
 Authentication → Settings → Authorized domains.

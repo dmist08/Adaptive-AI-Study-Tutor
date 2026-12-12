@@ -14,11 +14,8 @@ const ProtectedRoute = ({ children }) => {
   
   if (loading) {
     return (
-      <div className="h-screen w-screen flex items-center justify-center bg-surface text-on-surface">
-        <div className="flex flex-col items-center gap-3">
-          <div className="w-8 h-8 border-4 border-primary/20 border-t-primary rounded-full animate-spin"></div>
-          <p className="text-body-md font-medium text-on-surface-variant">Loading workspace...</p>
-        </div>
+      <div className="app-loading">
+        <p className="meta thinking" role="status">Loading</p>
       </div>
     );
   }

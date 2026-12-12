@@ -1,4 +1,3 @@
-import hashlib
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from ..config import settings
 from ..retrieval.embeddings import count_tokens
@@ -13,32 +12,10 @@ text_splitter = RecursiveCharacterTextSplitter(
 )
 
 
-def process_chunks(pages_data, metadata):
-    """Process extracted PDF pages into chunks using LangChain's RecursiveCharacterTextSplitter."""
-    all_chunks = []
-
-    for page in pages_data:
-        text = page["text"]
-        if not text:
-            continue
-
-        # Use LangChain splitter for sentence-aware chunking
-        page_chunks = text_splitter.split_text(text)
-
-        for idx, chunk in enumerate(page_chunks):
-            # Deterministic hash for deduplication
-            chunk_hash_input = f"{metadata['textbook_name']}_{page['page_number']}_{idx}_{chunk}"
-            chunk_id = hashlib.sha256(chunk_hash_input.encode("utf-8")).hexdigest()
-
-            all_chunks.append({
-                "chunk_id": chunk_id,
-                "text": chunk,
-                "metadata": {
-                    "textbook_name": metadata["textbook_name"],
-                    "page_number": page["page_number"],
-                    "standard": metadata.get("standard") or "",
-                    "subject": metadata.get("subject") or "",
-                },
-            })
-
-    return all_chunks
+def process_chunks(pages_data):
+    """Split pages ({page_number, text}) into chunks ({page, text}); the page becomes the citation."""
+    return [
+        {"page": page["page_number"], "text": chunk.replace("\x00", "")}  # Postgres text cannot hold NUL
+        for page in pages_data if page["text"]
+        for chunk in text_splitter.split_text(page["text"])
+    ]

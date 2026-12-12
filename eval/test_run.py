@@ -129,37 +129,7 @@ async def test_judge_quiz_validation_and_score_qa():
     assert scored["faithfulness"]["score"] == 1.0
 
 
-def test_load_gujlish_todo_and_node_latency_summary(tmp_path):
-    from pathlib import Path
-    from eval.run import load_gujlish_todo, load_jsonl
-
-    repo_eval = Path(__file__).resolve().parent
-    golden = load_jsonl(repo_eval / "golden.jsonl")
-    # Unfilled todo file yields 0 rows cleanly
-    assert load_gujlish_todo(repo_eval / "gujlish_todo.md", golden) == []
-
-    # Filled todo rows inherit labels and become language="gujlish"
-    todo_file = tmp_path / "gujlish_todo.md"
-    todo_file.write_text(
-        "### gu-std09-math-01\n"
-        "- original: test\n"
-        "gujlish: irrational numbers shu che ane real numbers na exponent laws lakho?\n\n"
-        "### en-std10-sci-04\n"
-        "gujlish:\n\n"
-        "### ref-en-05\n"
-        "gujlish: 2024 IPL final kon jityu hatu?\n",
-        encoding="utf-8",
-    )
-    loaded = load_gujlish_todo(todo_file, golden)
-    assert len(loaded) == 2
-    assert loaded[0]["id"] == "gujlish-gu-std09-math-01"
-    assert loaded[0]["language"] == "gujlish"
-    assert loaded[0]["expected_book"] == "std9-gu-maths"
-    assert loaded[0]["must_refuse"] is False
-    assert loaded[1]["id"] == "gujlish-ref-en-05"
-    assert loaded[1]["language"] == "gujlish"
-    assert loaded[1]["must_refuse"] is True
-
+def test_node_latency_summary():
     records = [
         {
             "id": "1",
@@ -176,7 +146,6 @@ def test_load_gujlish_todo_and_node_latency_summary(tmp_path):
             "node_timings_ms": {
                 "rewrite": 800.0,
                 "retrieve": 300.0,
-                "grade": 1000.0,
                 "generate": 2000.0,
                 "grounding": 900.0,
             },

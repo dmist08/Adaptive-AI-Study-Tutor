@@ -99,16 +99,3 @@ async def hybrid_search_with_meta(
                 )
             return results, used_std_fallback
     return [], False
-
-
-async def hybrid_search(
-    query: str,
-    filters: dict,
-    top_k_vector: int = settings.TOP_K_VECTOR,
-    top_k_text: int = settings.TOP_K_TEXT,
-    hard_standard: Optional[int] = None,
-) -> list[dict]:
-    results, _ = await hybrid_search_with_meta(
-        query, filters, top_k_vector=top_k_vector, top_k_text=top_k_text, hard_standard=hard_standard
-    )
-    return results

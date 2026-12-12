@@ -87,7 +87,9 @@ def make_samples(books: list[dict], gujarati_text: str) -> list[dict]:
 
 @app.function(image=cpu_image, cpu=2, timeout=1800)
 def run_tesseract(samples: list[dict]) -> list[dict]:
-    import subprocess, tempfile, os
+    import subprocess
+    import tempfile
+    import os
     out = []
     for s in samples:
         lang = "eng" if s["kind"] == "en" else "guj+eng"

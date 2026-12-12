@@ -99,9 +99,3 @@
 .quiz-explanation { margin-top: .6rem; border-left: 2px solid var(--accent); padding-left: .65rem; }
 .quiz-explanation p { margin-top: .3rem; }
 .quiz-result { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .5rem; }
-
-
-
-.thinking::after { content: '…'; display: inline-block; animation: thinking 1.2s ease-in-out infinite; }
-@keyframes thinking { 50% { opacity: .25; } }
-@media (prefers-reduced-motion: reduce) { .thinking::after { animation: none; } }

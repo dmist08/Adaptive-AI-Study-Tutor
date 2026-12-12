@@ -19,11 +19,6 @@ function readEvent(block) {
 }
 
 export async function streamChat(request, { onToken, signal }) {
-  if (import.meta.env.DEV && import.meta.env.VITE_MOCK_TUTOR === '1' && request.mode !== 'answer') {
-    const { mockStreamChat } = await import('./tutorMock');
-    return mockStreamChat(request, onToken);
-  }
-
   const currentUser = auth.currentUser;
   if (!currentUser) throw new Error('Sign in to continue.');
 

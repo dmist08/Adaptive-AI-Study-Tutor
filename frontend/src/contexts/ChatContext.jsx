@@ -51,8 +51,7 @@ export function ChatProvider({ children }) {
   const newSession = useCallback(() => {
     if (!userId) return Promise.resolve(null);
     if (!pendingSession.current) {
-      // The chat service uses this legacy title to detect an untitled session.
-      pendingSession.current = sessionsApi.createSession('New Research')
+      pendingSession.current = sessionsApi.createSession()
         .then((session) => {
           setSessions((previous) => [session, ...previous]);
           setActiveSession(session);

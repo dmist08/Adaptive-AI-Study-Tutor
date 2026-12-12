@@ -8,7 +8,7 @@ from .service import create_session, get_user_sessions, get_session_history, del
 router = APIRouter()
 
 class SessionCreate(BaseModel):
-    title: str = "New Chat"
+    title: str = "New chat"
 
 @router.post("", response_model=None)
 @router.post("/", response_model=None)

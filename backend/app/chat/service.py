@@ -3,28 +3,20 @@ import logging
 from fastapi import HTTPException
 from langchain_core.messages import HumanMessage, AIMessage
 from ..config import settings
+from ..graph.nodes import REFUSAL_MESSAGE
 from ..graph.rag_graph import run_rag_agent
 from ..sessions.service import add_message, get_session_history, update_session_title
 
 logger = logging.getLogger(__name__)
 
-REFUSAL_MESSAGE = (
-    "The requested information is unavailable in the provided "
-    "Gujarat State Board textbooks."
-)
 
 
 def _convert_to_langchain_messages(history: list) -> list:
     """Convert DB chat history (ChatMessage objects) to LangChain message format."""
-    messages = []
-    for msg in history:
-        content = msg.content if hasattr(msg, 'content') else str(msg)
-        role = msg.role if hasattr(msg, 'role') else 'user'
-        if role in ('assistant', 'ai'):
-            messages.append(AIMessage(content=content))
-        else:
-            messages.append(HumanMessage(content=content))
-    return messages
+    return [
+        AIMessage(content=m.content) if m.role == "assistant" else HumanMessage(content=m.content)
+        for m in history
+    ]
 
 
 def _generate_session_title(query: str) -> str:
@@ -104,14 +96,15 @@ async def process_chat(
     lc_history = _convert_to_langchain_messages(history_for_agent)
 
     # 3. Auto-update session title if still default
-    current_title = "New Research"
+    current_title = ""
     cursor = await db.execute("SELECT title FROM sessions WHERE id = %s", (session_id,))
     s_row = await cursor.fetchone()
     if s_row and s_row["title"]:
         current_title = s_row["title"]
 
     new_session_title = None
-    if current_title in ("New Research", "Research Session", "New Chat", "New chat") or not current_title:
+    # "New Research": chats created before 2026-12-12
+    if current_title in ("New chat", "New Chat", "New Research") or not current_title:
         clean_title = _generate_session_title(user_message)
         if clean_title:
             await update_session_title(db, session_id, clean_title)

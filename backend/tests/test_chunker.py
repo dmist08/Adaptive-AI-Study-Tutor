@@ -16,8 +16,8 @@ def test_chunks_fit_e5_in_both_scripts():
         {"page_number": 1, "text": "The angle of incidence equals the angle of reflection. " * 300},
         {"page_number": 2, "text": "પ્રકાશ લીસી સપાટી પરથી પરાવર્તિત થાય છે અને આપાતકોણ પરાવર્તનકોણ જેટલો હોય છે. " * 300},
     ]
-    chunks = process_chunks(pages, {"textbook_name": "test"})
-    assert {c["metadata"]["page_number"] for c in chunks} == {1, 2}
+    chunks = process_chunks(pages)
+    assert {c["page"] for c in chunks} == {1, 2}
     # what the model actually reads: "passage: " prefix plus <s> and </s>
     assert max(count_tokens("passage: " + c["text"]) + 2 for c in chunks) <= 512
 

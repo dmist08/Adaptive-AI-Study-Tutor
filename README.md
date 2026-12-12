@@ -99,7 +99,7 @@ backend/     FastAPI app, LangGraph pipeline, retrieval, ingestion   → backend
 frontend/    React chat app                                          → frontend/README.md
 eval/        evaluation datasets, runner and saved results
 modal/       GPU jobs: OCR ingestion, OCR benchmark, vLLM model server
-docs/        rag-pipeline.md, known-issues.md
+docs/        rag-pipeline.md: the RAG pipeline in detail
 sources.yaml manifest of the 38 indexed textbooks
 Dockerfile   one image: builds the frontend, serves it from FastAPI
 render.yaml  Render blueprint
@@ -132,7 +132,7 @@ The textbooks are copyrighted by the board and are **not included**. Download th
 ## Tests and CI
 
 ```bash
-python -m ruff check backend eval
+python -m ruff check backend eval modal
 cd backend && python -m pytest tests -q        # mocked, no keys needed
 python -m pytest eval/test_run.py -q           # from the repository root
 cd frontend && npm test && npm run build
@@ -140,9 +140,13 @@ cd frontend && npm test && npm run build
 
 GitHub Actions runs ruff and both test suites on every push.
 
-## Known issues
+## Limitations
 
-Open problems from the latest code audit, with the planned fixes, are in [docs/known-issues.md](docs/known-issues.md).
+- **Cold starts.** The Modal model scales to zero; the first question after about 5 idle minutes can wait
+  2–3 minutes. Opening the chat sends a warm-up request to shorten this.
+- **Free quotas.** Each student gets 50 questions per day, and Groq's free tier caps daily tokens.
+- **Gujlish retrieval** is weaker than English or Gujarati (81.5% vs 96.1% and 94.1% recall@5).
+- **Typed quiz answers** are graded by key-word match, not meaning.
 
 ## License
 

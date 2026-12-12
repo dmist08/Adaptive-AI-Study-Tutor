@@ -106,7 +106,7 @@ All routes except health need `Authorization: Bearer <Firebase ID token>`.
 |---|---|
 | `GET /api/health` | liveness check for Render |
 | `POST /api/warmup` | wakes the Modal model in the background, at most once per 240 s; returns 202 |
-| `POST /api/auth/sync`, `GET /api/auth/me`, `PUT /api/auth/profile` | user record and profile (standard, school) |
+| `POST /api/auth/sync`, `PUT /api/auth/profile` | user record (created on first sign-in) and profile (standard, school) |
 | `POST /api/auth/validate-email` | email syntax, disposable-domain and DNS check before sign-up |
 | `GET/POST /api/sessions`, `GET /api/sessions/{id}/history`, `DELETE /api/sessions/{id}` | chats |
 | `POST /api/chat/stream` | one question: `{session_id, content, mode, scope}`; answers with SSE `token` events and one `done` event |
@@ -121,7 +121,7 @@ The `done` event carries `citations` (book, standard, subject, medium, page, sni
 
 ```bash
 python -m pytest tests -q          # from backend/
-python -m ruff check backend eval  # from the repository root
+python -m ruff check backend eval modal  # from the repository root
 python -m scripts.smoke_rag        # real questions against your database and models (uses API credit)
 ```
 

@@ -1,35 +1,5 @@
+// Tailwind supplies only the base reset (preflight) and the sr-only and px-2 utilities; the app's styles
+// are plain CSS on the custom properties in src/index.css.
 export default {
-  darkMode: 'class',
   content: ['./index.html', './src/**/*.{js,jsx}'],
-  theme: {
-    extend: {
-      colors: {
-        surface: 'var(--paper)',
-        background: 'var(--paper)',
-        'surface-container-lowest': 'var(--sheet)',
-        'surface-container-low': 'var(--wash)',
-        'surface-container': 'var(--wash)',
-        'surface-container-high': 'var(--wash)',
-        'surface-container-highest': 'var(--wash)',
-        'on-surface': 'var(--ink)',
-        'on-surface-variant': 'var(--muted)',
-        outline: 'var(--control)',
-        'outline-variant': 'var(--line)',
-        primary: 'var(--accent)',
-        'on-primary': 'var(--on-accent)',
-        'primary-container': 'var(--accent-wash)',
-        'on-primary-container': 'var(--accent)',
-        secondary: 'var(--accent)',
-        'secondary-container': 'var(--accent-wash)',
-        'on-secondary-container': 'var(--accent)',
-        error: 'var(--ink)',
-        'error-container': 'var(--wash)',
-        'on-error-container': 'var(--ink)',
-      },
-      fontFamily: {
-        sans: 'var(--sans)',
-        display: 'var(--serif)',
-      },
-    },
-  },
 }

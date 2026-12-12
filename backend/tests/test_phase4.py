@@ -466,7 +466,7 @@ async def test_run_rag_agent_logs_and_returns_node_timings(monkeypatch, caplog):
         out = await run_rag_agent("What is reflection?", [], scope={"standard": 10}, mode="answer")
 
     timings = out.get("node_timings_ms")
-    assert set(timings.keys()) == {"rewrite", "retrieve", "grade", "generate", "grounding"}
+    assert set(timings.keys()) == {"rewrite", "retrieve", "generate", "grounding"}
     assert all(isinstance(v, float) and v >= 0.0 for v in timings.values())
     assert out["latency_ms"] >= 0.0
     assert any("RAG latency breakdown (ms):" in rec.message for rec in caplog.records)

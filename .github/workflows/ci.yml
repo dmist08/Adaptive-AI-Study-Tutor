@@ -22,7 +22,7 @@ jobs:
           pip install -r backend/requirements.txt ruff
 
       - name: Run ruff
-        run: ruff check backend eval
+        run: ruff check backend eval modal
 
       - name: Run unit tests (mocked, no secrets)
         run: |

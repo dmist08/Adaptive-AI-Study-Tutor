@@ -210,48 +210,13 @@ def load_gujlish_dataset(gujlish_path: Path, golden_rows: List[Dict[str, Any]]) 
     return loaded
 
 
-def load_gujlish_todo(todo_path: Path, golden_rows: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
-    """Load filled Gujlish prompts from gujlish_todo.md, inheriting expected labels from golden.jsonl."""
-    if not todo_path.exists():
-        return []
-    by_id = {r["id"]: r for r in golden_rows if r.get("id")}
-    text = todo_path.read_text(encoding="utf-8")
-    current_id: Optional[str] = None
-    loaded: List[Dict[str, Any]] = []
-    seen_ids: set[str] = set()
-
-    for raw_line in text.splitlines():
-        line = raw_line.strip()
-        if line.startswith("### "):
-            current_id = line[4:].strip()
-            continue
-        if current_id and line.lower().startswith("gujlish:"):
-            gujlish_q = line.split(":", 1)[1].strip()
-            if not gujlish_q or gujlish_q.lower() in ("todo", "[todo]", "<todo>"):
-                continue
-            base = by_id.get(current_id)
-            if not base or current_id in seen_ids:
-                continue
-            seen_ids.add(current_id)
-            entry = dict(base)
-            entry["id"] = f"gujlish-{current_id}"
-            entry["source_id"] = current_id
-            entry["language"] = "gujlish"
-            entry["question"] = gujlish_q
-            loaded.append(entry)
-    return loaded
-
-
 NODE_TIMING_BUCKETS = {
     "rewrite_and_route": "rewrite",
-    "rewrite_query": "rewrite",
-    "extract_filters": "rewrite",
     "retrieve": "retrieve",
-    "grade_documents": "grade",
     "generate": "generate",
     "check_hallucination": "grounding",
 }
-TIMING_KEYS = ("rewrite", "retrieve", "grade", "generate", "grounding")
+TIMING_KEYS = ("rewrite", "retrieve", "generate", "grounding")
 
 
 def stratified_subset(rows: List[Dict[str, Any]], size: int = 30, seed: int = 42) -> List[Dict[str, Any]]:
@@ -964,7 +929,6 @@ async def evaluate(args: argparse.Namespace) -> None:
     golden_path = Path(args.dataset).resolve()
     modes_path = Path(args.modes_dataset).resolve()
     gujlish_path = Path(getattr(args, "gujlish_dataset", str(EVAL_DIR / "gujlish.jsonl"))).resolve()
-    gujlish_todo_path = Path(getattr(args, "gujlish_todo", str(EVAL_DIR / "gujlish_todo.md"))).resolve()
     os.environ["HELPER_LLM_PRIMARY"] = "modal"
     target_backend = _configure_backend(Path(getattr(args, "backend_dir", str(BACKEND_DIR))))
     print(f"Target backend: {target_backend}", flush=True)
@@ -978,13 +942,6 @@ async def evaluate(args: argparse.Namespace) -> None:
     if gujlish_file_rows:
         print(f"Loaded {len(gujlish_file_rows)} Gujlish questions from {gujlish_path.name}")
         for r in gujlish_file_rows:
-            if r["id"] not in existing_ids:
-                rows.append(r)
-                existing_ids.add(r["id"])
-    gujlish_rows = load_gujlish_todo(gujlish_todo_path, rows)
-    if gujlish_rows:
-        print(f"Loaded {len(gujlish_rows)} extra Gujlish questions from {gujlish_todo_path.name}")
-        for r in gujlish_rows:
             if r["id"] not in existing_ids:
                 rows.append(r)
                 existing_ids.add(r["id"])
@@ -1428,7 +1385,6 @@ def main() -> None:
     parser.add_argument("--backend-dir", default=str(BACKEND_DIR), help="Target backend directory (e.g. tutor-baseline/backend)")
     parser.add_argument("--dataset", default=str(EVAL_DIR / "golden.jsonl"), help="Path to golden JSONL")
     parser.add_argument("--gujlish-dataset", default=str(EVAL_DIR / "gujlish.jsonl"), help="Path to Gujlish JSONL")
-    parser.add_argument("--gujlish-todo", default=str(EVAL_DIR / "gujlish_todo.md"), help="Optional Gujlish prompt fill file")
     parser.add_argument("--modes-dataset", default=str(EVAL_DIR / "modes.jsonl"), help="Path to Phase 4 modes JSONL")
     parser.add_argument("--include-modes", action="store_true", help="Also run Phase 4 hint/quiz/check_answer evals")
     parser.add_argument("--subset", type=int, default=0, help="Run fixed seeded subset of N questions (e.g. 30)")

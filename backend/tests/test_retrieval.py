@@ -1,5 +1,5 @@
 import pytest
-from app.retrieval.hybrid import hybrid_search, hybrid_search_with_meta
+from app.retrieval.hybrid import hybrid_search_with_meta
 
 
 def _hit(cid):
@@ -16,7 +16,7 @@ async def test_rrf_fuses_both_rankings(monkeypatch):
 
     monkeypatch.setattr("app.retrieval.hybrid.vector_search", mock_vector)
     monkeypatch.setattr("app.retrieval.hybrid.text_search", mock_text)
-    results = await hybrid_search("q", {})
+    results, _ = await hybrid_search_with_meta("q", {})
     assert [r["chunk_id"] for r in results][:1] == ["b"]
     assert {r["chunk_id"] for r in results} == {"a", "b", "c", "d"}
     assert results[0]["rrf_score"] == 2 / 62
@@ -35,7 +35,7 @@ async def test_filtered_search_falls_back_to_unfiltered(monkeypatch):
 
     monkeypatch.setattr("app.retrieval.hybrid.vector_search", fake_vector)
     monkeypatch.setattr("app.retrieval.hybrid.text_search", fake_text)
-    results = await hybrid_search("q", {"standard": [10]})
+    results, _ = await hybrid_search_with_meta("q", {"standard": [10]})
     assert calls == [{"standard": [10]}, {}]
     assert [r["chunk_id"] for r in results] == ["x"]
 

@@ -5,7 +5,7 @@ export const getSessions = async () => {
   return response.data;
 };
 
-export const createSession = async (title = 'New Session') => {
+export const createSession = async (title = 'New chat') => {
   const response = await api.post('/api/sessions', { title });
   return response.data;
 };

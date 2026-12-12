@@ -63,6 +63,10 @@ def verify_firebase_token(id_token: str) -> dict:
         )
 
 
+def _user(row: dict) -> dict:
+    return {**row, "created_at": str(row["created_at"])}
+
+
 async def sync_user(db: AsyncConnection, firebase_uid: str, email: str) -> dict:
     """
     Sync a Firebase user to the local database.
@@ -84,17 +88,7 @@ async def sync_user(db: AsyncConnection, firebase_uid: str, email: str) -> dict:
                 (firebase_uid, existing["id"])
             )
             await db.commit()
-        return {
-            "id": existing["id"],
-            "firebase_uid": firebase_uid,
-            "email": existing["email"],
-            "role": existing["role"],
-            "name": existing["name"] if "name" in existing.keys() else "",
-            "username": existing["username"] if "username" in existing.keys() else "",
-            "standard": existing["standard"] if "standard" in existing.keys() else "",
-            "school": existing["school"] if "school" in existing.keys() else "",
-            "created_at": str(existing["created_at"]),
-        }
+        return {**_user(existing), "firebase_uid": firebase_uid}
 
     # 2. Check if this is the first user in the database (admin)
     cursor = await db.execute("SELECT COUNT(*) as count FROM users")
@@ -126,30 +120,9 @@ async def sync_user(db: AsyncConnection, firebase_uid: str, email: str) -> dict:
         (firebase_uid, email)
     )
     saved = await cursor.fetchone()
-    if saved:
-        return {
-            "id": saved["id"],
-            "firebase_uid": saved["firebase_uid"],
-            "email": saved["email"],
-            "role": saved["role"],
-            "name": saved["name"] if "name" in saved.keys() else "",
-            "username": saved["username"] if "username" in saved.keys() else default_username,
-            "standard": saved["standard"] if "standard" in saved.keys() else "",
-            "school": saved["school"] if "school" in saved.keys() else "",
-            "created_at": str(saved["created_at"]),
-        }
-
-    return {
-        "id": user_id,
-        "firebase_uid": firebase_uid,
-        "email": email,
-        "role": role,
-        "name": "",
-        "username": default_username,
-        "standard": "",
-        "school": "",
-        "created_at": "",
-    }
+    if not saved:
+        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="Could not save the user")
+    return _user(saved)
 
 
 async def get_current_user(request: Request, db: AsyncConnection) -> dict:
