@@ -2,7 +2,7 @@ const { chromium } = require('playwright-core');
 const assert = require('node:assert/strict');
 const fs = require('node:fs/promises');
 const path = require('node:path');
-const out = process.env.TUTOR_SCREEN_DIR || path.resolve(__dirname, '../../../RagLanggraph/prompts/screens');
+const out = process.env.TUTOR_SCREEN_DIR || path.resolve(__dirname, '../../prompts/screens');
 const origin = process.env.TUTOR_UI_ORIGIN || 'http://127.0.0.1:5174';
 
 // Start Vite, then run npm run verify:ui. Set TUTOR_UI_ORIGIN for another port and TUTOR_BROWSER_BINARY for an existing Chromium binary.

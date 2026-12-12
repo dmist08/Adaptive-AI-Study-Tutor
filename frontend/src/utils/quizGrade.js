@@ -1,5 +1,6 @@
 // Typed quiz answers rarely match the textbook wording exactly, so a short answer counts as
-// correct when most of its key words appear in the expected answer.
+// correct when every one of its key words appears in the expected answer
+// (any extra word, such as "decreases" for "increases", makes it wrong).
 // shortcut: word overlap, not meaning; an LLM check would catch paraphrases with other words.
 const stop = new Set(['the', 'a', 'an', 'of', 'and', 'or', 'to', 'in', 'on', 'is', 'are', 'it', 'its', 'by', 'for', 'our', 'we', 'from', 'into', 'with', 'that', 'this', 'as', 'at', 'be']);
 
@@ -13,5 +14,5 @@ export function shortAnswerMatches(response, expected) {
   if (!given.length) return false;
   const target = new Set(words(expected));
   const hits = given.filter((word) => target.has(word)).length;
-  return hits >= Math.min(2, target.size) && hits / given.length >= 0.6;
+  return hits >= Math.min(2, target.size) && hits === given.length;
 }

@@ -12,7 +12,10 @@ SCHEMA_PATH = Path(__file__).with_name("schema.sql")
 # prepare_threshold=None: no server-side prepared statements, so Neon's pooled endpoint (PgBouncer) works too.
 CONN_KWARGS = {"row_factory": dict_row, "prepare_threshold": None}
 
-pool = AsyncConnectionPool(settings.DATABASE_URL, min_size=1, max_size=5, kwargs=CONN_KWARGS, open=False)
+# A chat holds one connection for its whole run and retrieval takes two more (vector + text), so 5 deadlocked
+# at 3 simultaneous questions.
+# shortcut: about 6 simultaneous chats fit; release the request connection during the graph run if more are needed.
+pool = AsyncConnectionPool(settings.DATABASE_URL, min_size=1, max_size=20, kwargs=CONN_KWARGS, open=False)
 
 
 def init_db():

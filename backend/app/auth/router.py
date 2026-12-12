@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends, Request, HTTPException, status
 from pydantic import BaseModel
 from psycopg import AsyncConnection
+import asyncio
 import socket
 import re
 from ..database import get_db
@@ -46,7 +47,8 @@ async def validate_email_endpoint(payload: EmailValidationRequest):
     # Perform DNS resolution to ensure the domain actually exists on the internet
     try:
         # Check SMTP or HTTP port on domain
-        socket.getaddrinfo(domain, 80)
+        # in a thread: a slow DNS lookup must not block the single event loop
+        await asyncio.to_thread(socket.getaddrinfo, domain, 80)
     except socket.gaierror:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
