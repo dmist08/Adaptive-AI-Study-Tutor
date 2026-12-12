@@ -1,75 +1,149 @@
 # Adaptive AI Study Tutor
 
-An AI tutor for **Gujarat Board (GSEB) students, Std 9–12, in English and Gujarati medium**.
-It answers only from the official textbooks, cites the exact page, and goes beyond Q&A:
-it can give **hints instead of answers**, **quiz you**, **check your answers**, and **track your weak topics**.
+A retrieval-augmented tutor for Gujarat Board (GSEB) students in Std 9–12. It answers **only from the
+official textbooks**, cites the **page** every fact comes from, and works in **English, Gujarati and Gujlish**
+(Gujarati typed in Latin letters). Besides answering, it can give a hint instead of the answer, quiz the student,
+check a written answer, and track weak topics.
 
+Built with **LangGraph + LangChain**, hybrid retrieval on **Postgres + pgvector**, multilingual **e5**
+embeddings, **gpt-oss** models on **Modal (vLLM)** and **Groq**, and an evaluation suite that measures
+every change.
 
-## Features
+## Results
 
-| Feature | Status |
-|---|---|
-| Answers grounded in textbooks, with page citations | ✅ working |
-| Hybrid retrieval (vector + keyword, Reciprocal Rank Fusion) | ✅ working |
-| Refuses when the textbooks don't contain the answer | ✅ working, being hardened |
-| Multi-turn conversation | ✅ working |
-| **English + Gujarati**: ask in either language, get answers in that language | 🔨 planned |
-| **OCR pipeline for scanned textbooks** (~4,200 pages) on Modal GPUs | 🔨 planned |
-| **Tutor modes**: Answer · Hint · Quiz · Check my answer | 🔨 planned |
-| **Weak-topic tracking** from quiz results | 🔨 planned |
-| **Evaluation suite**: faithfulness, citation accuracy, refusal accuracy, latency | 🔨 planned |
-| **Fine-tuned open model** served with vLLM on Modal, Groq as fallback | 🔨 planned |
+Measured on the evaluation suite in [`eval/`](eval/). The full method is in [docs/rag-pipeline.md](docs/rag-pipeline.md#part-5-evaluation).
+
+**Retrieval** (136 questions, the right page among the top 5 chunks):
+
+| Retrieval | Recall@5 | MRR | p50 |
+|---|---:|---:|---:|
+| Keyword search only | 32.1% | 0.211 | 651 ms |
+| Vector search only | 87.5% | 0.697 | 401 ms |
+| **Hybrid, with stopword stripping** | **92.0%** | **0.742** | **416 ms** |
+
+By language: English 96.1%, Gujarati 94.1%, Gujlish 81.5%.
+
+**End to end** (same seeded 30 questions, gpt-oss-20b on Modal):
+
+| Run | Recall@5 | Faithfulness | Citation acc. | Refusal acc. | p50 latency | LLM calls / question |
+|---|---:|---:|---:|---:|---:|---:|
+| Baseline | 68.0% | 80.7% | 61.9% | 86.7% | 23.7 s | 4.60 |
+| **Current** | **84.0%** | **96.8%** | **90.0%** | **83.3%** | **10.3 s** | **2.73** |
+
+Tutor modes (19 cases): 0 of 19 passing at baseline, 15 of 19 now.
 
 ## Architecture
 
+```mermaid
+flowchart LR
+    subgraph Offline["Offline indexing (once per book)"]
+        Y[sources.yaml] --> X[Text layer<br/>or Surya OCR on Modal GPU]
+        X --> CH[400-token chunks] --> EM[e5 embeddings]
+    end
+    EM --> DB[(Neon Postgres<br/>pgvector + full-text)]
+
+    subgraph Online["Per question"]
+        UI[React app] -->|SSE| API[FastAPI]
+        API --> G[LangGraph pipeline]
+        G <--> DB
+        G <--> LLM[gpt-oss-20b on Modal vLLM<br/>Groq fallback]
+    end
+    API <--> DB
 ```
-React (Vite) ──► FastAPI ──► LangGraph pipeline
-                              rewrite+route ─► retrieve ─► grade ─► generate(mode) ─► grounding check
-                   │
-                   ├── Postgres + pgvector (chunks, embeddings, full-text, users, sessions, quizzes)
-                   ├── LLM: Groq gpt-oss  →  fine-tuned model on Modal (planned)
-                   └── Firebase Google Auth
 
-Offline (Modal): textbook manifest ─► extract / OCR ─► chunk ─► embed ─► Postgres
+The backend is one Docker image on Render (Singapore), next to the Neon database in the same region. Firebase
+handles sign-in.
+
+## The RAG pipeline
+
+```mermaid
+flowchart TD
+    Q([question]) --> R[rewrite_and_route<br/>1 structured LLM call, skipped for plain English]
+    R --> RT[retrieve<br/>vector + full-text, fused by RRF]
+    RT -- nothing found --> REF([refuse])
+    RT --> G[generate<br/>answer / hint / quiz / check_answer]
+    G --> H[check_hallucination<br/>citation check + LLM judge]
+    H -- grounded --> OUT([answer with page citations])
+    H -- not grounded --> G
+    H -- still not grounded --> REF
 ```
 
-**How an answer is produced:**
-1. The question is rewritten into a standalone query, and the standard, subject and language are detected, all in one LLM call.
-2. Hybrid search runs over that textbook subset.
-3. An LLM grades the retrieved passages for relevance; if none are relevant, the tutor refuses.
-4. The answer is generated in the selected mode.
-5. A grounding check verifies the answer against the sources and retries or refuses if it isn't supported.
+| Step | What it does |
+|---|---|
+| **rewrite_and_route** | Turns a follow-up into a standalone question, detects English / Gujarati / Gujlish, writes Gujlish in both English and Gujarati script, and picks the standard and subject. One Pydantic-structured call. |
+| **retrieve** | Runs pgvector cosine search and Postgres full-text search in parallel, strips English and Gujarati stopwords, and fuses both lists with Reciprocal Rank Fusion into 5 chunks. Relaxes filters step by step if nothing matches. |
+| **generate** | Numbers the chunks `[1]`–`[5]` and writes in the student's language. Answer and hint return text; quiz and check-answer return Pydantic objects. |
+| **check_hallucination** | Rejects output with no valid citation, then asks an LLM judge whether every claim is supported. Retries once with the judge's reason, then refuses. |
 
-## Corpus
-
-Official GSEB textbooks, **English and Gujarati medium**:
-
-- **Std 9–10:** Mathematics, Science, Social Science
-- **Std 11–12:** Physics, Chemistry, Biology, Mathematics
-
-That's 37 books and about 7,700 pages; most Gujarati-medium books are scanned and need OCR.
-The textbooks are copyrighted by the board, so **PDFs are not included in this repo**.
-Download them from the official GSEB/GSSTB textbook portal; the manifest (`sources.yaml`, planned) lists every book.
+Every step is explained, with the reasons behind it, in **[docs/rag-pipeline.md](docs/rag-pipeline.md)**:
+OCR choice, chunking in e5 tokens, the filter ladder, Gujlish dual retrieval, model fallbacks and the
+evaluation method.
 
 ## Tech stack
 
-**Backend:** Python, FastAPI, LangGraph, LangChain · **LLMs:** Groq (gpt-oss-120b / 20b), vLLM on Modal ·
-**Retrieval:** Postgres + pgvector, multilingual-e5 embeddings, BM25-style full-text, RRF ·
-**Ingestion:** PyMuPDF + OCR on Modal GPUs · **Frontend:** React, Vite, Tailwind · **Auth:** Firebase ·
-**Deploy:** Docker, Render, Neon, Modal
+| Layer | Tools |
+|---|---|
+| Orchestration | LangGraph (async `StateGraph`), LangChain (prompts, retriever, structured output, fallbacks) |
+| Retrieval | Postgres 18 + pgvector 0.8 (HNSW) on Neon, `tsvector` full-text, Reciprocal Rank Fusion |
+| Embeddings | `multilingual-e5-small`, int8 ONNX Runtime + sentencepiece (no PyTorch in the server) |
+| LLMs | gpt-oss-20b on Modal with vLLM (OpenAI-compatible), gpt-oss-120b / 20b on Groq |
+| OCR | Surya 0.17.1 on Modal L4 GPUs |
+| API | FastAPI, Server-Sent Events, psycopg 3 async pool |
+| Frontend | React 18, Vite, KaTeX for maths |
+| Auth / deploy | Firebase Auth, Docker, Render, GitHub Actions |
 
-## Roadmap
+## Repository layout
 
-- [ ] **Phase 0:** Cleanup: remove dead code and legacy config, pin dependencies
-- [ ] **Phase 1:** Corpus: book manifest, OCR engine benchmark, Modal ingestion, Postgres + pgvector
-- [ ] **Phase 2:** Evaluation baseline: ~100 hand-written English/Gujarati questions and metrics
-- [ ] **Phase 3:** Core fixes: async pipeline, structured outputs, strict grounding, fewer LLM calls
-- [ ] **Phase 4:** Tutor modes: hint, quiz, answer checking, weak-topic tracking
-- [ ] **Phase 5:** Fine-tuned model: synthetic bilingual training data, LoRA on Modal, vLLM serving, comparison vs gpt-oss-120b
-- [ ] **Phase 6:** Ship: tests, CI, rate limits, deployment, results
+```
+backend/     FastAPI app, LangGraph pipeline, retrieval, ingestion   → backend/README.md
+frontend/    React chat app                                          → frontend/README.md
+eval/        evaluation datasets, runner and saved results
+modal/       GPU jobs: OCR ingestion, OCR benchmark, vLLM model server
+docs/        rag-pipeline.md, known-issues.md
+sources.yaml manifest of the 38 indexed textbooks
+Dockerfile   one image: builds the frontend, serves it from FastAPI
+render.yaml  Render blueprint
+```
 
-Results (baseline → final metrics) will be published here as each phase lands.
+## Quick start
 
-## Running locally
+You need Python 3.11, Node 20, a Neon (or any Postgres with pgvector) database, a Groq API key and a
+Firebase project.
 
-Setup instructions will be added once Phase 1 replaces the storage layer.
+```bash
+# backend: see backend/README.md for environment variables and ingestion
+cd backend
+python -m venv .venv && .venv/Scripts/activate      # Windows; use .venv/bin/activate elsewhere
+pip install -r requirements.txt
+cp .env.example .env                                 # fill in the values
+uvicorn app.main:app --port 8000 --reload
+
+# frontend, in a second terminal
+cd frontend
+npm ci
+cp .env.example .env                                 # Firebase web config
+npm run dev                                          # http://localhost:5174, proxies /api to :8000
+```
+
+The textbooks are copyrighted by the board and are **not included**. Download the PDFs listed in
+`sources.yaml` from the official textbook portal into `backend/seed_data/pdfs/`, then index them (see
+[backend/README.md](backend/README.md#indexing-the-textbooks)).
+
+## Tests and CI
+
+```bash
+python -m ruff check backend eval
+cd backend && python -m pytest tests -q        # mocked, no keys needed
+python -m pytest eval/test_run.py -q           # from the repository root
+cd frontend && npm test && npm run build
+```
+
+GitHub Actions runs ruff and both test suites on every push.
+
+## Known issues
+
+Open problems from the latest code audit, with the planned fixes, are in [docs/known-issues.md](docs/known-issues.md).
+
+## License
+
+MIT, see [LICENSE](LICENSE). The textbooks remain the property of the Gujarat State Board of School Textbooks.
